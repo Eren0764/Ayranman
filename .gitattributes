@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.glb binary
+*.blend binary
+*.jpg binary
+*.png binary
+*.woff2 binary
+*-data.js linguist-generated=true
+carrier33data.js linguist-generated=true
+motion32-clips.js linguist-generated=true
+audio24/bank*.json linguist-generated=true
