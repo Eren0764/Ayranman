@@ -15,7 +15,7 @@ assert.equal(source.split(slot).length,2)
 const link=`<a id="openTrailer" href="/trailer" aria-label="Watch release trailer" title="Watch release trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 7.7V16.3L16.8 12Z" stroke="none" fill="currentColor"/></svg><span>Trailer</span></a>`
 const web=`<meta property="og:image" content="/poster-ignition.jpg">
 <meta property="og:title" content="AEGIS">
-<meta property="og:description" content="Play Invasion in your browser. Take flight in one of 27 suits, destroy the six relays and close the rift.">
+<meta property="og:description" content="Fly through a destructible city in powered armor. Hunt down the shield relays and close the rift in your browser.">
 <style>
 #openTrailer{height:var(--edge);display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto;color:#ffcc74;background:linear-gradient(145deg,#3a3023ed,#161c29ed);box-shadow:var(--shine);border:1px solid #ffc36888;border-radius:12px;padding:0 14px;text-decoration:none;text-transform:uppercase;letter-spacing:.11em;font-size:clamp(10px,.78vw,14px)}
 #openTrailer:is(:hover,:focus-visible){background:#543e20;color:#fff4db;border-color:#ffc358}

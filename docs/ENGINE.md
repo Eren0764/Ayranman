@@ -12,6 +12,24 @@ The game uses native ES modules and Three.js. The version suffix in a file name 
 | [touch33.js](../src/touch33.js) · [gamepad32.js](../src/gamepad32.js) | Touch and controller input |
 | [build.mjs](../scripts/build.mjs) · [embed19.mjs](../scripts/embed19.mjs) | Bundle JavaScript, embed [models](../models/README.md), fonts, textures and notices |
 
+## Worked examples
+
+### The same drift response at different frame rates
+
+In [the maneuver controller](../src/aero.js), drift blends toward a target using elapsed simulation time. For a fixed target, the gap left after a step is the old gap multiplied by `exp(−k × dt)`. Here `dt` is in seconds and `k` is the response rate per second.
+
+Suppose the pilot starts with zero drift and holds a target of one. After 100 ms at a response rate of 11 per second, drift reaches `1 − exp(−1.1) ≈ 0.667`. Six equal steps at 60 Hz and twelve at 120 Hz leave the same gap because the exponents add. This comparison assumes the target stays fixed throughout the interval.
+
+### Why the pilot slides along the portal
+
+[Portal contact](../src/altitude36.js) starts in the tilted ring’s local frame. The solver compares penetration through a flat face with penetration through the curved rim and pushes the pilot out along the shorter route. It then projects velocity onto the outward normal.
+
+For an example in local coordinates, let the outward normal be `(0, 1, 0)` and the incoming velocity be `(12, −5, 0)` m/s. The dot product is −5. Removing that component leaves `(12, 0, 0)` m/s. If the pilot is already moving away from the surface, the solver leaves the velocity unchanged. [Airspace tests](../test/airspace36.mjs) approach the portal from both sides.
+
+### How to spot drift on a moving boat
+
+A world-space screenshot can make a good landing look like sliding because the boat moves between frames. Transform the pilot’s foot position back into deck coordinates and compare it with the landing point. [The browser test](../test/altitude36.mjs) measures this distance while the boat travels and checks that the ride does not count as running. [The harbor test](../test/harbor.mjs) also checks that the boat stops carrying the player after separation.
+
 ## Local verification
 
 From the repository root, install with `npm ci --ignore-scripts`. No deploy account or API key is needed.
@@ -20,8 +38,8 @@ From the repository root, install with `npm ci --ignore-scripts`. No deploy acco
 |---|---|
 | `npm run build` | Production game and Motion Lab |
 | `npm run check` | Model hashes, bundled credits, dependency sources and basic tracked-file checks |
-| `npm test` | 35 simulation and asset checks, including destruction, targeting, suit animation and altitude |
-| `npm run test:browser` | Build both modes, load the release offline, test controls, verify relay locations, altitude and Credits |
+| `npm test` | Simulation and asset checks, including destruction, targeting, suit animation and altitude |
+| `npm run test:browser` | Build the release and diagnostics, load the release offline, test controls, verify relay locations, altitude and Credits |
 
 Browser tests use Playwright Core. Set `STEEL_BROWSER` to an absolute Chrome or Chromium executable path if Chrome or Edge is outside the default Windows locations. The shared page helper disables pointer lock in tests. Use the regular release to test pointer capture manually.
 

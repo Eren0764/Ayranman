@@ -27,8 +27,6 @@ Each selection is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/
 - [NenadSimic - Muffled Distant Explosion.wav by NenadSimic](https://opengameart.org/content/muffled-distant-explosion) — sub
 - [ROBOTIC_Transformation_Insect_01_Servos_Clicks_Digital_stereo.wav by Mekaal](https://opengameart.org/content/robotic-transformations) — servo
 
-### 0.31 mix
-The shipped bank31.json contains 41 layered edits. The script remix31.py
-rebuilds them from the archived CC0 bank.json. Each cue combines its named
-recording with the second take specified in partners, new envelopes, filtered
-motion or resonances. No movie recording is bundled.
+### Sound design
+
+The [mixing script](remix31.py) builds the [game audio bank](bank31.json) from [archived CC0 recordings](bank.json). Each cue layers a recording with a second take and applies envelopes, filters or resonances. No movie recording is bundled.

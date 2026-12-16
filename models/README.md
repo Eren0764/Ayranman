@@ -6,8 +6,8 @@
 
 | Folder | When to use it |
 |---|---|
-| [`blender/`](blender/) | Edit 32 source scenes in Blender 4.5. This folder also holds two intermediate GLBs used for wardrobe assembly. |
-| [`glb/`](glb/) | Import one of the 11 game exports into a viewer or 3D editor. Try [Titan](glb/titan.glb) or the [tower](glb/tower.glb). |
+| [`blender/`](blender/) | Edit the source scenes in Blender. The wardrobe assembly scripts also use intermediate GLBs stored here. |
+| [`glb/`](glb/) | Import the game meshes into a viewer or 3D editor. Try [Titan](glb/titan.glb) or the [tower](glb/tower.glb). |
 | [`generators/`](generators/) | Inspect the Python scripts behind the fleet, carrier, portal and later city kits. |
 | [`generated/`](generated/) | Inspect the exported mesh and animation data that JavaScript reads at runtime. |
 
@@ -24,7 +24,7 @@ The [manifest](manifest.json) records SHA-256 digests, byte sizes and scene coun
 | [People](blender/v21/people/People.blend) · [Vehicles](blender/v21/vehicles/Vehicles.blend) | City actors, traffic and aircraft |
 | [Motion](blender/v32/motion/AEGIS-Motion.blend) · [Vector](blender/v32/propulsion/Vector.blend) · [Barrage](blender/v32/gear/Barrage-FX.blend) | Sampled actions, thrusters and suit effects |
 
-The 27 playable suits share meshes and motion data. The suit count is independent of the number of Blender files. Start with [suits.js](../src/suits.js) for runtime variants. For Titan, [build.py](blender/v21/titan/build.py) assembles parts from the scripts alongside it. Use a separate output directory to avoid overwriting the checked-in scene.
+Suits share meshes and motion data. A single Blender scene can supply several armor variants. Start with [suits.js](../src/suits.js) for runtime variants. For Titan, [build.py](blender/v21/titan/build.py) assembles parts from the scripts alongside it. Use a separate output directory to avoid overwriting the checked-in scene.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python models/blender/v21/titan/build.py -- preview
