@@ -29,7 +29,7 @@ async function profile(file){
  blocks.dispose()
  return {peak,radius,outside,p90}
 }
-const current=await profile('../buildings.js')
+const current=await profile('../src/buildings.js')
 const before=existsSync('test/v30/previous/buildings.js')?await profile('./v30/previous/buildings.js'):{peak:1111}
 console.log({current,before,ratio:current.peak/before.peak})
 assert(current.peak>=before.peak*3&&current.peak<=before.peak*4)

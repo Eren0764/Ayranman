@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {guestRenderer} from '../guests26.js'
+import {guestRenderer} from '../src/guests26.js'
 import {strict as assert} from 'node:assert'
 import {existsSync,mkdirSync} from 'node:fs'
 import {join,resolve} from 'node:path'
@@ -116,7 +116,7 @@ if(process.argv.includes('--shots')){
   mkdirSync(out,{recursive:true})
   const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {guestRenderer} from '../guests26.js'
+import {guestRenderer} from '../src/guests26.js'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,16/9,.06,1100)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.toneMapping=T.ACESFilmicToneMapping

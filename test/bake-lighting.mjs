@@ -7,10 +7,10 @@ import {gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {DataUtils,ColorManagement,REVISION} from 'three'
 import {strict as assert} from 'node:assert'
-const source=readFileSync('clouds.jpg')
+const source=readFileSync('src/textures/clouds.jpg')
 const shader=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three'
-import {hangarLights} from './hangar.js'
+import {hangarLights} from './src/hangar.js'
 window.filterProbes=async input=>{
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
  const gl=renderer.getContext()
@@ -77,4 +77,4 @@ const module=`// Lighting probes for three r${REVISION}, generated with node tes
 // Sky SHA256 ${sig}. Keep the visible 4K source separate.
 // [width, height, HDR, gzip of delta-coded RGB planes, base64]
 export const lightProbes=${JSON.stringify(probes)}\n`
-if(process.argv.includes('--write'))writeFileSync('lighting.js',module)
+if(process.argv.includes('--write'))writeFileSync('src/lighting.js',module)

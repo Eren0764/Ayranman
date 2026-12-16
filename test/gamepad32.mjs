@@ -1,7 +1,7 @@
 // Run from the game root with node test/gamepad32.mjs. Test the public Gamepad API
 // shape including non-contiguous indices, no privileged Chromium hooks.
 import {strict as assert} from 'node:assert'
-import {gamepad32,padGuide32,padProfile32} from '../gamepad32.js'
+import {gamepad32,padGuide32,padProfile32} from '../src/gamepad32.js'
 
 const win=globalThis.window=new EventTarget()
 const doc=globalThis.document=new EventTarget()

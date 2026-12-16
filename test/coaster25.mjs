@@ -1,7 +1,7 @@
 // node test/coaster25.mjs [--views]. Exercise the attraction in isolation.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {makeCoaster} from '../coaster25.js'
+import {makeCoaster} from '../src/coaster25.js'
 
 const g=new T.Group()
 const ride=makeCoaster(g)
@@ -91,7 +91,7 @@ if(process.argv.includes('--views')){
   mkdirSync(out,{recursive:true})
   const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {makeCoaster} from './coaster25.js'
+import {makeCoaster} from './src/coaster25.js'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,16/9,.06,1100)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.toneMapping=T.ACESFilmicToneMapping

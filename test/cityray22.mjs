@@ -1,7 +1,7 @@
 // Run from the game root: node test/cityray22.mjs [reference city.js]
 // Compare the complete result (including exact vectors, flags and tie order)
 // of each query before timing either implementation. No GPU or packaged game.
-import {createCity} from '../city.js'
+import {createCity} from '../src/city.js'
 import {Scene,Vector3 as V} from 'three'
 import {strict as assert} from 'node:assert'
 import {resolve} from 'node:path'
@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto'
 const path=resolve(process.argv[2]||'test/v22/previous/city.js')
 const {createCity:legacy}=await import(pathToFileURL(path))
 const digest=x=>createHash('sha256').update(readFileSync(x)).digest('hex')
-const initial=digest(path),current=digest('city.js')
+const initial=digest(path),current=digest('src/city.js')
 assert.notEqual(initial,current)
 if(!process.argv[2])assert.equal(initial,'e7abdeeda5a9768a1fc20b073b5972f7e2a5ccc3ccd0454e0f61faff44189805')
 const gradient=()=>({addColorStop(){}})

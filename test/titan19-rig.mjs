@@ -4,7 +4,7 @@ import {Scene} from 'three'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 globalThis.location={search:'?titan=0'}
-const {createHero}=await import('../hero.js')
+const {createHero}=await import('../src/hero.js')
 const rig=createHero(new Scene())
 rig.update(1,{suit:0,showcase:true})
 const transforms={},context=[]

@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,Color,Group,MeshStandardMaterial,Matrix4,PerspectiveCamera} from 'three'
-import {arcs} from '../arc31.js'
-import {rig30} from '../gear30.js'
-import kit from '../gear32-data.js'
+import {arcs} from '../src/arc31.js'
+import {rig30} from '../src/gear30.js'
+import kit from '../models/generated/gear32-data.js'
 
 const scene=new Scene()
 const from=new V(0,8,0),to=new V(72,8,0),up=new V(0,1,0)

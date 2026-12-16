@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
-import {createCity} from '../city.js'
-import {invasion33} from '../invasion33.js'
-import {fleetSpine33} from '../fleet33.js'
+import {createBuildings} from '../src/buildings.js'
+import {createCity} from '../src/city.js'
+import {invasion33} from '../src/invasion33.js'
+import {fleetSpine33} from '../src/fleet33.js'
 
 // The same lots, spatial queries and fracture operations as the game.
 // No renderer. Only the city's drawing context is stubbed.

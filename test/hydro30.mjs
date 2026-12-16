@@ -1,12 +1,12 @@
-import {createCrowd} from '../pedestrians.js'
-import {walkMap} from '../walk28.js'
-import {createBuildings} from '../buildings.js'
-import {makePier} from '../pier25.js'
+import {createCrowd} from '../src/pedestrians.js'
+import {walkMap} from '../src/walk28.js'
+import {createBuildings} from '../src/buildings.js'
+import {makePier} from '../src/pier25.js'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {parkTree} from '../parks.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {parkTree} from '../src/parks.js'
 
 // Keep the exact scene, bounds and damage buffers. Rendering and actual
 // mouse input are exercised separately in park-gallery17.mjs.
@@ -21,7 +21,7 @@ function drive(n,dt){
   return city.trafficStats
 }
 
-const {works}=await import('../hydro30.js')
+const {works}=await import('../src/hydro30.js')
 const dam=works(scene),q=new V(),east=new V(1,0,0),down=new V(0,-1,0)
 const clock=()=>city.ray(new V(-24.65,23,284.5),down,22)?.point.y??0
 const levels=[clock()]

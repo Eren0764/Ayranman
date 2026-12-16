@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 const h=createHero(new Scene()),p=new V()
 const groups={head:h.head,body:h.spine,hip:h.hip}
 for(const [i,l] of h.limbs.entries())for(const k of ['arm','elbow','wrist','knuckles','tips','guard','knee','boot','thigh'])groups[k+i]=l[k]

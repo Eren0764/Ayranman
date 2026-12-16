@@ -1,4 +1,4 @@
-import { embed19 } from '../embed19.mjs'
+import { embed19 } from '../scripts/embed19.mjs'
 // Run with --studio for isolated captures of the production poses.
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
@@ -7,8 +7,8 @@ import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const rig=createHero(new Scene()),p=new V()
 rig.update(1,{suit:0,showcase:true})
@@ -93,8 +93,8 @@ const out=fileURLToPath(new URL('./v17/armor/',import.meta.url))
 mkdirSync(out,{recursive:true})
 const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {createHero} from './hero.js'
-import {hangarLights} from './hangar.js'
+import {createHero} from './src/hero.js'
+import {hangarLights} from './src/hangar.js'
 const heroScene=new T.Scene(),hero=createHero(heroScene)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.toneMapping=T.ACESFilmicToneMapping

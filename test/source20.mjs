@@ -3,8 +3,8 @@ import {readFileSync as read,writeFileSync as put} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 const out=resolve(process.argv[2]||'artifacts/v20/titan')
-const entry=read('hero.js','utf8').replace('const titan=fitTitan(rig,shutters,sections,armor);','rig.sections=sections;const titan=null;')
-const result=await build({stdin:{contents:entry,resolveDir:process.cwd()},format:'esm',bundle:true,platform:'node',write:false,define:{DEBUG:'false'}})
+const entry=read('src/hero.js','utf8').replace('const titan=fitTitan(rig,shutters,sections,armor);','rig.sections=sections;const titan=null;')
+const result=await build({stdin:{contents:entry,resolveDir:resolve('src')},format:'esm',bundle:true,platform:'node',write:false,define:{DEBUG:'false'}})
 const {createHero}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'))
 const {Scene}=await import('three')
 const hero=createHero(new Scene())

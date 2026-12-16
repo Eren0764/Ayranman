@@ -1,11 +1,11 @@
 import {strict as assert} from 'node:assert'
 import {Raycaster,Scene,Triangle,Vector3 as V} from 'three'
-import {enabled19} from '../assets19.js'
-import {createBuildings} from '../buildings.js'
+import {enabled19} from '../src/assets19.js'
+import {createBuildings} from '../src/buildings.js'
 
 // Probe the closest drawn surface, including the first frame after a beam hit.
 // Testing only the final mesh misses windows that disappear while firing.
-assert(enabled19('astoria'),'Run with Node 22+ from the game root with assets19/astoria.glb')
+assert(enabled19('astoria'),'Run with Node 22+ from the game root with models/glb/astoria.glb')
 const hotel={id:433,x:32,z:248,w:28,d:64,style:1,floors:10,seed:554563628}
 const scene=new Scene()
 const blocks=createBuildings(scene,[hotel])

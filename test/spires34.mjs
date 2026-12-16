@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 const V=T.Vector3
-import {breachArt} from '../invasion33-art.js'
+import {breachArt} from '../src/invasion33-art.js'
 const scene=new T.Scene()
 let water=false
 const ground=()=>water?-3:0

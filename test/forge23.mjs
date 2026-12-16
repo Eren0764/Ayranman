@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Box3,Vector3} from 'three'
-import {createHero} from '../hero.js'
-import {model19} from '../assets19.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {model19} from '../src/assets19.js'
+import {suits} from '../src/suits.js'
 
 const h=createHero(new Scene()),v=new Vector3()
 const schedule={

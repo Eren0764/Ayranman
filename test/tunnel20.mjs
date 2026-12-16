@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
-import {runway as deck} from '../runway.js'
+import {runway as deck} from '../src/runway.js'
 
 const browser=await chromium.launch({headless:true,
   executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p)),

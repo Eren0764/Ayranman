@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {createHero} from '../hero.js'
-import {suits,finishes} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits,finishes} from '../src/suits.js'
 
 assert.equal(suits.length,27)
 assert.equal(finishes.length,suits.length)

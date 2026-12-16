@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Color,Raycaster,Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
+import {createBuildings} from '../src/buildings.js'
 
 // Inspect the packed render mesh, then verify its decorative fragments
 // against the same support geometry used for flight and targeting.

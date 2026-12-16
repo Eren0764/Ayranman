@@ -1,5 +1,5 @@
 import {Scene,PerspectiveCamera,Vector3,Matrix4} from 'three'
-import {createHero} from '../hero.js'
+import {createHero} from '../src/hero.js'
 import {strict as assert} from 'node:assert'
 const hero=createHero(new Scene()),v=new Vector3()
 let total=0,count=0

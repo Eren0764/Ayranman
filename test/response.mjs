@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,PerspectiveCamera,Vector3 as V} from 'three'
-import {makeIncidents} from '../incidents.js'
+import {makeIncidents} from '../src/incidents.js'
 
 // Use the runtime patrol pool, physics, hit dispatch and skinned rigs. No
 // test-only pose controls. Only street height, particles and UI are stubbed.

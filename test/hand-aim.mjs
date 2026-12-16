@@ -1,6 +1,6 @@
 import {Scene,Vector3} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 import assert from 'node:assert/strict'
 const h=createHero(new Scene()),aim=new Vector3(),palm=new Vector3()
 let worst=1,arms=0,worstRate=0,transitions=0

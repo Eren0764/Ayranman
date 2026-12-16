@@ -1,3 +1,4 @@
+import { trailerPage } from './player.mjs'
 // Stage only the standalone release, trailer player and compressed public media.
 import {readFileSync as read, writeFileSync, mkdirSync, readdirSync, lstatSync} from "node:fs"
 import {fileURLToPath} from "node:url"
@@ -7,7 +8,7 @@ import {resolve,join} from "node:path"
 const base=fileURLToPath(new URL("./public/",import.meta.url))
 const film=resolve(process.argv[2]||fileURLToPath(new URL("./web-media/",import.meta.url)))
 const source=read(new URL("../dist/AEGIS.html",import.meta.url),"utf8")
-const trailer=read(new URL("./trailer.html",import.meta.url),"utf8")
+const trailer=trailerPage()
 assert(source.includes("<title>AEGIS</title>") && !/window\.pilot|\/\/!GAME|<!--WORDMARK-->|SKY_TEXTURE|ASPHALT_TEXTURES/.test(source))
 const slot='<div class="tools">'
 assert.equal(source.split(slot).length,2)

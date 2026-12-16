@@ -4,8 +4,8 @@
   "version": "0.36.0",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "build:test": "node build.mjs --test",
+    "build": "node scripts/build.mjs",
+    "build:test": "node scripts/build.mjs --test",
     "test": "node scripts/test.mjs",
     "test:browser": "node scripts/test.mjs --browser",
     "start": "node scripts/serve.mjs",

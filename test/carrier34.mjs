@@ -1,9 +1,9 @@
-import {createBuildings} from '../buildings.js'
+import {createBuildings} from '../src/buildings.js'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {carrier33} from '../carrier33.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {carrier33} from '../src/carrier33.js'
 
 // Stub only canvas drawing. Use the actual seed, local city lots, building
 // bay fracture, falling meshes and terrain elevation buffers.

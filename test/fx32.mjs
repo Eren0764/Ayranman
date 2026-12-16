@@ -1,10 +1,10 @@
 // CPU-side regressions for pooled FX. Rendering/driver checks belong to the game smoke run.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {showParticle} from '../fx32.js'
-import {effects} from '../effects.js'
-import {specials} from '../specials.js'
-import {suits} from '../suits.js'
+import {showParticle} from '../src/fx32.js'
+import {effects} from '../src/effects.js'
+import {specials} from '../src/specials.js'
+import {suits} from '../src/suits.js'
 
 const V=T.Vector3,scene=new T.Scene(),camera=new T.PerspectiveCamera()
 const target=new V(-1,5,-27),heading=new V(0,0,-1),normal=new V(0,0,1)

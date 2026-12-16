@@ -1,7 +1,7 @@
 // node test/carrier33.mjs
 import assert from 'node:assert/strict'
 import {Scene,Vector3 as V} from 'three'
-import {carrier33} from '../carrier33.js'
+import {carrier33} from '../src/carrier33.js'
 const down=new V(0,-1,0),scene=new Scene(),impact=[],spark=[],notes=[]
 const c=carrier33(scene,{
   impact:(p,r)=>impact.push([p.toArray(),r]),

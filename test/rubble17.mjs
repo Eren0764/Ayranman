@@ -1,10 +1,10 @@
 // Ordered floor removal, settled debris and the waterfront launch canopy.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,PerspectiveCamera,Matrix4} from 'three'
-import {createBuildings} from '../buildings.js'
-import {aftermath} from '../aftermath.js'
-import {runway} from '../runway.js'
-import {rubbleScale} from '../ruins.js'
+import {createBuildings} from '../src/buildings.js'
+import {aftermath} from '../src/aftermath.js'
+import {runway} from '../src/runway.js'
+import {rubbleScale} from '../src/ruins.js'
 
 const hotel={id:433,x:32,z:248,w:32,d:64,style:1,floors:10}
 const deck={id:393,x:runway.x,z:runway.z,w:48,d:52,style:0,floors:runway.top/4}

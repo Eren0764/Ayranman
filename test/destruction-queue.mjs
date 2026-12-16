@@ -1,8 +1,8 @@
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
-import {createCity} from '../city.js'
+import {createBuildings} from '../src/buildings.js'
+import {createCity} from '../src/city.js'
 
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,

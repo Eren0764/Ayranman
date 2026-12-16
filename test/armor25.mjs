@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import {Box3,Scene,Triangle,Vector3} from 'three'
-import {model19} from '../assets19.js'
-import {armor25} from '../armor25.js'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {model19} from '../src/assets19.js'
+import {armor25} from '../src/armor25.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const base=model19('titan'),parts=armor25()
 assert.equal(armor25(),parts,'build the fittings once')

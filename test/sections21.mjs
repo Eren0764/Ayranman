@@ -1,4 +1,4 @@
-import {model19,parse19} from '../assets19.js'
+import {model19,parse19} from '../src/assets19.js'
 import {readFileSync as read, writeFileSync as write, mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {strict as assert} from 'node:assert'
@@ -26,7 +26,7 @@ function cut(arr,mm){
  }
  return {path:d.join(''),width:+(Math.max(...xs)-Math.min(...xs)).toFixed(1)}
 }
-const logo=read('aegis.svg','utf8').replace('<svg ','<svg x="68" y="46" width="172" height="50" ')
+const logo=read('src/aegis.svg','utf8').replace('<svg ','<svg x="68" y="46" width="172" height="50" ')
 const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title description">
 <title id="title">Titan’s shin armor, in four cross sections</title>
 <desc id="description">Horizontal cuts through the front, back and sides of the actual right shin mesh in versions 0.20 and 0.21, drawn at one scale. At 200 millimeters below the knee, width decreased from 160.1 to 142.5 millimeters.</desc>

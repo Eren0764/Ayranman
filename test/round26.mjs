@@ -4,7 +4,7 @@ import * as T from 'three'
 import {readFileSync as read, writeFileSync as write, mkdirSync, existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {midway} from '../midway25.js'
+import {midway} from '../src/midway25.js'
 
 const V=T.Vector3,M=T.Matrix4
 const root=new T.Group(),boxes=[]
@@ -107,9 +107,9 @@ const folder=resolve('artifacts/v26/round')
 mkdirSync(folder,{recursive:true})
 const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {makeView} from '../view.js'
-import {makeWheel} from '../wheel25.js'
-import {midway} from '../midway25.js'
+import {makeView} from '../src/view.js'
+import {makeWheel} from '../src/wheel25.js'
+import {midway} from '../src/midway25.js'
 window.ready=(async()=>{
   const canvas=document.querySelector('canvas'),view=await makeView(canvas)
   const {scene,camera}=view
@@ -148,7 +148,7 @@ window.ready=(async()=>{
 })()
 `,resolveDir:resolve('test')},bundle:true,write:false,format:'iife',target:'es2022'})
 const file=join(folder,'view.html')
-write(file,'<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><canvas></canvas><script id="sky" type="text/plain">data:image/jpeg;base64,'+read('clouds.jpg').toString('base64')+'</script><script defer src="view.js"></script>')
+write(file,'<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><canvas></canvas><script id="sky" type="text/plain">data:image/jpeg;base64,'+read('src/textures/clouds.jpg').toString('base64')+'</script><script defer src="view.js"></script>')
 write(join(folder,'view.js'),js.outputFiles[0].contents)
 const browser=await chromium.launch({headless:true,
  executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p)),

@@ -1,9 +1,9 @@
 // Northern streets, vacation district and vehicle contacts on the live map.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {laneEnd} from '../traffic23.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {laneEnd} from '../src/traffic23.js'
 
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,

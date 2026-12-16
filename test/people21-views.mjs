@@ -5,14 +5,14 @@ import {build} from 'esbuild'
 import {resolve,join} from 'node:path'
 import {strict as assert} from 'node:assert'
 import {pathToFileURL} from 'node:url'
-import {embed19} from '../embed19.mjs'
+import {embed19} from '../scripts/embed19.mjs'
 const folder=resolve('artifacts/v21/people')
 mkdirSync(folder,{recursive:true})
 const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {fighter} from '../incidents.js'
-import {figures} from '../pedestrians.js'
-import {hangarLights} from '../hangar.js'
+import {fighter} from '../src/incidents.js'
+import {figures} from '../src/pedestrians.js'
+import {hangarLights} from '../src/hangar.js'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(26,16/9,.01,100)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.toneMapping=T.ACESFilmicToneMapping

@@ -1,7 +1,7 @@
 // Flat-ground manoeuvres with the production rig. Run with node test/bend.mjs.
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3} from 'three'
-import {createHero} from '../hero.js'
+import {createHero} from '../src/hero.js'
 
 const h=createHero(new Scene()), dt=1/60
 const boots=h.limbs.map(l=>l.boot.children.find(c=>c.isMesh&&c.material===h.material))

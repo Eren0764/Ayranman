@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
-import {harbor} from '../harbor.js'
-import {runway as deck} from '../runway.js'
+import {createBuildings} from '../src/buildings.js'
+import {harbor} from '../src/harbor.js'
+import {runway as deck} from '../src/runway.js'
 
 const office={id:393,x:deck.x,z:deck.z,w:48,d:52,style:0,floors:deck.top/4}
 const scene=new Scene(),world=createBuildings(scene,[office])

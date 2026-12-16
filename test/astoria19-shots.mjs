@@ -5,17 +5,17 @@ import {existsSync,mkdirSync,readFileSync as read,writeFileSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {strict as assert} from 'node:assert'
-import {embed19} from '../embed19.mjs'
+import {embed19} from '../scripts/embed19.mjs'
 import {build} from 'esbuild'
 
 const output=resolve(process.argv[2]||'artifacts/v19/astoria')
 mkdirSync(output,{recursive:true})
 const src=join(output,'camera.html')
-const bundled=await build({entryPoints:['main.js'],bundle:true,format:'iife',platform:'browser',target:'es2022',write:false,define:{...embed19(),DEBUG:'true'}})
-const asset=name=>'data:image/jpeg;base64,'+read(name+'.jpg').toString('base64')
+const bundled=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',platform:'browser',target:'es2022',write:false,define:{...embed19(),DEBUG:'true'}})
+const asset=name=>'data:image/jpeg;base64,'+read('src/textures/'+name+'.jpg').toString('base64')
 const font=(name,w)=>'data:font/woff2;base64,'+read('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+w+'-normal.woff2').toString('base64')
-const styles=['style.css','sl/controls.css','cockpit.css'].map(path=>read(path,'utf8')).join('\n').replace('DISPLAY_FONT',font('barlow-condensed',800)).replace('UI_FONT',font('oxanium',600))
-const html=read('index.html','utf8').replace('<!--WORDMARK-->',()=>read('aegis.svg','utf8')).replace('/*STYLE*/',()=>styles).replace('//!GAME',()=>bundled.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('SKY_TEXTURE',()=>asset('clouds')).replace('ASPHALT_TEXTURES',()=>JSON.stringify(['Diffuse','nor_gl','Rough'].map(n=>asset('asphalt-'+n))))
+const styles=['src/style.css','src/sl/controls.css','src/cockpit.css'].map(path=>read(path,'utf8')).join('\n').replace('DISPLAY_FONT',font('barlow-condensed',800)).replace('UI_FONT',font('oxanium',600))
+const html=read('src/index.html','utf8').replace('<!--WORDMARK-->',()=>read('src/aegis.svg','utf8')).replace('/*STYLE*/',()=>styles).replace('//!GAME',()=>bundled.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('SKY_TEXTURE',()=>asset('clouds')).replace('ASPHALT_TEXTURES',()=>JSON.stringify(['Diffuse','nor_gl','Rough'].map(n=>asset('asphalt-'+n))))
 writeFileSync(src,html)
 const browser=await chromium.launch({headless:true,executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(x=>x&&existsSync(x)),args:['--enable-webgl','--enable-unsafe-swiftshader','--disable-background-timer-throttling']})
 const page=await newGamePage(browser,{viewport:{width:1440,height:900}})

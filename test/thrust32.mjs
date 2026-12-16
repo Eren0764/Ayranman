@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
-import data from '../thrust32-data.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
+import data from '../models/generated/thrust32-data.js'
 const h=createHero(new Scene()),a=new V,b=new V,shared=new Set()
 const anchors=[...h.palms,...h.feet]
 let frames=0,worst=1

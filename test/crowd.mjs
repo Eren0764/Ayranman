@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {createCity} from '../city.js'
-import {createCrowd} from '../pedestrians.js'
+import {createCity} from '../src/city.js'
+import {createCrowd} from '../src/pedestrians.js'
 
 // Stub only the painting operations. Block placement and coordinate queries use
 // the production city so a change of footprint or bank width breaks this test.

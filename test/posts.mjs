@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {createBuildings} from '../buildings.js'
-import {aftermath} from '../aftermath.js'
+import {createCity} from '../src/city.js'
+import {createBuildings} from '../src/buildings.js'
+import {aftermath} from '../src/aftermath.js'
 
 // Real instance transforms and intersection tests, no texture pixels needed.
 const gradient=()=>({addColorStop(){}})

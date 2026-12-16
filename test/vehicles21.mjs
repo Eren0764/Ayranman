@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,PerspectiveCamera,Group,Vector3 as V,Matrix4,MeshStandardMaterial} from 'three'
-import {model19} from '../assets19.js'
-import {aircraft21,geometry21} from '../vehicles21.js'
-import {createFleet} from '../fleet.js'
+import {model19} from '../src/assets19.js'
+import {aircraft21,geometry21} from '../src/vehicles21.js'
+import {createFleet} from '../src/fleet.js'
 
 // Exercise the same packed vertex buffers used by the offline browser build.
 const models=model19('vehicles21')

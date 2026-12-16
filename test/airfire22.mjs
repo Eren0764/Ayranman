@@ -3,7 +3,7 @@
 // wall time separately, without this stepping API.
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
-import {suits} from '../suits.js'
+import {suits} from '../src/suits.js'
 import {existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'

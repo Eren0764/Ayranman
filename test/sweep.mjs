@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Ray,Sphere,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {specials} from '../specials.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {specials} from '../src/specials.js'
+import {suits} from '../src/suits.js'
 
 const scene=new Scene(),hero=createHero(scene),ray=new Ray()
 const wall=new Sphere(new V(8,1.63,0),2)

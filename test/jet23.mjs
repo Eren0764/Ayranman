@@ -2,8 +2,8 @@
 // should be attached to a pilot in free flight. Strike and shot arcs remain.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 const h=createHero(new Scene()),a=new V,b=new V()
 const anchors=[...h.palms,...h.feet],fields=new Set(),variants=new Set()
 let samples=0,minDot=1,triangles=0,draws=0

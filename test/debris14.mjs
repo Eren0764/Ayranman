@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
+import {createBuildings} from '../src/buildings.js'
 
 const lot={id:433,x:32,z:248,w:32,d:64,style:1,floors:10}
 const front=new V(0,0,-1),left=new V(-1,0,0),origin=new V(32,3,300)

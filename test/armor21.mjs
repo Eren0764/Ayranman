@@ -2,9 +2,9 @@ import {Scene,Box3,Vector3,Triangle} from 'three'
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
-import {model19,parse19} from '../assets19.js'
-import {createHero} from '../hero.js'
-import {suits,finishes} from '../suits.js'
+import {model19,parse19} from '../src/assets19.js'
+import {createHero} from '../src/hero.js'
+import {suits,finishes} from '../src/suits.js'
 const old=parse19(readFileSync('test/v21/previous/assets19/titan.glb')),now=model19('titan'),kit=model19('wardrobe')
 const parts=(arr,name)=>arr.filter(p=>p.name.startsWith(name))
 const digest=panels=>{

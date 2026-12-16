@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {maneuvers} from '../aero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {maneuvers} from '../src/aero.js'
+import {suits} from '../src/suits.js'
 
 const world=new Scene(),rig=createHero(world),air=maneuvers(world,{trick(){}})
 const forward=new V(0,0,-1),right=new V(1,0,0),pos=new V(),v=new V()

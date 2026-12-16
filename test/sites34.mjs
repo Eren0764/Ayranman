@@ -1,4 +1,4 @@
-import {regions} from '../defense35.js'
+import {regions} from '../src/defense35.js'
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
 import {existsSync,writeFileSync,mkdirSync,readFileSync} from 'node:fs'

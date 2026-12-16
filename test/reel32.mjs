@@ -1,7 +1,7 @@
 // Run from the game root after building diagnostics.html. No network or production URL.
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
-import {suits} from '../suits.js'
+import {suits} from '../src/suits.js'
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'

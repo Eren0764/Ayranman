@@ -1,4 +1,4 @@
-import { embed19 } from '../embed19.mjs'
+import { embed19 } from '../scripts/embed19.mjs'
 // Run node test/titan19-studio.mjs v19 (or v18 for the original).
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
@@ -13,8 +13,8 @@ const out=fileURLToPath(new URL('artifacts/v19/titan/studio/',import.meta.url))
 mkdirSync(out,{recursive:true})
 const js=await build({stdin:{contents:`
 import * as T from 'three'
-import {createHero} from './hero.js'
-import {hangarLights} from './hangar.js'
+import {createHero} from './src/hero.js'
+import {hangarLights} from './src/hangar.js'
 const heroScene=new T.Scene(),hero=createHero(heroScene)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.toneMapping=T.ACESFilmicToneMapping

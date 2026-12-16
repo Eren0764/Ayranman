@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Color,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
+import {createBuildings} from '../src/buildings.js'
 
 // Inspect the actual packed mesh. The seam faces, glass and chips all use
 // the same batch, including when a second hit removes the pane entirely.

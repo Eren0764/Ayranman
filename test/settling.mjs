@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Mesh,MeshLambertMaterial,PlaneGeometry,Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
-import {terrain} from '../terrain.js'
+import {createBuildings} from '../src/buildings.js'
+import {terrain} from '../src/terrain.js'
 
 // Use the downtown hotel footprint so all strikes, including the second
 // one made during free fall, go through the normal player targeting path.

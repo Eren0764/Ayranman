@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {maneuvers} from '../aero.js'
+import {maneuvers} from '../src/aero.js'
 
 let sounds=0,trials=0
 const a=maneuvers(new Scene(),{trick(){sounds++}})

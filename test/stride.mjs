@@ -1,8 +1,8 @@
 // Run independently with node test/stride.mjs. Uses the production rig.
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const h=createHero(new Scene()), point=new Vector3()
 const stats={tracks:0,planted:0,slip:0,heightError:0,maxKneeStep:0}

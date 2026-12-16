@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {harbor} from '../harbor.js'
+import {createCity} from '../src/city.js'
+import {harbor} from '../src/harbor.js'
 
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(target,key)=>target[key]??(()=>{})})

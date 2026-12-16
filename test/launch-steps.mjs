@@ -1,7 +1,7 @@
 // Verify the last runway stride without replacing the ordinary street gait.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3,MathUtils} from 'three'
-import {createHero} from '../hero.js'
+import {createHero} from '../src/hero.js'
 const h=createHero(new Scene()), point=new Vector3()
 let bounds=0,worstSlip=0,steps=0,minToe=1,maxToe=0,peakYaw=0
 for(const hz of [20,30,60,120])for(const abort of [false,true]){

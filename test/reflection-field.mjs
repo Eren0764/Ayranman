@@ -1,5 +1,5 @@
 import {strict as assert} from 'node:assert'
-import {skylineMap} from '../architecture21.js'
+import {skylineMap} from '../src/architecture21.js'
 
 // Independent full raster from 0.34. Check both the CPU copy and the
 // exact ranges the renderer sends to a texture, including two unflushed hits.

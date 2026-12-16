@@ -29,7 +29,7 @@ async function profile(file){
  blocks.dispose()
  return {peak,radius,outside,p90}
 }
-const current=await profile('../buildings.js')
+const current=await profile('../src/buildings.js')
 console.log('0.29',current)
 if(existsSync('test/v29/previous/buildings.js')){
  const base=await profile('./v29/previous/buildings.js')

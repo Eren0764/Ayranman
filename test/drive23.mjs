@@ -2,7 +2,7 @@
 // damage with identical controls. The real-time FPS comparison runs separately.
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
-import {suits} from '../suits.js'
+import {suits} from '../src/suits.js'
 import {existsSync,mkdirSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'

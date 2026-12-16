@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3} from 'three'
 import {readFileSync} from 'node:fs'
-import {embed19} from '../embed19.mjs'
-import {model19,parse19} from '../assets19.js'
-import {createCity} from '../city.js'
+import {embed19} from '../scripts/embed19.mjs'
+import {model19,parse19} from '../src/assets19.js'
+import {createCity} from '../src/city.js'
 
 const files=['titan','astoria','street','tower','wardrobe','district20','architecture21','vehicles21','people21','rig23']
 for(const type of files){
@@ -17,11 +17,11 @@ for(const type of files){
     for(const a of Object.values(g.attributes))assert(a.array.every(Number.isFinite))
   }
 }
-assert.throws(()=>parse19(readFileSync('assets19/street.glb').subarray(0,40)))
+assert.throws(()=>parse19(readFileSync('models/glb/street.glb').subarray(0,40)))
 for(const key of [...files,'pilot']){
   globalThis.location={search:'?'+key+'=0'}
   globalThis.__ASSETS19__=JSON.parse(embed19(files,true).__ASSETS19__)
-  const loader=await import('../assets19.js?case='+key)
+  const loader=await import('../src/assets19.js?case='+key)
   await loader.prepare19()
   for(const type of files){
     const show=key!=='pilot' && key!==type && !(key==='astoria' && type==='street') && !(key==='wardrobe' && type==='rig23')

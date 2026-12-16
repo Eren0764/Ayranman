@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {parkTree} from '../parks.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {parkTree} from '../src/parks.js'
 
 // Keep the exact scene, bounds and damage buffers. Rendering and actual
 // mouse input are exercised separately in park-gallery17.mjs.

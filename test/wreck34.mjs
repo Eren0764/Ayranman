@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {strict as assert} from 'node:assert'
-import {fleet33} from '../fleet33.js'
-import {gone34} from '../fleet33-craft.js'
-import {wreck34} from '../wreck34.js'
+import {fleet33} from '../src/fleet33.js'
+import {gone34} from '../src/fleet33-craft.js'
+import {wreck34} from '../src/wreck34.js'
 
 const V=T.Vector3,eye=new V(5,130,2),side=new V(0,-1,0)
 const newShip=()=>({kind:'capital',pitch:.17,yaw:1.75,roll:.24,damage:0,pos:new V(5,92,-8),seed:1.7,side:1,hp:598,speed:14,death:0})

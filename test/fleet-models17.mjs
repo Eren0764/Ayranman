@@ -10,8 +10,8 @@ const out=base+'test/v17/fleet/'
 mkdirSync(out,{recursive:true})
 const contents=`
 import * as T from 'three'
-import {roadModel,helicopter} from './fleet.js'
-import {makeView} from './view.js'
+import {roadModel,helicopter} from './src/fleet.js'
+import {makeView} from './src/view.js'
 async function main(){
   const view=await makeView(document.getElementById('game'))
   const {scene,renderer,camera}=view
@@ -76,7 +76,7 @@ main()
 `
 const script=await build({stdin:{contents,resolveDir:base},bundle:true,format:'iife',platform:'browser',target:'es2022',write:false,minify:true})
 const pageFile=out+'garage.html'
-writeFileSync(pageFile,'<!doctype html><meta charset="UTF-8"><style>body{margin:0}</style><canvas id="game"></canvas><script id="sky" type="text/plain">data:image/jpeg;base64,'+readFileSync(base+'clouds.jpg').toString('base64')+'</script><script>'+script.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
+writeFileSync(pageFile,'<!doctype html><meta charset="UTF-8"><style>body{margin:0}</style><canvas id="game"></canvas><script id="sky" type="text/plain">data:image/jpeg;base64,'+readFileSync(base+'src/textures/clouds.jpg').toString('base64')+'</script><script>'+script.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>')
 const browser=await chromium.launch({headless:true,executablePath:[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p)),args:['--enable-webgl','--enable-unsafe-swiftshader']})
 const issues=[]
 try{

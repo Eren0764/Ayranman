@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,Matrix4,BoxGeometry,MeshBasicMaterial} from 'three'
-import {createCity} from '../city.js'
-import {createWrecks} from '../wrecks.js'
+import {createCity} from '../src/city.js'
+import {createWrecks} from '../src/wrecks.js'
 
 // CPU-only scene graph. The drawing calls just paint textures and are
 // irrelevant to the geometry, collision and motion assertions below.

@@ -1,7 +1,7 @@
 // Export the mechanical attachments in their real rest pose for the .blend turntable.
 import {Scene, Color} from 'three'
-import {createHero} from '../hero.js'
-import {suits,finishes} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits,finishes} from '../src/suits.js'
 import {resolve} from 'node:path'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const root=resolve(process.argv[2]||'artifacts/v21/hangar')

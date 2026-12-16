@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
-import {createStats} from '../stats.js'
+import {createStats} from '../src/stats.js'
 
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 function browserStore(){
@@ -138,7 +138,7 @@ for(const fps of [20,30,60,120]){
   near(log.stats.read('total').time,30)
 }
 
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+const html=readFileSync(new URL('../src/index.html',import.meta.url),'utf8')
 const metrics=[...html.matchAll(/data-metric="(\w+)"/g)].map(m=>m[1]).sort()
 assert.deepEqual(metrics,Object.keys(setup().stats.read()).sort())
 for(const id of ['stats','statistics','statsClose','statsSession','statsTotal','statsStorage','distanceSplit']){

@@ -1,9 +1,9 @@
 // Standalone Node regression. The browser test remains responsible for GPU compilation.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V, ShaderLib} from 'three'
-import {pressureField} from '../attack34.js'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {pressureField} from '../src/attack34.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const scene=new Scene()
 const field=pressureField(scene)

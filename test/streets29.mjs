@@ -1,12 +1,12 @@
-import {createCrowd} from '../pedestrians.js'
-import {walkMap} from '../walk28.js'
-import {createBuildings} from '../buildings.js'
-import {makePier} from '../pier25.js'
+import {createCrowd} from '../src/pedestrians.js'
+import {walkMap} from '../src/walk28.js'
+import {createBuildings} from '../src/buildings.js'
+import {makePier} from '../src/pier25.js'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {parkTree} from '../parks.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {parkTree} from '../src/parks.js'
 
 // Keep the exact scene, bounds and damage buffers. Rendering and actual
 // mouse input are exercised separately in park-gallery17.mjs.
@@ -54,7 +54,7 @@ console.log(far,last)
 assert(far>3.5&&last.x>car.x+32&&last.offset<.1)
 // The same manoeuvre around an immobile chassis. Keep a second lane
 // blocked to check that the driver refuses an unsafe pass.
-const {streets}=await import('../traffic29.js')
+const {streets}=await import('../src/traffic29.js')
 for(const clear of [true,false]){
   const body={id:-1,x:24,z:302,x0:24,z0:302,w:4.6,h:1.6,d:1.94,y:.8,moving:true,speed:10}
   const obstacle={x:43,z:302,w:4.6,d:1.94,h:1.6,y:.8,wreck:true}

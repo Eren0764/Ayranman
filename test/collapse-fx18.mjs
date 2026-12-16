@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,PerspectiveCamera} from 'three'
-import {aftermath} from '../aftermath.js'
+import {aftermath} from '../src/aftermath.js'
 
 // Inspect the same instance buffer sent to Chrome, without starting a game.
 const scene=new Scene(),camera=new PerspectiveCamera()

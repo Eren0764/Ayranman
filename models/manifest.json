@@ -1,0 +1,310 @@
+{
+  "models/glb/architecture21.glb": {
+    "sha256": "c61031b93c7f00bfae45bab24bc6813c88916e45d90ebb4e12e483792c111e0b",
+    "bytes": 272796
+  },
+  "models/glb/astoria.glb": {
+    "sha256": "37d9deb6046f66bab9ca256325d1c2ba7111b74dc40ffcf68ddf7d715da9c46d",
+    "bytes": 357296
+  },
+  "models/glb/district20.glb": {
+    "sha256": "94a2cb2c0a4075b752f3c8c6826b77c115dc005736321bd83967f38d8b71ee09",
+    "bytes": 615092
+  },
+  "models/glb/forge20.glb": {
+    "sha256": "abb6303627360efa84ba5ad8187e6fe5e3fd68dd655815a16a2f8214f156655c",
+    "bytes": 1430696
+  },
+  "models/glb/people21.glb": {
+    "sha256": "cd4b5ecce797ffea44cfc47af219e9bfe9f3218b7569d2f134e055a45ccc3017",
+    "bytes": 875892
+  },
+  "models/glb/rig23.glb": {
+    "sha256": "0ccc280d90b53ae6a6051cbf8af1b970fdfe37e542be9210f479a18cd999efab",
+    "bytes": 307656
+  },
+  "models/glb/street.glb": {
+    "sha256": "667d654bd324ce204789f3428b13f7039e35cf9df42fbbc1fba0b1f3fb37888a",
+    "bytes": 292392
+  },
+  "models/glb/titan.glb": {
+    "sha256": "16a6f7cfd186404be1e7e571489f9d7cb05efb8dc9d775dced91abf79f8c8f04",
+    "bytes": 1575836
+  },
+  "models/glb/tower.glb": {
+    "sha256": "b1c03c04c55c6ea45e7c66c4c901beb33bfe8954ac0c13fb1496145fda7a74d1",
+    "bytes": 1135952
+  },
+  "models/glb/vehicles21.glb": {
+    "sha256": "24dbfc0dedda76e645d9391db9c68e5aa156fcfe42d772de8dac7f2377695a33",
+    "bytes": 5004448
+  },
+  "models/glb/wardrobe.glb": {
+    "sha256": "4f152d678bbc282d8325b83d1159a412d28c16605a93a7e6a6716f4839526336",
+    "bytes": 2096348
+  },
+  "models/blender/v19/astoria/astoria.blend": {
+    "sha256": "6e774179ff18bbeaad604645119cbc15e2fe467bd75fc922fd917e21a00297c3",
+    "bytes": 863484,
+    "objects": 19,
+    "meshes": 19,
+    "actions": 0,
+    "polygons": 2925
+  },
+  "models/blender/v19/Astoria Street.blend": {
+    "sha256": "9b91f71085ea84c5cb75fe4f3bb3be26cc1a7ddd793ffc676ade5d3b6a8b32dc",
+    "bytes": 965843,
+    "objects": 3,
+    "meshes": 3,
+    "actions": 0,
+    "polygons": 2244
+  },
+  "models/blender/v20/district/Meridian.blend": {
+    "sha256": "331118c2c700c87bdfbbaa194f1c2b2695958544d5abb3360c1d5ff6a04af5b9",
+    "bytes": 1486901,
+    "objects": 3,
+    "meshes": 3,
+    "actions": 0,
+    "polygons": 5208
+  },
+  "models/blender/v20/forge/Forge.blend": {
+    "sha256": "a3eaeea176b1729d9b6e0183df6ce2ddb4a04fa37f40b0d6649fef383d9503ef",
+    "bytes": 3014787,
+    "objects": 190,
+    "meshes": 100,
+    "actions": 0,
+    "polygons": 14324
+  },
+  "models/blender/v20/tower/tower.blend": {
+    "sha256": "545284e80ac04bed600a1af67a9c4701cdbcc129bb8851555dd2e07c82e1bfc4",
+    "bytes": 2126171,
+    "objects": 361,
+    "meshes": 8,
+    "actions": 0,
+    "polygons": 11746
+  },
+  "models/blender/v21/architecture/Westbank.blend": {
+    "sha256": "d9b5ec16abf3e08e761099cc4d48438bb58893c2c02eff7de1b85a872b423c99",
+    "bytes": 947710,
+    "objects": 8,
+    "meshes": 8,
+    "actions": 0,
+    "polygons": 2322
+  },
+  "models/blender/v21/hangar/Lineup.blend": {
+    "sha256": "0a3d93048d51e9305481545e200c06f2709ff880d69d68e2b4e70e49ec674f9f",
+    "bytes": 18423102,
+    "objects": 2153,
+    "meshes": 264,
+    "actions": 0,
+    "polygons": 90099
+  },
+  "models/blender/v21/people/People.blend": {
+    "sha256": "bbb028954690424d478056da6a92e71603991ccf255e795b4bbd16cea13e5da8",
+    "bytes": 8909911,
+    "objects": 311,
+    "meshes": 53,
+    "actions": 0,
+    "polygons": 8898
+  },
+  "models/blender/v21/titan/export/Titan.blend": {
+    "sha256": "dba069617b3b1186e4986857b11002a3f490e3a2ab34fa9668d56b858fc49c88",
+    "bytes": 2310086,
+    "objects": 108,
+    "meshes": 55,
+    "actions": 0,
+    "polygons": 16530
+  },
+  "models/blender/v21/vehicles/Vehicles.blend": {
+    "sha256": "8c4dac39e436c05316488a843e9b3abc71022c90b39e6b2b1492ef345bded718",
+    "bytes": 4980655,
+    "objects": 77,
+    "meshes": 68,
+    "actions": 0,
+    "polygons": 47767
+  },
+  "models/blender/v22/forge/Aegis-22.blend": {
+    "sha256": "2571f78a7da1d511c36352ab00b3af538f9f2b06ab1253b2d3b0aefe4f8b2bf4",
+    "bytes": 8628831,
+    "objects": 897,
+    "meshes": 151,
+    "actions": 28,
+    "polygons": 36210
+  },
+  "models/blender/v22/forge/original.glb": {
+    "sha256": "aebaff8ff4325c6163803e5ba09472749faab8adf8aca51f38a7ba41ec419ee7",
+    "bytes": 1537156
+  },
+  "models/blender/v22/forge/seven.glb": {
+    "sha256": "2309023dc116e63f5a8b42c778548b3e0fb4df69f7a80a54bd000d535f26090f",
+    "bytes": 559412
+  },
+  "models/blender/v22/forge/suits/Citadel.blend": {
+    "sha256": "de070a7d75bce31114b23f3c29ae5d7d7ad0be5f28721a8753505dd9bb5422f8",
+    "bytes": 3368255,
+    "objects": 133,
+    "meshes": 67,
+    "actions": 4,
+    "polygons": 19712
+  },
+  "models/blender/v22/forge/suits/Comet.blend": {
+    "sha256": "bc2e06c0512f10cd0fe53911cce1231b069b0841eb1d710235c02229485d34a0",
+    "bytes": 3268859,
+    "objects": 135,
+    "meshes": 69,
+    "actions": 4,
+    "polygons": 18422
+  },
+  "models/blender/v22/forge/suits/Eclipse.blend": {
+    "sha256": "7dbbef74a372df4580307bb748bbcc28c2d1990c216c784fe4931a334588a2aa",
+    "bytes": 3277833,
+    "objects": 135,
+    "meshes": 69,
+    "actions": 4,
+    "polygons": 18520
+  },
+  "models/blender/v22/forge/suits/Halcyon.blend": {
+    "sha256": "fc7c2e7d6efdb0e2489ed3eac78c411a0b4775ae72db42fd42b0cdd2d4785740",
+    "bytes": 3543237,
+    "objects": 135,
+    "meshes": 69,
+    "actions": 4,
+    "polygons": 21776
+  },
+  "models/blender/v22/forge/suits/Manta.blend": {
+    "sha256": "e551ac261a2835cc675b29c2c1ba481a40449e41e2f00cb805fe90a3410f144d",
+    "bytes": 3305741,
+    "objects": 135,
+    "meshes": 69,
+    "actions": 4,
+    "polygons": 18872
+  },
+  "models/blender/v22/forge/suits/Prism.blend": {
+    "sha256": "eba8d224ff2e07ae63d9e61787bc97350ddd3f3e459dce4c9d735e2f62cfd6ec",
+    "bytes": 3294859,
+    "objects": 137,
+    "meshes": 71,
+    "actions": 4,
+    "polygons": 18604
+  },
+  "models/blender/v22/forge/suits/Warden.blend": {
+    "sha256": "a6fa630c432711a03eb2e0790dfa95b7446e46422e1c13e2cb8479a43b9ff18c",
+    "bytes": 3346285,
+    "objects": 133,
+    "meshes": 67,
+    "actions": 4,
+    "polygons": 19484
+  },
+  "models/blender/v23/forge/Aegis-23.blend": {
+    "sha256": "410b757c03008db12fdb2c624b72ba4111833aea78ffd0e1c62593014361368e",
+    "bytes": 5839865,
+    "objects": 409,
+    "meshes": 105,
+    "actions": 32,
+    "polygons": 26688
+  },
+  "models/blender/v23/forge/suits/Citadel.blend": {
+    "sha256": "e9ea4c6ba16fc386ee4a05602b40b7173f9e0f1de58861c281eaa56170345735",
+    "bytes": 3849053,
+    "objects": 139,
+    "meshes": 70,
+    "actions": 10,
+    "polygons": 20826
+  },
+  "models/blender/v23/forge/suits/Comet.blend": {
+    "sha256": "3927a7f825612e0906aa5e1c620980b8c7059b0ad0d369155623159880c9ee14",
+    "bytes": 3721601,
+    "objects": 141,
+    "meshes": 72,
+    "actions": 10,
+    "polygons": 19150
+  },
+  "models/blender/v23/forge/suits/Manta.blend": {
+    "sha256": "ae311ede8764928525bc9dc15e40c78ac4a35d3659b4e82ff5bfb8e5b320b5e9",
+    "bytes": 3794901,
+    "objects": 143,
+    "meshes": 73,
+    "actions": 12,
+    "polygons": 19772
+  },
+  "models/blender/v29/AEGIS-Streets.blend": {
+    "sha256": "471c97cec430d33d8996c1cd3fb5f10255bcc086725b59a792858a6c3f1271f9",
+    "bytes": 1014136,
+    "objects": 109,
+    "meshes": 107,
+    "actions": 0,
+    "polygons": 1224
+  },
+  "models/blender/v30/AEGIS-30.blend": {
+    "sha256": "0a12b851d6721f71d725708f39f825a95743c96d5a3b3d34810e743953e0f242",
+    "bytes": 771994,
+    "objects": 63,
+    "meshes": 61,
+    "actions": 0,
+    "polygons": 656
+  },
+  "models/blender/v32/district/district32.blend": {
+    "sha256": "25364ca57e965b7910f4fe8fe69365daa68e7640161c2ce90b6c415a88176edf",
+    "bytes": 746871,
+    "objects": 72,
+    "meshes": 70,
+    "actions": 0,
+    "polygons": 464
+  },
+  "models/blender/v32/gear/Barrage-FX.blend": {
+    "sha256": "5914bd09ecdcbfe55c878427fe3cef41e581fe21d8dabc7d39ce880abf1787e4",
+    "bytes": 656313,
+    "objects": 10,
+    "meshes": 5,
+    "actions": 6,
+    "polygons": 728
+  },
+  "models/blender/v32/motion/AEGIS-Motion.blend": {
+    "sha256": "3035fab493709c7a6cdfea4c26f0021c912df45b6946fed985e7ffc0ceddca50",
+    "bytes": 1139339,
+    "objects": 1,
+    "meshes": 0,
+    "actions": 30,
+    "polygons": 0
+  },
+  "models/blender/v32/propulsion/Vector.blend": {
+    "sha256": "c3c847fba648db2265b2f7ba13dee73066932d64533e0cb59cf139b498836c6d",
+    "bytes": 709209,
+    "objects": 40,
+    "meshes": 36,
+    "actions": 12,
+    "polygons": 456
+  },
+  "models/blender/v33-refit/carrier/Meridian.blend": {
+    "sha256": "66ac9848c82b05e9727b130658aee8ee264ca221cc57de18f9b032a44338d162",
+    "bytes": 1025253,
+    "objects": 55,
+    "meshes": 14,
+    "actions": 1,
+    "polygons": 2387
+  },
+  "models/blender/v33-refit/carrier/MeridianAssembly.blend": {
+    "sha256": "b72545f3cc4ca291dc1e0b1f3ab89d2a7b18f955f3b8773f35d43f0295283d6b",
+    "bytes": 7639815,
+    "objects": 12,
+    "meshes": 11,
+    "actions": 0,
+    "polygons": 57459
+  },
+  "models/blender/v33-refit/fleet/Fleet33.blend": {
+    "sha256": "a23f3aa30c02fe6f20a5972dc3b067472a62306da0344dee1b568b06274b8ea6",
+    "bytes": 13070529,
+    "objects": 84,
+    "meshes": 77,
+    "actions": 77,
+    "polygons": 101846
+  },
+  "models/blender/v34/energy/Breach.blend": {
+    "sha256": "6c5727d973c1b35d41c84eaba56492945e408c78af63a870306707f960c234dc",
+    "bytes": 2221243,
+    "objects": 273,
+    "meshes": 42,
+    "actions": 21,
+    "polygons": 11503
+  }
+}

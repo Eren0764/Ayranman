@@ -1,4 +1,4 @@
-import {makePier} from '../pier25.js'
+import {makePier} from '../src/pier25.js'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
 

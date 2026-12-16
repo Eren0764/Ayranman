@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {createBuildings} from '../buildings.js'
-import {DECK_Y,PORTAL_Y,CEILING,deflect,TILT} from '../altitude36.js'
+import {createCity} from '../src/city.js'
+import {createBuildings} from '../src/buildings.js'
+import {DECK_Y,PORTAL_Y,CEILING,deflect,TILT} from '../src/altitude36.js'
 
 // Use the actual lot generator. Only texture painting requires a canvas stub.
 const gradient=()=>({addColorStop(){}})

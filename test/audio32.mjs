@@ -1,7 +1,7 @@
 // From the game root: node test/audio32.mjs
 // Add --render to also measure the real Web Audio output in headless Chrome.
 import {strict as assert} from 'node:assert'
-import {audio} from '../sound.js'
+import {audio} from '../src/sound.js'
 
 const defaults={master:1,ambience:1,flight:1,effects:1,ui:1}
 const mix={master:.77,ambience:.48,flight:.53,effects:.67,ui:.71}

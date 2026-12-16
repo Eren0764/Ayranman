@@ -2,8 +2,8 @@
 // to the renderer, including park turns, cross-aisles, and offscreen wakeups.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {createCrowd} from '../pedestrians.js'
-import {promenade,circuit,fairPoint} from '../people25.js'
+import {createCrowd} from '../src/pedestrians.js'
+import {promenade,circuit,fairPoint} from '../src/people25.js'
 
 const scene=new T.Scene(),player=new T.Vector3(),city={ground:()=>0}
 const crowd=createCrowd(scene,city)

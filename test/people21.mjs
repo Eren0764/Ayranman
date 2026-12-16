@@ -3,12 +3,12 @@
 import {strict as assert} from 'node:assert'
 import {statSync} from 'node:fs'
 import * as T from 'three'
-import {model19} from '../assets19.js'
-import {makeIncidents} from '../incidents.js'
-import {createCrowd} from '../pedestrians.js'
+import {model19} from '../src/assets19.js'
+import {makeIncidents} from '../src/incidents.js'
+import {createCrowd} from '../src/pedestrians.js'
 
 const scene=new T.Scene(),pos=new T.Vector3(0,0,320),forward=new T.Vector3(0,0,-1)
-const bytes=statSync('assets19/people21.glb').size
+const bytes=statSync('models/glb/people21.glb').size
 assert(bytes<1_300_000)
 const modules=new Set(model19('people21').map(q=>q.name))
 assert(modules.size>=50)

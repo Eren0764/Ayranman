@@ -1,12 +1,12 @@
-import {createCrowd} from '../pedestrians.js'
-import {walkMap} from '../walk28.js'
-import {createBuildings} from '../buildings.js'
-import {makePier} from '../pier25.js'
+import {createCrowd} from '../src/pedestrians.js'
+import {walkMap} from '../src/walk28.js'
+import {createBuildings} from '../src/buildings.js'
+import {makePier} from '../src/pier25.js'
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
-import {parkTree} from '../parks.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
+import {parkTree} from '../src/parks.js'
 
 // Keep the exact scene, bounds and damage buffers. Rendering and actual
 // mouse input are exercised separately in park-gallery17.mjs.
@@ -19,7 +19,7 @@ scene.userData.ground=land.ground
 
 
 const cars=city.trafficStats.map(a=>({...a,speed:a.speed,w:a.width,h:a.height,d:a.length,x0:a.x,z0:a.z}))
-const {streets}=await import('../traffic29.js')
+const {streets}=await import('../src/traffic29.js')
 const net=streets(cars,[])
 const touches=new Map(),moving=cars.filter(c=>c.moving)
 let counts=0,worst=0

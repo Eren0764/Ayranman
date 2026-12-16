@@ -4,7 +4,5 @@
 *.jpg binary
 *.png binary
 *.woff2 binary
-*-data.js linguist-generated=true
-carrier33data.js linguist-generated=true
-motion32-clips.js linguist-generated=true
-audio24/bank*.json linguist-generated=true
+models/generated/*.js linguist-generated=true
+src/audio24/bank*.json linguist-generated=true

@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {fleet33,fleetBay33,fleetSpine33} from '../fleet33.js'
-import {readUnit} from '../fleet33-loader.js'
-import {poseUnit,channelCount} from '../fleet33-models.js'
+import {fleet33,fleetBay33,fleetSpine33} from '../src/fleet33.js'
+import {readUnit} from '../src/fleet33-loader.js'
+import {poseUnit,channelCount} from '../src/fleet33-models.js'
 
 const V=T.Vector3,scene=new T.Scene(),eye=new V(),fleet=fleet33(scene)
 const kinds=['spear','blade','archer','bike','fighter','capital']

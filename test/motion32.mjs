@@ -2,10 +2,10 @@ import {strict as assert} from 'node:assert'
 import {performance} from 'node:perf_hooks'
 import {gzipSync} from 'node:zlib'
 import {Scene,Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
-import {makeMotionLayers} from '../motion32.js'
-import {motionData} from '../motion32-clips.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
+import {makeMotionLayers} from '../src/motion32.js'
+import {motionData} from '../models/generated/motion32-clips.js'
 
 // Verify action routing as well as export integrity. Shield and tether
 // are events layered over idle, and Barrage has two dedicated gestures.

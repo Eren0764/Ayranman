@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {strict as assert} from 'node:assert'
-import {readUnit} from '../fleet33-loader.js'
-import {fleet33} from '../fleet33.js'
-import {pick34,multiplier34} from '../contacts34.js'
+import {readUnit} from '../src/fleet33-loader.js'
+import {fleet33} from '../src/fleet33.js'
+import {pick34,multiplier34} from '../src/contacts34.js'
 const V=T.Vector3,world=new T.Matrix4(),point=new V(),offset=new V()
 const s=new T.Scene(),fleet=fleet33(s),eye=new V(0,80,0)
 const actors=['capital','fighter','bike','spear','blade','archer'].map((kind,i)=>({kind,pos:new V(i*2,80,4),ground:i>2,attack:.55,death:0,damage:0,speed:5,yaw:.73,pitch:.16,roll:.13,seed:i}))

@@ -1,10 +1,10 @@
 // From game root: node test/astoria19.mjs
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {model19,enabled19} from '../assets19.js'
-import {createBuildings} from '../buildings.js'
+import {model19,enabled19} from '../src/assets19.js'
+import {createBuildings} from '../src/buildings.js'
 
-assert(enabled19('astoria'),'assets19/astoria.glb missing, or run Node 22+ from the game root')
+assert(enabled19('astoria'),'models/glb/astoria.glb missing, or run Node 22+ from the game root')
 const kit=model19('astoria')
 assert.equal(kit,model19('astoria'))
 const names=new Set(kit.map(p=>p.name))

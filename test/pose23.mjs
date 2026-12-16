@@ -3,8 +3,8 @@
 // soles independently of the exhaust groups to catch a shifted parent axis.
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3 as V} from 'three'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const h=createHero(new Scene()),a=new V(),b=new V(),drift=new V()
 const summary={runs:0,samples:0,maxPalmDegrees:0,maxBootDegrees:0,minFootGap:Infinity,maxPivotRate:0,footSlip:0}

@@ -1,7 +1,7 @@
 // Run from the project root. Compare the same physical time at three rates.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,Raycaster} from 'three'
-import {createBuildings} from '../buildings.js'
+import {createBuildings} from '../src/buildings.js'
 
 const hotel={id:433,x:32,z:248,w:32,d:64,style:1,floors:10}
 const high={id:963,x:52,z:-248,w:56,d:56,style:1,floors:68}

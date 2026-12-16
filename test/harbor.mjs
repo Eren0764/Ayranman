@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,Matrix4} from 'three'
-import {harbor} from '../harbor.js'
+import {harbor} from '../src/harbor.js'
 
 const world=new Scene(),port=harbor(world)
 const empty=new V(),home=new V(125,40,0),down=new V(0,-1,0),idle=port.stats

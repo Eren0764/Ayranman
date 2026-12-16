@@ -1,9 +1,9 @@
 import {Scene} from 'three'
 import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
-import {model19} from '../assets19.js'
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {model19} from '../src/assets19.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 
 const full=['Titan','Mantis','Regent','Halo']
 const joints='head spine hip scoop hatch arm guard elbow wrist knuckles tips distal thumb thumbTip thigh knee boot'.split(' ')

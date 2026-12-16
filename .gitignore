@@ -42,4 +42,5 @@ wrangler.toml
 wrangler.json*
 test/*
 !test/*.mjs
-blender/**/renders/
+models/blender/**/renders/
+models/blender/v21/titan/preview/

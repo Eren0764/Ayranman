@@ -1,9 +1,9 @@
 // From game root, node test/district20.mjs
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3} from 'three'
-import {createCity} from '../city.js'
-import {model19} from '../assets19.js'
-import {embed19} from '../embed19.mjs'
+import {createCity} from '../src/city.js'
+import {model19} from '../src/assets19.js'
+import {embed19} from '../scripts/embed19.mjs'
 
 const models=model19('district20')
 assert.deepEqual([...new Set(models.map(o=>o.name))].sort(),['Headhouse','Horologium','Lighterage'])
@@ -15,7 +15,7 @@ for(const {geometry:g} of models){
 globalThis.__ASSETS19__=JSON.parse(embed19(['district20'],true).__ASSETS19__)
 for(const query of ['pilot=0','district20=0','district20=1']){
   globalThis.location={search:'?'+query}
-  const assets=await import('../assets19.js?case='+query)
+  const assets=await import('../src/assets19.js?case='+query)
   await assets.prepare19()
   assert.equal(assets.model19('district20').length,query.endsWith('1')?models.length:0)
 }

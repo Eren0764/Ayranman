@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {Scene,Vector3 as V} from 'three';
-import {createBuildings} from '../buildings.js';
-import {createCity} from '../city.js';
+import {createBuildings} from '../src/buildings.js';
+import {createCity} from '../src/city.js';
 
 // CPU checks only. The identical city generator is used, with drawing calls
 // stubbed out because no browser or canvas is needed for spatial queries.

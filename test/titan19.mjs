@@ -8,9 +8,9 @@ import {fileURLToPath} from 'node:url'
 
 const baseline=process.argv.includes('--classic')
 if(baseline)globalThis.location={search:'?titan=0'}
-const {createHero}=await import('../hero.js')
-const {suits}=await import('../suits.js')
-const {enabled19,model19}=await import('../assets19.js')
+const {createHero}=await import('../src/hero.js')
+const {suits}=await import('../src/suits.js')
+const {enabled19,model19}=await import('../src/assets19.js')
 assert.equal(enabled19('titan'),!baseline,'Titan GLB absent or incorrect flag')
 const rig=createHero(new Scene())
 function capture(){

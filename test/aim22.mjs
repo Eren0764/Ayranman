@@ -1,5 +1,5 @@
-import {createHero} from '../hero.js'
-import {suits} from '../suits.js'
+import {createHero} from '../src/hero.js'
+import {suits} from '../src/suits.js'
 import {Scene,Vector3 as V} from 'three'
 import {strict as assert} from 'node:assert'
 const h=createHero(new Scene()),aim=new V(),a=new V(),b=new V(),hand=new V(),cp=new V()

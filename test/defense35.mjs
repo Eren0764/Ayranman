@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Vector3,Scene} from 'three'
-import {invasion33} from '../invasion33.js'
-import {reinforcements,regions} from '../defense35.js'
+import {invasion33} from '../src/invasion33.js'
+import {reinforcements,regions} from '../src/defense35.js'
 
 const portal=new Vector3(-62,535,0),down=new Vector3(0,-1,0),eye=new Vector3(-62,98,105)
 const choices=new Set()

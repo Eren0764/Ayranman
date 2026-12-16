@@ -3,11 +3,11 @@
 import {strict as assert} from 'node:assert'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
-import {decode,sampler} from '../audio24/sampler.js'
-import bank from '../audio24/bank.json' with {type:'json'}
-import cuts from '../audio24/cuts.json' with {type:'json'}
+import {decode,sampler} from '../src/audio24/sampler.js'
+import bank from '../src/audio24/bank.json' with {type:'json'}
+import cuts from '../src/audio24/cuts.json' with {type:'json'}
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
-const credits=source('audio24/CREDITS.md')
+const credits=source('src/audio24/CREDITS.md')
 const hash=createHash('sha256')
 let bytes=0,loads=0
 const ctx={

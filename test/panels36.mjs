@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {invasion33} from '../invasion33.js'
+import {invasion33} from '../src/invasion33.js'
 const scene=new Scene(),down=new V(0,-1,0),eye=new V(0,116,260)
 const mode=invasion33(scene,{ground:()=>0,quality:()=>'ultra'})
 mode.start()

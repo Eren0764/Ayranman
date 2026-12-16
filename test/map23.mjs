@@ -2,8 +2,8 @@
 // independent of simulation coordinates and the city's own ground lookup.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V,Matrix4 as M,Raycaster} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
 
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,

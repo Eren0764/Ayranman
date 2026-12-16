@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
 import {Scene,PerspectiveCamera,Vector3 as V,Matrix4} from 'three'
-import {createCity} from '../city.js'
-import {fillTraffic} from '../fleet.js'
+import {createCity} from '../src/city.js'
+import {fillTraffic} from '../src/fleet.js'
 
 // Exercise actual Three.js transforms, collisions and routes without a GPU.
 const gradient=()=>({addColorStop(){}})

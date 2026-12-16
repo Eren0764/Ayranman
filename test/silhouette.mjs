@@ -2,7 +2,7 @@
 // translation and a uniform scale align game coordinates to the movie.
 // Values are hand-read edges of the 960 × 540 copies, uncertain by 2–3 px.
 import {Scene,PerspectiveCamera,Vector3,Matrix4} from 'three'
-import {createHero} from '../hero.js'
+import {createHero} from '../src/hero.js'
 import {strict as assert} from 'node:assert'
 const full={
   head:[[168,450,481],[184,450,481],[195,452,480]],

@@ -1,8 +1,8 @@
 // Exercise the real map and all routes without creating a WebGL context.
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createCity} from '../city.js'
-import {terrain} from '../terrain.js'
+import {createCity} from '../src/city.js'
+import {terrain} from '../src/terrain.js'
 
 const gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,

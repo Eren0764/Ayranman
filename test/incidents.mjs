@@ -1,9 +1,9 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {createCity} from '../city.js'
-import {createBuildings} from '../buildings.js'
-import {makeIncidents} from '../incidents.js'
-import {pilotActions} from '../pilot-actions.js'
+import {createCity} from '../src/city.js'
+import {createBuildings} from '../src/buildings.js'
+import {makeIncidents} from '../src/incidents.js'
+import {pilotActions} from '../src/pilot-actions.js'
 
 const V=T.Vector3,gradient=()=>({addColorStop(){}})
 const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,getImageData:()=>({data:[]})},

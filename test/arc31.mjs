@@ -1,6 +1,6 @@
 import {Scene,Vector3 as V} from 'three'
 import {strict as assert} from 'node:assert'
-import {arcs} from '../arc31.js'
+import {arcs} from '../src/arc31.js'
 for(const rate of [15,30,60,144]){
  const scene=new Scene(),events=[]
  let wall=72

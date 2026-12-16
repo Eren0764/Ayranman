@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { carrier33 } from '../carrier33.js'
-import { deck33 } from '../deck33.js'
+import { carrier33 } from '../src/carrier33.js'
+import { deck33 } from '../src/deck33.js'
 
 const V=T.Vector3, scene=new T.Scene(), root=new T.Group()
 scene.add(root)

@@ -1,8 +1,8 @@
 import {strict as assert} from 'node:assert'
 import {Scene,Vector3 as V} from 'three'
-import {createBuildings} from '../buildings.js'
-import {model19} from '../assets19.js'
-import {skylineMap} from '../architecture21.js'
+import {createBuildings} from '../src/buildings.js'
+import {model19} from '../src/assets19.js'
+import {skylineMap} from '../src/architecture21.js'
 
 const pieces=model19('architecture21')
 const sizes=new Map()

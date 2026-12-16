@@ -17,8 +17,8 @@ function run(...args) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 if (browser) {
-  run('build.mjs')
-  run('build.mjs', '--test')
+  run('scripts/build.mjs')
+  run('scripts/build.mjs', '--test')
 }
 for (const test of tests) run('test/' + test + '.mjs')
 console.log(tests.length, 'checks passed')

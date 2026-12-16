@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {statSync} from 'node:fs'
 import {Scene, Vector3 as V} from 'three'
-import {createCity} from '../city.js'
+import {createCity} from '../src/city.js'
 
 // Only the canvas paint calls are stubbed. Geometry, decals, collision rays,
 // live instance buffers, partial destruction and reset all use createCity.
@@ -107,6 +107,6 @@ for(const [name,count,box,target,radius,heights] of [
   for(const [data,j,base] of labels)assert.deepEqual(data.slice(j,j+16),base,'decal reset')
   console.log(name,count,'instances',mesh.geometry.index.count/3,'triangles each')
 }
-const payload=statSync(new URL('../district32-data.js',import.meta.url)).size
+const payload=statSync(new URL('../models/generated/district32-data.js',import.meta.url)).size
 assert(payload<46000&&triangles<35000&&bytes<85000)
 console.log('DISTRICT OK',{batches:fixtures.length,triangles,geometryBytes:bytes,sourceBytes:payload})

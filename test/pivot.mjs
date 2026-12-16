@@ -3,8 +3,8 @@
 // physics substeps. Sample the production leg solver at the display rate.
 import {strict as assert} from 'node:assert'
 import {Scene, Vector3} from 'three'
-import {createHero} from '../hero.js'
-import {makeMotion} from '../motion.js'
+import {createHero} from '../src/hero.js'
+import {makeMotion} from '../src/motion.js'
 
 const h=createHero(new Scene()),motion=makeMotion(h)
 const nodes=[]

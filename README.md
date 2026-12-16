@@ -2,19 +2,28 @@
   <a href="https://aegis.mnimiy.com"><img src="docs/media/banner.svg" width="100%" alt="AEGIS. Fly, fight and destroy."></a>
 </p>
 
-<p align="center">
-  <a href="https://aegis.mnimiy.com"><img alt="Play now" src="https://img.shields.io/badge/PLAY_NOW-FFBF58?style=for-the-badge&amp;labelColor=111D31"></a>
-  <a href="blender/README.md"><img alt="32 Blender scenes" src="https://img.shields.io/badge/Blender-32_scenes-233850?style=for-the-badge&amp;logo=blender&amp;logoColor=ffb357"></a>
-  <img alt="Three.js r186" src="https://img.shields.io/badge/Three.js-r186-233850?style=for-the-badge&amp;logo=threedotjs">
-  <a href="LICENSE"><img alt="AEGIS Attribution License 1.0" src="https://img.shields.io/badge/License-Attribution_1.0-86DEEA?style=for-the-badge"></a>
-</p>
-
 <h3 align="center">A destructible 3D city, 27 suits and a pair of rocket boots.</h3>
 
 <p align="center">
+  <a href="src/main.js"><img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-182439?style=flat-square&amp;logo=javascript&amp;logoColor=F7DF1E"></a>
+  <a href="src/view.js"><img alt="Three.js r186" src="https://img.shields.io/badge/Three.js-r186-314764?style=flat-square&amp;logo=threedotjs&amp;labelColor=182439"></a>
+  <a href="src/index.html"><img alt="HTML" src="https://img.shields.io/badge/HTML-182439?style=flat-square&amp;logo=html5&amp;logoColor=FF865F"></a>
+  <a href="src/style.css"><img alt="CSS" src="https://img.shields.io/badge/CSS-182439?style=flat-square&amp;logo=css&amp;logoColor=AC9AFF"></a>
+  <a href="models/generators/"><img alt="Python" src="https://img.shields.io/badge/Python-182439?style=flat-square&amp;logo=python&amp;logoColor=8DCAFF"></a>
+  <a href="models/"><img alt="Blender 4.5" src="https://img.shields.io/badge/Blender-4.5-314764?style=flat-square&amp;logo=blender&amp;logoColor=FFAE54&amp;labelColor=182439"></a>
+</p>
+
+<p align="center">
+  <strong>JavaScript</strong> runs the game in your browser. <strong>Three.js</strong> renders the city through WebGL 2.<br>
+  <strong>Python</strong> scripts build models and animations in <strong>Blender</strong>. The menus and HUD use <strong>HTML and CSS</strong>.
+</p>
+
+<p align="center">
+  <a href="https://aegis.mnimiy.com"><strong>Play AEGIS ↗</strong></a> &nbsp; · &nbsp;
   <a href="#run-it-locally">Quick start</a> &nbsp; · &nbsp;
-  <a href="blender/README.md">Model library</a> &nbsp; · &nbsp;
-  <a href="docs/ENGINE.md">Inside the game</a> &nbsp; · &nbsp;
+  <a href="src/">Source code</a> &nbsp; · &nbsp;
+  <a href="models/">3D models</a> &nbsp; · &nbsp;
+  <a href="docs/ENGINE.md">Architecture</a> &nbsp; · &nbsp;
   <a href="#credits">Credits</a>
 </p>
 
@@ -57,9 +66,20 @@ Touch controls appear on supported phones. Use the left thumb to move and swipe 
 
 ## Build on AEGIS
 
+[![Build and verify](https://github.com/Mnilax/aegis/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Mnilax/aegis/actions/workflows/check.yml) [![License](https://img.shields.io/badge/License-AEGIS_Attribution_1.0-86DEEA?style=flat-square)](LICENSE)
+
+| Folder | Contents |
+|---|---|
+| [`src/`](src/) | Game loop, flight, combat, rendering, UI, audio and textures |
+| [`models/`](models/) | 32 editable Blender scenes, GLB exports, generators and animation data |
+| [`scripts/`](scripts/) | Node.js build, local server and verification |
+| [`test/`](test/) | Simulation checks and Playwright browser tests |
+| [`docs/`](docs/) | Architecture guide and gameplay captures |
+| [`cloudflare/`](cloudflare/) | Optional hosting adapter and trailer player |
+
 - [Game architecture and tests](docs/ENGINE.md) covers the simulation, rendering, local checks and optional hosting files.
-- [Blender library](blender/README.md) maps editable scenes to runtime files. The browser build uses the exported models, so Blender is optional.
-- [Contributing](CONTRIBUTING.md) explains how to submit changes. [Security](SECURITY.md) covers private reporting.
+- [Blender library](models/README.md) maps editable scenes to runtime files. The browser build uses the exported models, so Blender is optional.
+- [Contributing](.github/CONTRIBUTING.md) explains how to submit changes. [Security](.github/SECURITY.md) covers private reporting.
 
 ## Credits
 
