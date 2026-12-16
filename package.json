@@ -4,6 +4,10 @@
   "version": "0.36.0",
   "type": "module",
   "scripts": {
+    "setup": "npm ci --ignore-scripts --include=dev --no-audit --no-fund && npm run build && npm run check",
+    "create-game": "node scripts/kit.mjs create-game",
+    "install-skill": "node scripts/kit.mjs install-skill",
+    "test:kit": "node test/kit.mjs",
     "build": "node scripts/build.mjs",
     "build:test": "node scripts/build.mjs --test",
     "test": "node scripts/test.mjs",

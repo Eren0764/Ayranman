@@ -1,0 +1,4 @@
+interface:
+  display_name: "AEGIS Developer"
+  short_description: "Run AEGIS or build a game with its code and models"
+  default_prompt: "Use $aegis-dev to set up AEGIS locally and verify the build."

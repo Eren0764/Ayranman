@@ -21,6 +21,7 @@
 <p align="center">
   <a href="https://aegis.mnimiy.com"><strong>Play AEGIS ↗</strong></a> &nbsp; · &nbsp;
   <a href="#run-it-locally">Quick start</a> &nbsp; · &nbsp;
+  <a href="#build-with-an-agent">Agent quick start</a> &nbsp; · &nbsp;
   <a href="#flight-math">Flight math</a> &nbsp; · &nbsp;
   <a href="#development-guide">Development</a> &nbsp; · &nbsp;
   <a href="src/">Source code</a> &nbsp; · &nbsp;
@@ -44,13 +45,16 @@ Press **H** in the hangar for controls and flight tricks.
 
 ## Run it locally
 
-Use [the Node.js version tested in CI](.github/workflows/check.yml) and a browser with WebGL 2. Run these commands from the repository root.
+Use Git, [Node.js 24 with npm](.github/workflows/check.yml) and a browser with WebGL 2. Blender is optional. For a smaller project with just the pilot and a new flight course, [skip to the starter](#make-your-own-game).
 
 ```sh
-npm ci --ignore-scripts
-npm run build
+git clone --depth 1 https://github.com/Mnilax/aegis.git
+cd aegis
+npm run setup
 npm start
 ```
+
+`setup` replaces local dependencies using the lockfile with install scripts disabled, builds the game and Motion Lab, then verifies the output. For later edits, run `npm run build` and refresh the browser.
 
 Open [the game](http://127.0.0.1:4173/) or [Motion Lab](http://127.0.0.1:4173/lab). To play offline, open `dist/AEGIS.html` directly. It embeds the game code, audio, fonts, textures and meshes. The second file, `dist/Motion Lab.html`, lets you step through suit animations frame by frame.
 
@@ -64,6 +68,41 @@ Open [the game](http://127.0.0.1:4173/) or [Motion Lab](http://127.0.0.1:4173/la
 | **H** | Open the manual, including Credits under System |
 
 Touch controls appear on supported phones. Use the left thumb to move and swipe on the right to steer.
+
+## Build with an agent
+
+Use [AGENTS.md](AGENTS.md) with any coding assistant. Codex users can open this checkout and invoke [`$aegis-dev`](.agents/skills/aegis-dev/SKILL.md) from the project. The skill and the game sources live together. No global installation is required.
+
+**Copy this into a coding agent to start a new game**
+
+> Clone https://github.com/Mnilax/aegis with Git into a fresh folder. Read AGENTS.md and .agents/skills/aegis-dev/SKILL.md. Generate a separate Sky Relay project in a new sibling folder. Make the course easier by slowing the pilot and widening the gates. Build it, test it offline, and give me the playable file and the changed files. Keep it local.
+
+### Make your own game
+
+[![Sky Relay, a standalone flight course built with the AEGIS pilot](docs/media/sky-relay.jpg)](examples/sky-relay/)
+
+**Sky Relay** gives you the animated Titan pilot, a sunset harbor, a scored flight course and keyboard and touch controls. The generator copies the required source modules, meshes, animation clips, notices, build scripts and lockfile. You can move the finished project away from this checkout.
+
+From the AEGIS root, even before installing dependencies, run the following commands with Node.js 24 and npm. Choose a directory that does not exist.
+
+```sh
+npm run create-game -- ../my-game
+cd ../my-game
+npm run setup
+npm start
+```
+
+Open [Sky Relay](http://127.0.0.1:4174/) or `dist/index.html`. Edit [course.js](examples/sky-relay/course.js) in **your generated folder** for the route, suit and speed. Change [game.js](examples/sky-relay/game.js) for the rules. Run `npm run build` and `npm test` after edits. With Chrome or Chromium, `npm run test:browser` flies the course offline and saves screenshots in `artifacts/starter/`.
+
+### Extend AEGIS or reuse specific parts
+
+| Goal | Start here |
+|---|---|
+| Keep the full city, destruction and traffic | Use the [full setup](#run-it-locally) in your own checkout. Ask your agent to trace one change from the [module map](docs/ENGINE.md) to a test. |
+| Reuse the pilot or a building | Browse the [Blender sources and GLBs](models/). Read [how the game assembles meshes, pivots and motion](docs/DECISIONS.md) before changing an export. |
+| Bring the skill to an existing project | From the AEGIS root run `npm run install-skill -- ../existing-project`. This adds only `.agents/skills/aegis-dev/` there and refuses to replace an existing skill. |
+
+Keep the [license and credit links](CREDITS.md) with your work. The generated game includes both.
 
 ## Flight math
 

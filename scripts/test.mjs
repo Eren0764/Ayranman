@@ -21,4 +21,5 @@ if (browser) {
   run('scripts/build.mjs', '--test')
 }
 for (const test of tests) run('test/' + test + '.mjs')
-console.log(tests.length, 'checks passed')
+run('test/kit.mjs', ...(browser ? ['--browser'] : []))
+console.log(tests.length + 1, 'checks passed')

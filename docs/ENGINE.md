@@ -12,6 +12,8 @@ The game uses native ES modules and Three.js. The version suffix in a file name 
 | [touch33.js](../src/touch33.js) · [gamepad32.js](../src/gamepad32.js) | Touch and controller input |
 | [build.mjs](../scripts/build.mjs) · [embed19.mjs](../scripts/embed19.mjs) | Bundle JavaScript, embed [models](../models/README.md), fonts, textures and notices |
 
+For the reasoning behind these systems and ways to reuse them, see [Design decisions](DECISIONS.md).
+
 ## Worked examples
 
 ### The same drift response at different frame rates
@@ -36,10 +38,13 @@ From the repository root, install with `npm ci --ignore-scripts`. No deploy acco
 
 | Command | What it exercises |
 |---|---|
+| `npm run setup` | Clean dependency install, production build and verification |
+| `npm run test:kit` | Generate an isolated game, validate the skill copy, build with the locked dependencies and test overwrite protection |
+| `npm run test:kit -- --browser` | Also fly the starter offline, finish the route, restart and test drag steering |
 | `npm run build` | Production game and Motion Lab |
 | `npm run check` | Model hashes, bundled credits, dependency sources and basic tracked-file checks |
 | `npm test` | Simulation and asset checks, including destruction, targeting, suit animation and altitude |
-| `npm run test:browser` | Build the release and diagnostics, load the release offline, test controls, verify relay locations, altitude and Credits |
+| `npm run test:browser` | Build the release and diagnostics, test the offline game, controls, relay locations, altitude and Credits, then play the generated starter |
 
 Browser tests use Playwright Core. Set `STEEL_BROWSER` to an absolute Chrome or Chromium executable path if Chrome or Edge is outside the default Windows locations. The shared page helper disables pointer lock in tests. Use the regular release to test pointer capture manually.
 
