@@ -1,5 +1,5 @@
 import {strict as assert} from 'node:assert'
-import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX,packFx,unpackFx,FX_BURST,FX_WINDOW,FX_RANGE,BEAM_HOLD,RATE,packDamage,unpackDamage,raceRoute,sortBoard,DAMAGE_BURST,DAMAGE_WINDOW,DAMAGE_CHUNK,DAMAGE_RADIUS,RACE_MIN,RACE_MAX} from '../src/net37.js'
+import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX,packFx,unpackFx,FX_BURST,FX_WINDOW,FX_RANGE,BEAM_HOLD,RATE,packDamage,unpackDamage,raceRoute,sortBoard,DAMAGE_BURST,DAMAGE_WINDOW,DAMAGE_CHUNK,DAMAGE_RADIUS,RACE_MIN,RACE_MAX,CONNECT_TIMEOUT} from '../src/net37.js'
 import {remoteFx} from '../src/fx37.js'
 import * as T from 'three'
 import {placeTag,tagText,EDGE} from '../src/room37-ui.js'
@@ -299,6 +299,26 @@ assert.deepEqual(D.boards.at(-1),final);assert.deepEqual(E.boards.at(-1),final);
 assert.equal(D.boards.length,3,'one board per finisher')
 assert.deepEqual(sortBoard([{name:'a',time:3},{name:'b',time:1}]).map(r=>r.name),['b','a'])
 for(const c of [D,E,F])c.room.leave()
+
+// A room step that never finishes is reported instead of hanging forever.
+{
+  const quiet=class{on(){}connect(){return {on(){}}}destroy(){}}           // server never answers
+  const deaf=class{on(e,f){if(e==='open')later(()=>f('guest-x'))}connect(){return {on(){},close(){}}}destroy(){}} // link never opens
+  const trial=async(Peer,act)=>{
+    const timers=[],log=[]
+    const room=createRoom({remove(){}},{Peer,wait:(f,ms)=>timers.push([f,ms]),onStatus:t=>log.push(t)})
+    await act(room);await settle()
+    assert.equal(timers.length,1);assert.equal(timers[0][1],CONNECT_TIMEOUT)
+    timers[0][0]()
+    return log.at(-1)
+  }
+  assert.match(await trial(quiet,r=>r.create('A')),/server not reachable/)
+  assert.match(await trial(quiet,r=>r.join('1234','B')),/server not reachable/)
+  assert.match(await trial(deaf,r=>r.join('1234','B')),/Cannot reach room 1234/)
+  // A room that opened in time ignores its timer.
+  const ok=[],host=createRoom({remove(){}},{Peer:FakePeer,makeHero:()=>({root:{position:{x:0,y:0,z:0},rotation:{y:0}},update(){}}),wait:f=>ok.push(f),onStatus:t=>ok.status=t})
+  await host.create('H');await settle();ok[0]();assert.match(ok.status,/^Room \d{4} · 1 pilot$/);host.leave()
+}
 
 // The gate course runs a room route and reports the finish time.
 const fakeEl=()=>({textContent:'',style:{}})

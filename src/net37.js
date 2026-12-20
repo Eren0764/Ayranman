@@ -100,7 +100,10 @@ export function unpackFx(d){
 export const blend=(dt,k=SMOOTH)=>1-exp(-k*dt)
 export const turnToward=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 
-export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
+// A room step that has not finished in this time is reported as failed.
+export const CONNECT_TIMEOUT=15000
+const NO_SERVER='Room server not reachable · check the internet connection'
+export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
   let peer=null,host=false,me='',clock=0,tries=0,code='',name='',quiet=false
   const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map()
   let aim=null,beaming=false,race='',results=new Map()
@@ -233,6 +236,7 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       status(`Opening room ${code}…`)
       const p=peer=new P(PREFIX+code,{debug:0})
       p.on('open',id=>{if(p!==peer)return;me=id;host=true;count()})
+      wait(()=>{if(p===peer&&!me){status(NO_SERVER);leave()}},CONNECT_TIMEOUT)
       p.on('connection',c=>{if(p===peer)accept(c)})
       p.on('error',e=>{
         if(p!==peer)return
@@ -249,6 +253,13 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     const P=await loadPeer()
     status(`Joining room ${c}…`)
     const p=peer=new P({debug:0})
+    // Without an id the signalling server never answered; with one, the
+    // direct WebRTC link to the host did not open (often a blocking network).
+    wait(()=>{
+      if(p!==peer||conns.size)return
+      status(me?`Cannot reach room ${c} · this network may block direct connections`:NO_SERVER)
+      leave()
+    },CONNECT_TIMEOUT)
     p.on('open',id=>{
       if(p!==peer)return
       me=id
