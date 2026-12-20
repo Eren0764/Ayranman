@@ -1,7 +1,7 @@
 import { embedFonts, fontLicense } from './fonts.mjs'
 import { embed19 } from './embed19.mjs'
 import { build } from 'esbuild'
-import { readFileSync as read, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync as read, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const absWorkingDir=fileURLToPath(new URL('../',import.meta.url))
 process.chdir(absWorkingDir)
@@ -16,7 +16,7 @@ const styles=embedFonts(['src/style.css','src/sl/controls.css','src/cockpit.css'
 const html=template('src/index.html').replace('/*STYLE*/',()=>styles).replace('//!GAME',()=>js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')).replace('SKY_TEXTURE',()=>asset('clouds')).replace('ASPHALT_TEXTURES',()=>JSON.stringify(['Diffuse','nor_gl','Rough'].map(n=>asset('asphalt-'+n))))
 mkdirSync(test?'test':'dist',{recursive:true})
 const name=test?'test/diagnostics.html':'dist/AEGIS.html'
-const license=read('LICENSE','utf8')+'\n'+'three\n'+read('node_modules/three/LICENSE','utf8').replaceAll('--','—')+'\n'+['oxanium','barlow-condensed'].map(n=>'@fontsource/'+n+'\n'+fontLicense(n)).join('\n')
+const license=read('LICENSE','utf8')+'\n'+'three\n'+read('node_modules/three/LICENSE','utf8').replaceAll('--','—')+'\n'+['peerjs','webrtc-adapter','sdp','eventemitter3','peerjs-js-binarypack','@msgpack/msgpack'].map(n=>n+'\n'+readdirSync('node_modules/'+n).filter(f=>/^licen[sc]e/i.test(f)).map(f=>read('node_modules/'+n+'/'+f,'utf8').replaceAll('--','—')).join('\n')).join('\n')+'\n'+['oxanium','barlow-condensed'].map(n=>'@fontsource/'+n+'\n'+fontLicense(n)).join('\n')
 writeFileSync(name,html+'\n<!-- AEGIS Credits\n'+license+'\nSL UI Library\n'+read('src/sl/LICENSE','utf8').replaceAll('--','—')+'\n'+read('src/audio24/CREDITS.md','utf8').replaceAll('--','—')+'\n-->\n')
 console.log(name,Math.round(html.length/1024),'KiB')
 if(!test){

@@ -301,3 +301,12 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #milestones div{padding:9px 5px 11px;background:linear-gradient(90deg,#77e9ff var(--score),#294050 0) bottom/100% 2px no-repeat;font-size:14px;font-weight:600}
 #milestones .earned{color:#ffcb6b}
 #milestones small{font-size:12px;font-weight:400;color:#beccda;display:block;margin-top:3px}
+
+/* Private P2P room */
+#room37{width:var(--nav);margin-top:clamp(10px,2vh,22px);display:grid;grid-template-columns:1fr 4.6em 1fr;gap:6px;pointer-events:auto;font-size:clamp(10px,.84vw,14px);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#room37 :is(button,input){height:clamp(28px,4vh,40px);border-radius:4px;border:1px solid #d5e0ed40;background:linear-gradient(155deg,#b6daff2c,#c3dfff0c),#08131dbd;color:#eef6ff}
+#room37 button:is(:hover,:focus-visible){background-color:#3c5269e3;border-color:#b9daefb8}
+#room37 input{width:100%;font:600 1.15em Type,Arial,sans-serif;letter-spacing:.2em;text-align:center;user-select:text}
+#room37 input:focus-visible{outline:2px solid white}
+#roomStatus{grid-column:1/-1;color:#c7d7e8;font-size:.92em}
+body[data-mode=boot] #room37{display:none}

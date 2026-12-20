@@ -17,6 +17,7 @@ https://x.com/mnilax
 | Material | Origin and terms |
 |---|---|
 | Renderer and 3D utilities | [Three.js](https://github.com/mrdoob/three.js) · MIT |
+| Private rooms (WebRTC) | [PeerJS](https://github.com/peers/peerjs) · MIT, with webrtc-adapter (BSD-3-Clause), sdp, eventemitter3, peerjs-js-binarypack (MIT) and @msgpack/msgpack (ISC) |
 | Controls and tabs | [SL UI Library](https://github.com/SLtowl/sl-ui-library) by SLtowl · [MIT](src/sl/LICENSE) · [source revisions](src/sl/receipt.json) |
 | Type | [Oxanium](https://fontsource.org/fonts/oxanium) and [Barlow Condensed](https://fontsource.org/fonts/barlow-condensed) · SIL Open Font License |
 | Sky and street | Resized maps from Poly Haven, [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) and [Asphalt 02](https://polyhaven.com/a/asphalt_02) · CC0 |

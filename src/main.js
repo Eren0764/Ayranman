@@ -38,6 +38,7 @@ const up=new V(0,1,0),down=new V(0,-1,0)
 const canvas=by('game')
 import {suits} from './suits.js'
 import {pilotActions} from './pilot-actions.js'
+import {createRoom} from './net37.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -63,6 +64,12 @@ async function launch(){
  by('menu').addEventListener('pointerdown',()=>sound.init(),{once:true,passive:true})
  const debris=aftermath(scene,land,blocks,sound,city)
  const crowd=createCrowd(scene,city),aero=maneuvers(scene,sound),bay=hangar(scene,hero,suits)
+ // Private rooms stay dormant until Create or Join: no Peer, no requests.
+ const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,onStatus:s=>{by('roomStatus').textContent=s}})
+ by('roomCreate').addEventListener('click',()=>room.create())
+ by('roomJoin').addEventListener('click',()=>room.join(by('roomCode').value))
+ // Keep digits typed into the code field away from the flight controls.
+ by('roomCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')room.join(e.target.value)})
  function alarm(p,r){pier.alarm(p,r);return crowd.alarm(p,r)}
  scene.userData.alarm=alarm
  let lighting=null
@@ -1293,6 +1300,7 @@ async function launch(){
    if(mode==='play')stutter=Math.max(0,stutter-raw)
    if(mode!=='pause'){
      time+=dt
+     room.update(dt,{pos,yaw,fly:flying,suit,time,visible:mode==='play'})
      if(mode==='play')works30.update(dt)
      const nearRides=mode==='play'&&!pier.riding&&pier.near(pos)
      if(mode==='play'&&!nearRides)pier.update(dt,pos,+view.dusk)
@@ -1362,7 +1370,7 @@ async function launch(){
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }

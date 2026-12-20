@@ -8,6 +8,8 @@ The [build](../scripts/build.mjs) puts the game, worker code, textures, fonts an
 
 Open the result from disk. The [release test](../test/release34.mjs) checks the bytes Chromium actually loaded, records HTTP requests and rejects leaked debug controls. A smaller game can reuse those assertions with its own start screen. Keep the [license](../LICENSE) and [visible credits](../CREDITS.md) in the new distribution.
 
+Private rooms are the one exception, and they are opt-in. [The room module](../src/net37.js) creates a PeerJS peer only when the player presses Create room or Join room. It then contacts the public PeerJS signaling server and STUN servers, so rooms need an internet connection. The host claims `aegis-XXXX` and picks a new code if the server reports `unavailable-id`. Guests connect only to the host, which relays every pilot's position, heading, flight state and suit. Remote pilots are full Titan rigs from `createHero`, eased toward the last packet with `exp(−k × dt)` and hidden outside play. Four digits are guessable and WebRTC shares each player's IP address with the others, so treat rooms as casual play with friends. The [room tests](../test/net37.mjs) use a fake peer and make no network requests. The release test still asserts that a solo session sends none.
+
 ## Choose an export format by how you draw the model
 
 | Use case | Implementation | What to preserve |
