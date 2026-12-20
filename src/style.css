@@ -309,4 +309,24 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #room37 input{width:100%;font:600 1.15em Type,Arial,sans-serif;letter-spacing:.2em;text-align:center;user-select:text}
 #room37 input:focus-visible{outline:2px solid white}
 #roomStatus{grid-column:1/-1;color:#c7d7e8;font-size:.92em}
+#room37 #roomName{grid-column:1/-1;letter-spacing:.06em;font-size:1em;text-align:left;padding:0 10px;text-transform:none}
+#roomPeers{grid-column:1/-1;margin:0;padding:0;list-style:none;display:grid;gap:4px;max-height:21vh;overflow:auto}
+#roomPeers li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 3px 10px;border-left:2px solid var(--cyan);background:#08131d9e;text-transform:none;overflow:hidden}
+#roomPeers span{overflow:hidden;text-overflow:ellipsis}
+#room37 #roomPeers button{height:clamp(24px,3.2vh,32px);padding:0 10px;flex-shrink:0}
+/* Room nametags and chat */
+#tags37{position:absolute;inset:0;overflow:hidden}
+.tag37{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:3px;background:#05121fa6;color:#eaf6ff;font-size:12px;letter-spacing:.06em;white-space:nowrap;will-change:transform}
+.tag37 i{display:none;width:0;height:0;border:6px solid transparent;border-left:9px solid var(--cyan);margin-right:-3px}
+.tag37.edge{background:#05121fd0;border:1px solid #89e8ff66}
+.tag37.edge i{display:block}
+#chat37{position:absolute;left:3.5%;bottom:calc(4.5% + clamp(120px,15vh,170px));width:min(360px,40vw);font:600 13px/1.35 Type,Arial,sans-serif;pointer-events:none}
+#chatLog37 p{margin:2px 0;padding:3px 8px;background:#05121f9c;border-radius:3px;overflow-wrap:anywhere;transition:opacity 1s}
+#chatLog37 p.old{opacity:0}
+#chat37.typing #chatLog37 p.old{opacity:1}
+#chatLog37 b{color:var(--gold);font-weight:600}
+#chatLog37 .system{color:#a9c4dc;font-style:italic}
+#chatInput37{width:100%;margin-top:4px;height:30px;padding:0 9px;border-radius:4px;border:1px solid #89e8ff88;background:#06111dde;color:#fff;font:inherit;pointer-events:auto;user-select:text}
+#chatInput37:focus-visible{outline:2px solid white}
+@media(max-aspect-ratio:86/100){#chat37{bottom:auto;top:16%;width:70vw}}
 body[data-mode=boot] #room37{display:none}

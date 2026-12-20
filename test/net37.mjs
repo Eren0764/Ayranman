@@ -1,5 +1,6 @@
 import {strict as assert} from 'node:assert'
-import {createRoom,roomCode,validCode,pack,unpack,blend,turnToward,PREFIX,STALE} from '../src/net37.js'
+import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX} from '../src/net37.js'
+import {placeTag,tagText,EDGE} from '../src/room37-ui.js'
 
 const near=(a,b,e=1e-9)=>assert(Math.abs(a-b)<e,`${a} vs ${b}`)
 
@@ -54,24 +55,34 @@ class FakePeer extends Emitter{
 }
 const settle=async()=>{for(let i=0;i<20;i++)await new Promise(r=>setTimeout(r,0))}
 
+let clock=0
 function client(){
-  const heroes=[],log=[]
+  const heroes=[],log=[],chat=[]
   const scene={removed:[],remove(o){this.removed.push(o)}}
   const makeHero=()=>{const h={root:{position:{x:0,y:0,z:0},rotation:{y:0},visible:true},updates:[],update(dt,s){h.updates.push(s)}};heroes.push(h);return h}
-  const room=createRoom(scene,{makeHero,suitCount:27,onStatus:s=>log.push(s),Peer:FakePeer})
-  return {room,heroes,log,scene}
+  const room=createRoom(scene,{makeHero,suitCount:27,onStatus:s=>log.push(s),onChat:m=>chat.push(m),Peer:FakePeer,now:()=>clock})
+  return {room,heroes,log,chat,scene}
 }
 const frame=(c,pos,visible=true,dt=.1)=>c.room.update(dt,{pos,yaw:pos.yaw??0,fly:true,suit:3,time:1,visible})
+const lines=(c,name)=>c.chat.filter(m=>!m.system&&m.name===name).map(m=>m.text)
+const notes=c=>c.chat.filter(m=>m.system).map(m=>m.text)
+
+// Names and chat text from other players are cleaned and capped.
+assert.equal(cleanName('  Ali\u0007\n '),'Ali');assert.equal(cleanName('x'.repeat(40)).length,16)
+assert.equal(cleanName(42),'');assert.equal(cleanText('a'.repeat(500)).length,CHAT_MAX)
+assert.match(callsign(),/^[A-Z][a-z]+-\d\d$/)
+assert.deepEqual(unpackMessage({t:'hi',name:' Ali '}),{t:'hi',id:undefined,name:'Ali'})
+for(const bad of [null,[],{t:'hi',name:''},{t:'chat',text:'\u0000'},{t:'kick'},'hi'])assert.equal(unpackMessage(bad),null)
 
 // Creating retries on unavailable-id. Force the first two random codes to collide.
 const realRandom=Math.random,seq=[.1111,.2222,.4821]
 Math.random=()=>seq.length?seq.shift():realRandom()
 taken.add(PREFIX+'1111');taken.add(PREFIX+'2222')
 const host=client()
-await host.room.create();await settle()
+await host.room.create('Host <b>\u0007');await settle()
 Math.random=realRandom
 assert.deepEqual(created.slice(0,3),[PREFIX+'1111',PREFIX+'2222',PREFIX+'4821'])
-assert.equal(host.room.code,'4821');assert(host.room.host)
+assert.equal(host.room.code,'4821');assert(host.room.host);assert.equal(host.room.name,'Host <b>')
 assert.match(host.log.at(-1),/Room 4821 · 1 pilot$/)
 
 // Bad codes never create a peer.
@@ -81,10 +92,15 @@ const g0=client();await g0.room.join('12');assert.equal(created.length,before);a
 // Missing rooms report clearly.
 await g0.room.join('9999');await settle();assert.match(g0.log.at(-1),/Room 9999 not found/)
 
-// Two guests join. Each sees the host and the other guest through the relay.
+// Two guests join, one without a name. Everyone learns every name.
 const g1=client(),g2=client()
-await g1.room.join('4821');await g2.room.join(' 4821 ');await settle()
+await g1.room.join('4821','Ali');await g2.room.join(' 4821 ','');await settle()
 assert.equal(g1.log.at(-1),'Joined room 4821');assert.match(host.log.at(-1),/3 pilots/)
+const g2name=g2.room.name;assert.match(g2name,/^[A-Z][a-z]+-\d\d$/,'empty names get a callsign')
+assert.deepEqual(notes(host),['Ali joined',g2name+' joined'])
+assert(notes(g1).includes(g2name+' joined')&&notes(g1).includes('Host <b> joined'))
+
+// Each guest sees the host and the other guest through the relay.
 frame(host,{x:10,y:20,z:30});frame(g1,{x:-5,y:1,z:2,yaw:1});frame(g2,{x:7,y:7,z:7});await settle()
 assert.equal(host.heroes.length,2);assert.equal(g1.heroes.length,2);assert.equal(g2.heroes.length,2)
 const target=[...g2.room.remotes.values()].map(r=>r.target)
@@ -92,6 +108,30 @@ assert(target.some(t=>t.x===-5&&t.yaw===1&&t.fly&&t.suit===3),'guest 2 sees gues
 assert(target.some(t=>t.x===10),'guest 2 sees the host')
 // The host replaces a claimed id with the channel's peer id.
 assert.deepEqual([...host.room.remotes.keys()].sort(),['guest2','guest3'])
+// The pilot list carries names and sorts by distance.
+const list=g2.room.peers({x:8,y:7,z:7})
+assert.deepEqual(list.map(p=>p.name),['Ali','Host <b>']) // about 15 m and 27 m away
+assert(list[0].distance<=list[1].distance)
+near(list.find(p=>p.name==='Ali').distance,Math.hypot(-13,-6,-5))
+assert.equal(list.find(p=>p.name==='Ali').yaw,1)
+
+// Chat reaches everyone once, cleaned, with the sender's name.
+assert.equal(g1.room.say('  hi\u0000 there '),'hi there')
+await settle()
+assert.deepEqual(lines(host,'Ali'),['hi there']);assert.deepEqual(lines(g2,'Ali'),['hi there'])
+assert.deepEqual(g1.chat.filter(m=>m.self).map(m=>m.text),['hi there'],'senders see their own line once')
+assert.equal(lines(g1,'Ali').length,1)
+host.room.say('welcome');await settle()
+assert.deepEqual(lines(g1,'Host <b>'),['welcome']);assert.deepEqual(lines(g2,'Host <b>'),['welcome'])
+assert.equal(g1.room.say('   '),'')
+
+// The host drops chat floods: CHAT_BURST lines per CHAT_WINDOW per guest.
+for(let i=0;i<CHAT_BURST+2;i++)g1.room.say('spam '+i)
+await settle()
+assert.equal(lines(host,'Ali').length,CHAT_BURST);assert.equal(lines(g2,'Ali').length,CHAT_BURST)
+clock+=CHAT_WINDOW+1
+g1.room.say('later');await settle()
+assert.equal(lines(g2,'Ali').at(-1),'later')
 
 // Remote pilots ease toward the target and hide outside play.
 const r=[...g1.room.remotes.values()].find(r=>r.target.x===10)
@@ -103,14 +143,33 @@ const n=r.hero.updates.length
 frame(g1,{x:0,y:0,z:0},false,.1)
 assert.equal(r.hero.root.visible,false);assert.equal(r.hero.updates.length,n,'hidden remotes skip animation')
 
-// A guest leaving is removed on the host at once; silent peers time out.
+// A guest leaving is removed on the host at once and announced to the others.
 g2.room.leave();await settle()
 assert.equal(host.room.remotes.size,1);assert.match(host.log.at(-1),/2 pilots/)
+assert.equal(notes(host).at(-1),g2name+' left');assert.equal(notes(g1).at(-1),g2name+' left')
+assert(!g1.room.peers().some(p=>p.name===g2name))
+assert(!notes(g2).some(t=>t.endsWith(' left')),'leaving yourself is quiet')
+
+// Silent peers time out but keep their name for when they come back.
 for(let t=0;t<=STALE+1;t+=1)frame(g1,{x:0,y:0,z:0},true,1)
 assert.equal(g1.room.remotes.size,0,'stale remotes are dropped')
+assert(!notes(g1).includes('Host <b> left'))
+frame(host,{x:1,y:1,z:1});await settle()
+assert.deepEqual(g1.room.peers().map(p=>p.name),['Host <b>'])
 
 // The host closing ends the room for guests.
-frame(host,{x:1,y:1,z:1});await settle()
 host.room.leave();await settle()
 assert.equal(g1.log.at(-1),'Room 4821 closed');assert.equal(g1.room.connected,false)
-console.log('net37: rooms, retry, relay and smoothing ok')
+assert.equal(g1.room.say('anyone?'),'','no chat outside a room')
+
+// Nametags: on screen at the projected point, otherwise clamped to the border.
+let at=placeTag({x:0,y:0,z:-10},{x:0,y:0},800,600)
+assert.deepEqual(at,{x:400,y:300,edge:false,angle:0})
+at=placeTag({x:50,y:0,z:-10},{x:3,y:0},800,600)
+assert(at.edge);near(at.x,800-EDGE);near(at.y,300);near(at.angle,0)
+at=placeTag({x:-1,y:2,z:10},{x:9,y:9},800,600)
+assert(at.edge&&at.y===EDGE&&at.x<400,'behind and up-left points to the top edge, left of centre')
+at=placeTag({x:0,y:0,z:10},{x:0,y:0},800,600)
+assert(at.edge);near(at.x,400);near(at.y,600-EDGE)
+assert.equal(tagText('Ali',340.4),'Ali · 340m')
+console.log('net37: rooms, names, chat, flood limit, relay, nametags and smoothing ok')

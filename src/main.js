@@ -39,6 +39,7 @@ const canvas=by('game')
 import {suits} from './suits.js'
 import {pilotActions} from './pilot-actions.js'
 import {createRoom} from './net37.js'
+import {roomUI} from './room37-ui.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -65,11 +66,19 @@ async function launch(){
  const debris=aftermath(scene,land,blocks,sound,city)
  const crowd=createCrowd(scene,city),aero=maneuvers(scene,sound),bay=hangar(scene,hero,suits)
  // Private rooms stay dormant until Create or Join: no Peer, no requests.
- const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,onStatus:s=>{by('roomStatus').textContent=s}})
- by('roomCreate').addEventListener('click',()=>room.create())
- by('roomJoin').addEventListener('click',()=>room.join(by('roomCode').value))
- // Keep digits typed into the code field away from the flight controls.
- by('roomCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')room.join(e.target.value)})
+ const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,onStatus:s=>{by('roomStatus').textContent=s},
+   onChat:m=>roomHud.chat(m),onPeers:()=>roomHud.peers()})
+ const roomHud=roomUI(room,{by,onTyping:()=>clearKeys(),onTeleport:id=>{
+   const p=room.peers().find(p=>p.id===id);if(!p)return
+   if(mode!=='play')play()
+   teleportTo(p)
+ }})
+ const nick=()=>by('roomName').value
+ by('roomCreate').addEventListener('click',()=>room.create(nick()))
+ by('roomJoin').addEventListener('click',()=>room.join(by('roomCode').value,nick()))
+ // Keep text typed into the room fields away from the flight controls.
+ by('roomCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')room.join(e.target.value,nick())})
+ by('roomName').addEventListener('keydown',e=>e.stopPropagation())
  function alarm(p,r){pier.alarm(p,r);return crowd.alarm(p,r)}
  scene.userData.alarm=alarm
  let lighting=null
@@ -466,6 +475,23 @@ async function launch(){
  }
  by('meridian').onclick=()=>{play();visitMeridian()}
  by('invasion').onclick=()=>play(false,true,false,false,true)
+ // Arrive beside another pilot: 4 m to their right and 1.5 m up, short of
+ // any wall in between, and above the ground.
+ function teleportTo(p){
+   if(!p)return notify('No pilots in the room',1.2)
+   if(mode!=='play'||pier.riding||actions.dead)return
+   if(actions.busy||rupture)return notify(actions.holding?'Release the vehicle first':'Finish your move first',1.2)
+   stats.flush();clearKeys();gear.clear();clearMotion()
+   const from=new V(p.x,p.y+1.5,p.z),side=new V(Math.cos(p.yaw),0,-Math.sin(p.yaw))
+   const hit=trace(from,side,4,.5)
+   pos.copy(from).addScaledVector(side,hit?Math.max(0,hit.distance-1):4)
+   pos.y=Math.max(pos.y,land.ground(pos.x,pos.z)+2)
+   vel.setScalar(0);flying=true;landed=false
+   stats.anchor();view.shadow()
+   // Discontinuous travel must not score a gate crossed by the teleport.
+   if(course.active)course.update(0,eye(),camera)
+   notify('Teleported to '+p.name,1.6)
+ }
  function visitPier(){
    if(!freeRoam())return notify('Northstar Pier   /   Switch to Free flight',2.1)
    if(actions.busy||rupture)return notify('Finish your move first',1.2)
@@ -600,7 +626,13 @@ async function launch(){
    if(k==='Digit7'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){visitMeridian();return}
    if(k==='KeyG'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){visitPier();return}
    if(k==='KeyY'&&freeRoam()&&pier.cycle(pos)){rideInfo();sound.click();return}
-   if(k==='Enter'){board();return}
+   if(k==='Enter'){
+     // Enter boards a ride on offer; otherwise it opens room chat.
+     if(room.connected&&!(freeRoam()&&pier.offer(pos))){roomHud.open();return}
+     board();return
+   }
+   // Plain T grabs and throws cars, so teleport to the nearest pilot is Shift+T.
+   if(k==='KeyT'&&e.shiftKey&&room.connected){teleportTo(room.peers(pos)[0]);return}
    if((k==='KeyI'||k==='Home')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
      e.preventDefault();recallTower();return
    }
@@ -1349,7 +1381,7 @@ async function launch(){
      scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!actions.incidents.active
      pose(dt);cameraFrame(dt)
      if(mode==='play'){
-       actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);hud(dt);rideInfo()
+       actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);hud(dt);rideInfo();roomHud.draw(camera,pos)
      }else{
        view.showcase(bay.scene)
        if(!stepping)requestAnimationFrame(frame)
