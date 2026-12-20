@@ -14,7 +14,7 @@ https://x.com/mnilax
 
 ### Modifications in this fork
 
-This repository, [Eren0764/ironman07](https://github.com/Eren0764/ironman07), is a modified version of AEGIS by Mnilax. Mnilax did not write, review or endorse these changes.
+This repository, [Eren0764/Ayranman](https://github.com/Eren0764/Ayranman), is a modified version of AEGIS by Mnilax. Mnilax did not write, review or endorse these changes.
 
 - **Private peer-to-peer rooms** (2026-12). Create a room with a 4-digit code or join one by code. Pilots see each other's position, heading, flight state and suit. Added [src/net37.js](src/net37.js) and [test/net37.mjs](test/net37.mjs). Changed the main menu, the game loop hook in [src/main.js](src/main.js), the build licenses and the docs. Rooms use [PeerJS](https://github.com/peers/peerjs) and its public signaling server.
 
