@@ -15,9 +15,13 @@ export function makeCourse(scene){
  const next=new T.Mesh(new T.TorusGeometry(1,.02,6,80),material(0xffbc68,.6))
  scene.add(plane,next)
  const race=document.getElementById('race'),marker=document.getElementById('marker')
- let i=-1,seconds=0,prev=new V()
- function clear(){plane.visible=false;next.visible=false;i=-1;race.textContent='';marker.textContent=''}
- function start(pos){clear();i=0;seconds=0;prev.copy(pos)}
+ let i=-1,seconds=0,prev=new V(),done=null
+ function clear(){plane.visible=false;next.visible=false;i=-1;done=null;race.textContent='';marker.textContent=''}
+ // A room race passes its own gates and a callback for the finish time.
+ function start(pos,route=locations,finish=null){
+  clear();i=0;seconds=0;prev.copy(pos);done=finish
+  gates.length=0;for(const p of route)gates.push(new V(...p))
+ }
  function update(dt,pos,camera,notify,ping){
   if(i<0)return
   seconds+=dt
@@ -28,7 +32,8 @@ export function makeCourse(scene){
     i++;ping()
     if(i===gates.length){
       const result=seconds.toFixed(2)
-      clear();notify('Finish   /   '+result+' s',6)
+      const report=done;clear();notify('Finish   /   '+result+' s',6)
+      report?.(seconds)
       return
     }
     g=gates[i]
@@ -51,5 +56,5 @@ export function makeCourse(scene){
   marker.textContent=(behind?'↩ ':'')+Math.round(g.distanceTo(pos))+' m'
  }
  clear()
- return {start,clear,update,get active(){return i>=0},get index(){return i},gates}
+ return {start,clear,update,get active(){return i>=0},get index(){return i},gates,route:locations}
 }

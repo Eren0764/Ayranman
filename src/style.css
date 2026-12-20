@@ -310,6 +310,8 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #room37 input:focus-visible{outline:2px solid white}
 #roomStatus{grid-column:1/-1;color:#c7d7e8;font-size:.92em}
 #room37 #roomName{grid-column:1/-1;letter-spacing:.06em;font-size:1em;text-align:left;padding:0 10px;text-transform:none}
+#room37 #roomRace{grid-column:1/-1;color:#160f09;background:linear-gradient(112deg,#ffdb8d,#ffb43e 68%,#ff962d);border-color:#ffdb85}
+#room37 #roomRace:is(:hover,:focus-visible){background:#ffde94}
 #roomPeers{grid-column:1/-1;margin:0;padding:0;list-style:none;display:grid;gap:4px;max-height:21vh;overflow:auto}
 #roomPeers li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 3px 10px;border-left:2px solid var(--cyan);background:#08131d9e;text-transform:none;overflow:hidden}
 #roomPeers span{overflow:hidden;text-overflow:ellipsis}
@@ -330,3 +332,6 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #chatInput37:focus-visible{outline:2px solid white}
 @media(max-aspect-ratio:86/100){#chat37{bottom:auto;top:16%;width:70vw}}
 body[data-mode=boot] #room37{display:none}
+#board37{position:absolute;top:calc(4% + 34px);right:3.5%;margin:0;padding:8px 12px 8px 30px;min-width:190px;background:#05121fb8;border-top:2px solid var(--gold);border-radius:3px;font:600 13px/1.6 Type,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#board37 li span{float:right;margin-left:14px;color:var(--gold)}
+#board37 li.you{color:var(--cyan)}

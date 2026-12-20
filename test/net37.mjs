@@ -1,5 +1,5 @@
 import {strict as assert} from 'node:assert'
-import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX,packFx,unpackFx,FX_BURST,FX_WINDOW,FX_RANGE,BEAM_HOLD,RATE} from '../src/net37.js'
+import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX,packFx,unpackFx,FX_BURST,FX_WINDOW,FX_RANGE,BEAM_HOLD,RATE,packDamage,unpackDamage,raceRoute,sortBoard,DAMAGE_BURST,DAMAGE_WINDOW,DAMAGE_CHUNK,DAMAGE_RADIUS,RACE_MIN,RACE_MAX} from '../src/net37.js'
 import {remoteFx} from '../src/fx37.js'
 import * as T from 'three'
 import {placeTag,tagText,EDGE} from '../src/room37-ui.js'
@@ -187,10 +187,11 @@ for(const bad of [{k:'nuke',o:[0,0,0],d:[1,0,0],l:1},{k:'pulse',o:[0,0],d:[1,0,0
 
 // Shots and beams reach the other pilots through the host, under the shooter's id.
 function firing(){
-  const heroes=[],log=[],events=[]
+  const heroes=[],log=[],events=[],hits=[],races=[],boards=[]
   const makeHero=()=>{const h={root:{position:{x:0,y:0,z:0},rotation:{y:0},visible:true},update(){}};heroes.push(h);return h}
-  const room=createRoom({remove(){}},{makeHero,suitCount:27,onStatus:s=>log.push(s),onFire:e=>events.push(e),Peer:FakePeer,now:()=>clock})
-  return {room,log,events}
+  const room=createRoom({remove(){}},{makeHero,suitCount:27,onStatus:s=>log.push(s),onFire:e=>events.push(e),
+    onDamage:e=>hits.push(e),onRace:m=>races.push(m),onBoard:r=>boards.push(r),Peer:FakePeer,now:()=>clock})
+  return {room,log,events,hits,races,boards}
 }
 const H=firing(),A=firing(),B=firing()
 await H.room.create('H');await settle()
@@ -244,4 +245,71 @@ rfx.handle({k:'beam',id:'p',o:[0,0,0],d:[1,0,0],l:30});rfx.handle({k:'off',id:'p
 assert(strands.every(s=>s.hidden===2),'off ends a beam at once')
 fakeRoom.remotes.delete('p');rfx.handle({k:'beam',id:'p',o:[0,0,0],d:[1,0,0],l:30});rfx.update(.01)
 assert(strands.every(s=>s.hidden===3),'beams of departed pilots stay hidden')
-console.log('net37: rooms, names, chat, weapons, flood limits, relay, nametags and smoothing ok')
+
+// City damage travels as breakAt() arguments and is validated on arrival.
+const hit=packDamage({x:1,y:2,z:3},4.5,{x:0,y:-1,z:0},true)
+assert.deepEqual(hit,{t:'dmg',p:[1,2,3],r:4.5,d:[0,-1,0],c:1})
+assert.deepEqual(unpackDamage(hit),hit)
+for(const bad of [{p:[1,2],r:1,d:[0,0,0],c:0},{p:[1,2,3],r:0,d:[0,0,0],c:0},{p:[1,2,3],r:DAMAGE_RADIUS+1,d:[0,0,0],c:0},
+  {p:[1,2,3],r:1,d:[0,NaN,0],c:0},{p:[1,2,3],r:1,d:[0,0,0],c:2},null])assert.equal(unpackDamage(bad),null,JSON.stringify(bad))
+assert.deepEqual(unpackMessage({t:'dmgs',list:[hit,{bad:1},hit]}).list.length,2,'bad entries in a replay are skipped')
+assert.equal(unpackMessage({t:'dmgs',list:Array(DAMAGE_CHUNK+1).fill(hit)}),null)
+
+// The host logs every hit, relays guests' hits and replays the log to late joiners.
+const D=firing(),E=firing(),F=firing()
+await D.room.create('D');await settle()
+D.room.damage({x:0,y:0,z:0},3,{x:1,y:0,z:0},false)
+await E.room.join(D.room.code,'E');await settle()
+assert.deepEqual(E.hits.map(h=>h.p),[[0,0,0]],'a late joiner replays the hits made before it arrived')
+E.room.damage({x:5,y:0,z:0},2,{x:0,y:0,z:1},true);await settle()
+assert.deepEqual(D.hits.map(h=>h.p),[[5,0,0]]);assert.equal(D.hits[0].c,1)
+assert.equal(D.room.history.length,2)
+await F.room.join(D.room.code,'F');await settle()
+assert.deepEqual(F.hits.map(h=>h.p),[[0,0,0],[5,0,0]],'replay keeps the order of the hits')
+D.room.damage({x:9,y:0,z:0},1,{x:0,y:1,z:0},false);await settle()
+assert.equal(E.hits.at(-1).p[0],9);assert.equal(F.hits.at(-1).p[0],9)
+assert.equal(E.hits.filter(h=>h.p[0]===5).length,0,'pilots do not get their own hits back')
+// Floods are capped per pilot; restoring the city on the host empties the log.
+const n0=F.hits.length
+clock+=DAMAGE_WINDOW+1 // start with an empty allowance
+for(let i=0;i<DAMAGE_BURST+10;i++)E.room.damage({x:i,y:1,z:1},1,{x:0,y:1,z:0},false)
+await settle()
+assert.equal(F.hits.length-n0,DAMAGE_BURST)
+clock+=DAMAGE_WINDOW+1
+D.room.forgetDamage();assert.equal(D.room.history.length,0)
+
+// Races: only the host starts one; every pilot gets the gates; finish times
+// come back as one board, fastest first, one time per pilot.
+const route=Array.from({length:20},(_,i)=>[i,10+i,-i])
+const picked=raceRoute(route,6,()=>.5)
+assert.equal(picked.length,6);assert.deepEqual(picked[0],route[7]);assert.deepEqual(picked[5],route[12])
+assert.equal(raceRoute(route,2,()=>0).length,RACE_MIN);assert.equal(raceRoute(route,99,()=>.999).length,RACE_MAX)
+assert.deepEqual(raceRoute(route,6,()=>.999).at(-1),route[19],'the window never runs off the route')
+assert.equal(E.room.startRace(picked),false,'guests cannot start a race')
+assert(D.room.startRace(picked));await settle()
+for(const c of [D,E,F])assert.deepEqual(c.races.at(-1).gates,picked)
+const id=D.races.at(-1).race;assert.equal(E.races.at(-1).race,id)
+for(const bad of [{t:'race',race:'x',gates:picked.slice(0,RACE_MIN-1)},{t:'race',race:'x',gates:[...picked,...picked]},{t:'race',race:'',gates:picked},{t:'race',race:'x',gates:[[0,0],...picked.slice(1)]}])
+  assert.equal(unpackMessage(bad),null,JSON.stringify(bad))
+E.room.finish(id,42.5);F.room.finish(id,40.25);await settle()
+E.room.finish(id,1);F.room.finish('old-race',1);E.room.finish(id,-3);await settle()
+D.room.finish(id,50);await settle()
+const final=[{name:'F',time:40.25},{name:'E',time:42.5},{name:'D',time:50}]
+assert.deepEqual(D.boards.at(-1),final);assert.deepEqual(E.boards.at(-1),final);assert.deepEqual(F.boards.at(-1),final)
+assert.equal(D.boards.length,3,'one board per finisher')
+assert.deepEqual(sortBoard([{name:'a',time:3},{name:'b',time:1}]).map(r=>r.name),['b','a'])
+for(const c of [D,E,F])c.room.leave()
+
+// The gate course runs a room route and reports the finish time.
+const fakeEl=()=>({textContent:'',style:{}})
+globalThis.document??={getElementById:fakeEl}
+const {makeCourse}=await import('../src/course.js')
+const scene3={add(){}},course=makeCourse(scene3),camera=new T.PerspectiveCamera()
+const stock=course.gates.length;let time=0
+course.start(new T.Vector3(),picked,t=>time=t)
+assert.equal(course.gates.length,6);assert(course.active)
+for(const g of picked)course.update(.5,new T.Vector3(...g),camera,()=>{},()=>{})
+assert(!course.active);near(time,3)
+course.start(new T.Vector3());assert.equal(course.gates.length,stock,'the solo gate run keeps its own route')
+course.clear()
+console.log('net37: rooms, names, chat, weapons, damage replay, races, flood limits, relay, nametags and smoothing ok')

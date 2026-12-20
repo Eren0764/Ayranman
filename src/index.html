@@ -73,6 +73,7 @@
    <input id="roomCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" aria-label="4-digit room code">
    <button id="roomJoin" type="button">Join room</button>
    <output id="roomStatus" role="status" aria-live="polite">Offline</output>
+   <button id="roomRace" type="button" hidden>Start race</button>
    <ul id="roomPeers" hidden aria-label="Pilots in the room"></ul>
   </section>
    <section id="hangarSwitch" class="sl-component" data-kind="buttons-view-switch" data-active="false" aria-label="Hangar view">
@@ -102,6 +103,7 @@
 <div id="ride" hidden><span id="rideChoice" hidden><kbd>Y</kbd> Next ride</span><kbd>Enter</kbd><span></span></div>
 <div id="hud">
  <div id="tags37" aria-hidden="true"></div>
+ <ol id="board37" hidden aria-label="Race results"></ol>
  <div id="chat37" hidden><div id="chatLog37" role="log" aria-live="polite"></div><input id="chatInput37" hidden maxlength="140" placeholder="Say something · Enter to send" autocomplete="off" spellcheck="false" aria-label="Room chat"></div>
  <div class="suitinfo"><svg aria-hidden="true"><use href="#i-wing"/></svg><span id="suitHud"></span><small id="stance"></small></div>
  <div id="race"></div><div id="marker"></div>

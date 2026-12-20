@@ -38,7 +38,7 @@ const up=new V(0,1,0),down=new V(0,-1,0)
 const canvas=by('game')
 import {suits} from './suits.js'
 import {pilotActions} from './pilot-actions.js'
-import {createRoom} from './net37.js'
+import {createRoom,raceRoute,DAMAGE_LOG} from './net37.js'
 import {roomUI} from './room37-ui.js'
 import {remoteFx} from './fx37.js'
 async function launch(){
@@ -67,8 +67,14 @@ async function launch(){
  const debris=aftermath(scene,land,blocks,sound,city)
  const crowd=createCrowd(scene,city),aero=maneuvers(scene,sound),bay=hangar(scene,hero,suits)
  // Private rooms stay dormant until Create or Join: no Peer, no requests.
- const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,onStatus:s=>{by('roomStatus').textContent=s},
-   onChat:m=>roomHud.chat(m),onPeers:()=>roomHud.peers(),onFire:e=>roomFx.handle(e)})
+ const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,
+   onStatus:s=>{by('roomStatus').textContent=s;by('roomRace').hidden=!room.host},
+   onChat:m=>roomHud.chat(m),onPeers:()=>roomHud.peers(),onFire:e=>roomFx.handle(e),
+   onDamage:e=>{if(remoteHits.push(e)>DAMAGE_LOG*2)remoteHits.shift()},
+   onRace:m=>startRoomRace(m),onBoard:rows=>roomHud.board(rows)})
+ // Other pilots' hits on the city, replayed through breakAt a few per frame.
+ const remoteHits=[]
+ by('roomRace').addEventListener('click',()=>room.startRace(raceRoute(course.route,6)))
  // Other pilots' pulses and beams, in their suit colours. Visual only.
  const roomFx=remoteFx(room,fx,{colorOf:s=>s?suits[s]?.color??null:null})
  const roomHud=roomUI(room,{by,onTyping:()=>clearKeys(),onTeleport:id=>{
@@ -296,9 +302,13 @@ async function launch(){
    boom:(p,n,s)=>debris.hit(p,n,s),cue:name=>sound.combat(name)})
  function breakAt(p,r,d,continuous=false,source='',contact=null){
    alarm(p,27+r)
-   const extra=(source==='carrier'?0:carrier.damage(p,r,d))+
-     (source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
-     (deckFight.active?deckFight.damage(p,r,d):0)
+   // A hit replayed from another pilot breaks only the shared city, not the
+   // carrier, invasion or deck fight, which each player runs locally.
+   const remote=source==='remote'
+   if(!remote&&source!=='invasion'&&source!=='carrier')room.damage(p,r,d,continuous)
+   const extra=remote?0:(source==='carrier'?0:carrier.damage(p,r,d))+
+     (remote||source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
+     (!remote&&deckFight.active?deckFight.damage(p,r,d):0)
    const objects=works30.damage(p,r)+city.damage(p,r,d)+port.damage(p,r,d)+pier.damage(p,r)
    const surface=(objects>0&&r<8&&p.y>.08)?0:land.damage(p,r)
    const n=blocks.damage(p,r,d,null,continuous)+objects+surface
@@ -403,7 +413,7 @@ async function launch(){
    if(route||patrol||invade)practiceStart=false
    else if(mode==='home'||renew&&practice)practiceStart=practice
    if(mode==='home'||patrol)hints=12
-   if(renew){carrier.reset();deckFight.reset();works30.reset();blocks.reset();city.reset();port.reset();pier.reset();land.reset();debris.reset();crowd.reset();hitCount=0;padOpen=true;course.clear();reset(true,patrol||actions.incidents.active,invade)}
+   if(renew){room.forgetDamage();carrier.reset();deckFight.reset();works30.reset();blocks.reset();city.reset();port.reset();pier.reset();land.reset();debris.reset();crowd.reset();hitCount=0;padOpen=true;course.clear();reset(true,patrol||actions.incidents.active,invade)}
    if(route){actions.clear();reset(false);course.start(pos)}
    else if(patrol&&!actions.incidents.active){course.clear();streetStart();pitch=-.075;actions.start(yaw)}
    else if(mode==='home'&&!renew)startFreeFlight()
@@ -482,6 +492,7 @@ async function launch(){
  // any wall in between, and above the ground.
  function teleportTo(p){
    if(!p)return notify('No pilots in the room',1.2)
+   if(course.active)return notify('No teleport during a race',1.4)
    if(mode!=='play'||pier.riding||actions.dead)return
    if(actions.busy||rupture)return notify(actions.holding?'Release the vehicle first':'Finish your move first',1.2)
    stats.flush();clearKeys();gear.clear();clearMotion()
@@ -494,6 +505,36 @@ async function launch(){
    // Discontinuous travel must not score a gate crossed by the teleport.
    if(course.active)course.update(0,eye(),camera)
    notify('Teleported to '+p.name,1.6)
+ }
+ function applyRemoteHits(){
+   // Catching up on a late-join replay skips the debris bursts.
+   const quiet=remoteHits.length>50
+   for(let i=0;i<8&&remoteHits.length;i++){
+     const e=remoteHits.shift(),p=new V(...e.p),d=new V(...e.d)
+     if(breakAt(p,e.r,d,!!e.c,'remote')&&!quiet)debris.hit(p,d.lengthSq()>1e-6?d.clone().normalize().negate():up.clone(),.9)
+   }
+ }
+ // Everyone starts 70 m before the first ring (less if a wall is closer),
+ // facing it, and flies the host's gates in order.
+ function startRoomRace(m){
+   if(mode==='boot'||actions.dead)return
+   if(pier.riding)leaveRide()
+   if(mode!=='play')play()
+   stats.flush();clearKeys();gear.clear();clearMotion()
+   const a=new V(...m.gates[0]),b=new V(...m.gates[1])
+   const back=a.clone().sub(b).setY(0)
+   if(back.lengthSq()<1e-6)back.set(0,0,1)
+   back.normalize()
+   const hit=trace(a,back,70,1)
+   pos.copy(a).addScaledVector(back,hit?Math.max(5,hit.distance-3):70)
+   pos.y=Math.max(pos.y,land.ground(pos.x,pos.z)+3)
+   const ahead=a.clone().sub(pos)
+   yaw=Math.atan2(-ahead.x,-ahead.z);pitch=-.02
+   vel.setScalar(0);flying=true;landed=false
+   course.start(pos,m.gates,t=>room.finish(m.race,t))
+   roomHud.board(null)
+   stats.anchor();view.shadow()
+   notify('Room race   /   '+m.gates.length+' rings',2.5)
  }
  function visitPier(){
    if(!freeRoam())return notify('Northstar Pier   /   Switch to Free flight',2.1)
@@ -1337,7 +1378,7 @@ async function launch(){
    if(mode==='play')stutter=Math.max(0,stutter-raw)
    if(mode!=='pause'){
      time+=dt
-     room.update(dt,{pos,yaw,fly:flying,suit,time,visible:mode==='play'});roomFx.update(dt)
+     room.update(dt,{pos,yaw,fly:flying,suit,time,visible:mode==='play'});roomFx.update(dt);applyRemoteHits()
      if(mode==='play')works30.update(dt)
      const nearRides=mode==='play'&&!pier.riding&&pier.near(pos)
      if(mode==='play'&&!nearRides)pier.update(dt,pos,+view.dusk)

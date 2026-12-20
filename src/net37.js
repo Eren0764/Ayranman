@@ -7,6 +7,11 @@ export const NAME_MAX=16,CHAT_MAX=140,CHAT_BURST=5,CHAT_WINDOW=5000
 // Weapon visuals: a pulse is one event; a held beam repeats at RATE and fades
 // out after BEAM_HOLD without an update. Range is capped at FX_RANGE metres.
 export const FX_BURST=40,FX_WINDOW=1000,FX_RANGE=3000,BEAM_HOLD=.35,FX_KINDS=['pulse','beam','off']
+// City damage is shared as breakAt() arguments, not geometry. The host keeps a
+// log of up to DAMAGE_LOG hits and replays it to late joiners in chunks.
+export const DAMAGE_BURST=30,DAMAGE_WINDOW=1000,DAMAGE_LOG=4000,DAMAGE_CHUNK=200,DAMAGE_RADIUS=80
+export const RACE_MIN=5,RACE_MAX=8,RACE_LIMIT=3600
+const HOST_ONLY=['dmg','dmgs','race','board']
 const {exp,atan2,sin,cos,floor,abs,hypot}=Math
 
 export const roomCode=(rand=Math.random)=>String(floor(rand()*1e4)).padStart(4,'0')
@@ -38,8 +43,41 @@ export function unpackMessage(d){
   if(d.t==='chat'){const text=cleanText(d.text);return text?{t:'chat',id:d.id,text}:null}
   if(d.t==='bye')return {t:'bye',id:d.id}
   if(d.t==='fx')return unpackFx(d)
+  if(d.t==='dmg'){const m=unpackDamage(d);return m&&{...m,id:d.id}}
+  if(d.t==='dmgs'){
+    if(!Array.isArray(d.list)||d.list.length>DAMAGE_CHUNK)return null
+    return {t:'dmgs',id:d.id,list:d.list.map(unpackDamage).filter(Boolean)}
+  }
+  if(d.t==='race'){
+    if(typeof d.race!=='string'||!d.race||d.race.length>32)return null
+    if(!Array.isArray(d.gates)||d.gates.length<RACE_MIN||d.gates.length>RACE_MAX||!d.gates.every(triple))return null
+    return {t:'race',id:d.id,race:d.race,gates:d.gates}
+  }
+  if(d.t==='lap')return typeof d.race==='string'&&validTime(d.time)?{t:'lap',id:d.id,race:d.race,time:d.time}:null
+  if(d.t==='board'){
+    if(typeof d.race!=='string'||!Array.isArray(d.rows)||d.rows.length>MAX_PEERS+1)return null
+    const rows=d.rows.map(r=>({name:cleanName(r?.name),time:r?.time})).filter(r=>r.name&&validTime(r.time))
+    return {t:'board',id:d.id,race:d.race,rows}
+  }
   return null
 }
+const triple=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&abs(n)<1e5)
+const validTime=t=>Number.isFinite(t)&&t>0&&t<RACE_LIMIT
+// {t:'dmg',p:[x,y,z],r,d:[dx,dy,dz],c}: the arguments of one breakAt() hit.
+export function packDamage(p,r,d,continuous){
+  return {t:'dmg',p:[p.x,p.y,p.z],r,d:[d.x,d.y,d.z],c:continuous?1:0}
+}
+export function unpackDamage(d){
+  if(!d||!triple(d.p)||!triple(d.d)||!Number.isFinite(d.r)||d.r<=0||d.r>DAMAGE_RADIUS||(d.c!==0&&d.c!==1))return null
+  return {t:'dmg',p:d.p,r:d.r,d:d.d,c:d.c}
+}
+// Pick count consecutive gates from a route of clear-air points.
+export function raceRoute(route,count=6,rand=Math.random){
+  const n=Math.min(Math.max(count,RACE_MIN),RACE_MAX,route.length)
+  const first=floor(rand()*(route.length-n+1))
+  return route.slice(first,first+n).map(g=>[g[0],g[1],g[2]])
+}
+export const sortBoard=rows=>[...rows].sort((a,b)=>a.time-b.time)
 // {t:'fx',k,o:[x,y,z],d:[dx,dy,dz],l}: origin, unit direction and range of a
 // shot or beam. Visual only: nothing here can damage anyone.
 export function packFx(id,k,a,b){
@@ -62,10 +100,11 @@ export function unpackFx(d){
 export const blend=(dt,k=SMOOTH)=>1-exp(-k*dt)
 export const turnToward=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 
-export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
+export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
   let peer=null,host=false,me='',clock=0,tries=0,code='',name='',quiet=false
   const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map()
-  let aim=null,beaming=false
+  let aim=null,beaming=false,race='',results=new Map()
+  const broke=new Map(),history=[]
   const status=s=>onStatus(s)
   const loadPeer=async()=>Peer??(Peer=(await import('peerjs')).Peer)
   const nameOf=id=>names.get(id)||'Pilot'
@@ -80,7 +119,7 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       // hero meshes share cached buffers with the local pilot. Fine for a few joins.
       scene.remove(r.hero.root);remotes.delete(id)
     }
-    fired.delete(id)
+    fired.delete(id);broke.delete(id)
     if(gone&&names.has(id)){if(!quiet)onChat({system:true,text:nameOf(id)+' left'});names.delete(id);said.delete(id)}
     onPeers()
   }
@@ -108,11 +147,27 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     else if(m.t==='bye')drop(m.id)
     else if(m.t==='fx'&&m.id!==me)onFire(m)
     else if(m.t==='chat'&&m.id!==me)onChat({id:m.id,name:nameOf(m.id),text:m.text})
+    else if(m.t==='dmg')onDamage(m)
+    else if(m.t==='dmgs')for(const e of m.list)onDamage(e)
+    else if(m.t==='race'){race=m.race;onRace(m)}
+    else if(m.t==='board'&&m.race===race)onBoard(m.rows)
+  }
+  function remember(m){
+    history.push(m)
+    if(history.length>DAMAGE_LOG)history.shift() // shortcut: oldest hits are forgotten by late joiners
+  }
+  // Host: one finish time per pilot per race, then everyone gets the board.
+  function record(id,time){
+    if(results.has(id))return
+    results.set(id,{name:id===me?name:nameOf(id),time})
+    const rows=sortBoard([...results.values()])
+    broadcast({t:'board',race,rows})
+    onBoard(rows)
   }
   function leave(){
     for(const c of conns.values())c.close()
     conns.clear()
-    peer?.destroy();peer=null;host=false;me=''
+    peer?.destroy();peer=null;host=false;me='';race='';results=new Map();history.length=0
     quiet=true
     for(const id of new Set([...remotes.keys(),...names.keys()]))drop(id)
     quiet=false
@@ -133,6 +188,8 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       conns.set(conn.peer,conn);count()
       conn.send({t:'hi',id:me,name})
       for(const [id,n] of names)if(id!==conn.peer)conn.send({t:'hi',id,name:n})
+      // Late joiners rebuild the damaged city from the host's log.
+      for(let i=0;i<history.length;i+=DAMAGE_CHUNK)conn.send({t:'dmgs',list:history.slice(i,i+DAMAGE_CHUNK)})
     })
     conn.on('data',d=>{
       // The host trusts the channel, not the claimed id.
@@ -148,7 +205,12 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
         if(!allowed(m.id,fired,FX_BURST,FX_WINDOW))return
         message(m);broadcast({...m},conn.peer);return
       }
-      if(m.t)return // only the host announces departures
+      if(m.t==='dmg'){
+        if(!allowed(m.id,broke,DAMAGE_BURST,DAMAGE_WINDOW))return
+        const e=unpackDamage(m);remember(e);onDamage(e);broadcast(e,conn.peer);return
+      }
+      if(m.t==='lap'){if(m.race===race)record(m.id,m.time);return}
+      if(m.t)return // only the host announces departures, damage logs, races and boards
       apply(m)
       broadcast(pack(m.id,m,m.yaw,m.fly,m.suit),conn.peer)
     })
@@ -194,7 +256,8 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       conn.on('open',()=>{conns.set(conn.peer,conn);conn.send({t:'hi',name});status(`Joined room ${c}`);onPeers()})
       conn.on('data',d=>{
         if(Array.isArray(d)){const m=unpack(d,suitCount);if(m)apply(m);return}
-        const m=unpackMessage(d);if(m&&validId(m.id))message(m)
+        // Pilot messages name their sender; host messages (damage, races, boards) need not.
+        const m=unpackMessage(d);if(m&&(validId(m.id)||HOST_ONLY.includes(m.t)))message(m)
       })
       conn.on('close',()=>{if(p===peer){status(`Room ${c} closed`);leave()}})
     })
@@ -221,6 +284,28 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     aim=null
     if(beaming&&conns.size)broadcast(host?{t:'fx',id:me,k:'off'}:{t:'fx',k:'off'})
     beaming=false
+  }
+  // Local city damage: the arguments of a breakAt() hit by this pilot.
+  function damage(p,r,d,continuous){
+    if(!peer||!me)return
+    const m=packDamage(p,r,d,continuous)
+    if(!unpackDamage(m))return
+    if(host)remember(m)
+    if(conns.size)broadcast(m)
+  }
+  // Host only: forget the log after restoring the city locally.
+  function forgetDamage(){history.length=0}
+  // Host only: start a race over the given gates for everyone in the room.
+  function startRace(gates){
+    if(!host||!me)return false
+    race=me+'-'+now();results=new Map()
+    const m={t:'race',race,gates:gates.map(g=>[g[0],g[1],g[2]])}
+    broadcast(m);onRace(m);return true
+  }
+  function finish(id,time){
+    if(id!==race||!validTime(time))return
+    if(host)record(me,time)
+    else broadcast({t:'lap',race:id,time})
   }
   // Last reported state of every remote pilot, nearest first when pos is given.
   function peers(pos){
@@ -249,6 +334,6 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       if(visible)r.hero.update(dt,{time,suit:m.suit,fly:+m.fly})
     }
   }
-  return {create,join,leave,update,say,peers,pulse,beam,remotes,
+  return {create,join,leave,update,say,peers,pulse,beam,damage,forgetDamage,startRace,finish,remotes,history,
     get code(){return code},get host(){return host},get connected(){return conns.size>0},get name(){return name}}
 }

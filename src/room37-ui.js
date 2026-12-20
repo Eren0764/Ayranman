@@ -3,7 +3,7 @@ import * as T from 'three'
 // Room HUD: nametags over remote Titans with edge arrows for pilots off screen,
 // the pilot list with Teleport buttons and the chat box. Every string from
 // another player goes through textContent, never innerHTML.
-export const TAG_LIFT=2.35,EDGE=34,CHAT_LINES=6,CHAT_LIFE=12000
+export const TAG_LIFT=2.35,EDGE=34,CHAT_LINES=6,CHAT_LIFE=12000,BOARD_LIFE=30000
 
 // Screen placement for a point in camera space (x right, y up, −z forward).
 // On screen: the projected point. Behind or outside: a spot on the screen
@@ -22,7 +22,8 @@ export function placeTag(cam,ndc,width,height){
 export const tagText=(name,distance)=>name+' · '+Math.round(distance)+'m'
 
 export function roomUI(room,{by,onTeleport,onTyping}){
-  const tags=new Map(),layer=by('tags37'),box=by('chat37'),log=by('chatLog37'),input=by('chatInput37'),list=by('roomPeers')
+  const tags=new Map(),layer=by('tags37'),table=by('board37')
+  let boardTimer=0,box=by('chat37'),log=by('chatLog37'),input=by('chatInput37'),list=by('roomPeers')
   const cam=new T.Vector3(),ndc=new T.Vector3()
 
   function chat({name,text,system,self}){
@@ -95,5 +96,19 @@ export function roomUI(room,{by,onTeleport,onTyping}){
       el.firstChild.style.transform=`rotate(${at.angle.toFixed(3)}rad)`
     }
   }
-  return {chat,open,close,peers,draw,get typing(){return !input.hidden}}
+  // Race results, fastest first. null hides the table for a new race.
+  function board(rows){
+    clearTimeout(boardTimer)
+    table.hidden=!rows?.length
+    if(!rows?.length){table.replaceChildren();return}
+    table.replaceChildren(...rows.map(r=>{
+      const li=document.createElement('li'),time=document.createElement('span')
+      li.textContent=r.name;time.textContent=r.time.toFixed(2)+' s'
+      if(r.name===room.name)li.className='you'
+      li.append(time);return li
+    }))
+    chat({system:true,text:'Race · '+rows.length+(rows.length>1?' pilots':' pilot')+' finished · best '+rows[0].name+' '+rows[0].time.toFixed(2)+' s'})
+    boardTimer=setTimeout(()=>{table.hidden=true},BOARD_LIFE)
+  }
+  return {chat,open,close,peers,draw,board,get typing(){return !input.hidden}}
 }
