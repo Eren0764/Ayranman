@@ -1,5 +1,7 @@
 import {strict as assert} from 'node:assert'
-import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX} from '../src/net37.js'
+import {createRoom,roomCode,validCode,pack,unpack,unpackMessage,cleanName,cleanText,callsign,blend,turnToward,PREFIX,STALE,CHAT_BURST,CHAT_WINDOW,CHAT_MAX,packFx,unpackFx,FX_BURST,FX_WINDOW,FX_RANGE,BEAM_HOLD,RATE} from '../src/net37.js'
+import {remoteFx} from '../src/fx37.js'
+import * as T from 'three'
 import {placeTag,tagText,EDGE} from '../src/room37-ui.js'
 
 const near=(a,b,e=1e-9)=>assert(Math.abs(a-b)<e,`${a} vs ${b}`)
@@ -172,4 +174,74 @@ assert(at.edge&&at.y===EDGE&&at.x<400,'behind and up-left points to the top edge
 at=placeTag({x:0,y:0,z:10},{x:0,y:0},800,600)
 assert(at.edge);near(at.x,400);near(at.y,600-EDGE)
 assert.equal(tagText('Ali',340.4),'Ali · 340m')
-console.log('net37: rooms, names, chat, flood limit, relay, nametags and smoothing ok')
+
+// Weapon events: origin, unit direction and capped range, validated on arrival.
+const shotFx=packFx('p','pulse',{x:0,y:0,z:0},{x:3,y:4,z:0})
+assert.deepEqual(shotFx,{t:'fx',k:'pulse',o:[0,0,0],d:[.6,.8,0],l:5,id:'p'})
+assert.equal(packFx('','beam',{x:0,y:0,z:0},{x:0,y:0,z:1e5}).l,FX_RANGE)
+assert.equal(packFx('','pulse',{x:1,y:1,z:1},{x:1,y:1,z:1}),null)
+assert.deepEqual(unpackFx({k:'off',id:'p'}),{t:'fx',id:'p',k:'off'})
+for(const bad of [{k:'nuke',o:[0,0,0],d:[1,0,0],l:1},{k:'pulse',o:[0,0],d:[1,0,0],l:1},{k:'pulse',o:[0,0,0],d:[0,0,0],l:1},
+  {k:'pulse',o:[0,0,0],d:[1,0,0],l:FX_RANGE+1},{k:'beam',o:[NaN,0,0],d:[1,0,0],l:1},{k:'pulse',o:[0,0,0],d:[1,0,0],l:-1}])
+  assert.equal(unpackFx(bad),null,JSON.stringify(bad))
+
+// Shots and beams reach the other pilots through the host, under the shooter's id.
+function firing(){
+  const heroes=[],log=[],events=[]
+  const makeHero=()=>{const h={root:{position:{x:0,y:0,z:0},rotation:{y:0},visible:true},update(){}};heroes.push(h);return h}
+  const room=createRoom({remove(){}},{makeHero,suitCount:27,onStatus:s=>log.push(s),onFire:e=>events.push(e),Peer:FakePeer,now:()=>clock})
+  return {room,log,events}
+}
+const H=firing(),A=firing(),B=firing()
+await H.room.create('H');await settle()
+await A.room.join(H.room.code,'A');await B.room.join(H.room.code,'B');await settle()
+A.room.pulse({x:0,y:0,z:0},{x:0,y:0,z:-10});await settle()
+assert.equal(H.events.length,1);assert.equal(B.events.length,1);assert.equal(A.events.length,0,'shooters do not get their own shots back')
+assert.equal(B.events[0].k,'pulse');assert.equal(B.events[0].id,H.events[0].id);near(B.events[0].l,10)
+assert.deepEqual(B.events[0].d,[0,0,-1])
+H.room.pulse({x:1,y:0,z:0},{x:1,y:5,z:0});await settle()
+assert.equal(A.events.at(-1).id,PREFIX+H.room.code,'host shots carry the host id');assert.deepEqual(A.events.at(-1).d,[0,1,0])
+// A held beam rides the state tick; releasing it sends one off.
+const st=(c,dt=RATE)=>c.room.update(dt,{pos:{x:0,y:0,z:0},yaw:0,fly:true,suit:0,time:0,visible:true})
+B.room.beam({x:0,y:0,z:0},{x:20,y:0,z:0});st(B);st(B);await settle()
+assert.equal(A.events.filter(e=>e.k==='beam').length,2)
+B.room.beam(null);B.room.beam(null);await settle()
+assert.equal(A.events.filter(e=>e.k==='off').length,1,'one off per release')
+// The host drops weapon floods beyond FX_BURST per FX_WINDOW per pilot.
+const before2=B.events.length
+for(let i=0;i<FX_BURST+15;i++)A.room.pulse({x:0,y:0,z:0},{x:1,y:0,z:0})
+await settle()
+assert(B.events.length-before2<=FX_BURST,'flood is capped')
+clock+=FX_WINDOW+1
+A.room.pulse({x:0,y:0,z:0},{x:1,y:0,z:0});await settle()
+assert.equal(B.events.at(-1).k,'pulse')
+for(const c of [H,A,B])c.room.leave()
+
+// Remote drawing: pulses from the remote palm to the shooter's aim point, beams
+// from both palms until BEAM_HOLD passes without an update.
+const shots=[],strands=[]
+const fakeFx={shot:(a,b,laser,ink)=>shots.push({a:a.toArray(),b:b.toArray(),laser,ink}),
+  strand:name=>{const st={name,draws:[],hidden:0,draw(a,b,ink){st.draws.push({a:a.toArray(),b:b.toArray(),ink})},hide(){st.hidden++}};strands.push(st);return st}}
+const palm=(x)=>({getWorldPosition:o=>o.set(x,0,0)})
+const pilot={target:{suit:4},hero:{root:{visible:true},palms:[palm(1),palm(2)]}}
+const fakeRoom={remotes:new Map([['p',pilot]])}
+const rfx=remoteFx(fakeRoom,fakeFx,{colorOf:s=>s?0x123456:null})
+rfx.handle({k:'pulse',id:'p',o:[0,0,0],d:[0,0,-1],l:50})
+assert.deepEqual(shots[0],{a:[2,0,0],b:[0,0,-50],laser:false,ink:0x123456})
+rfx.handle({k:'pulse',id:'p',o:[0,0,0],d:[0,0,-1],l:50})
+assert.deepEqual(shots[1].a,[1,0,0],'hands alternate')
+rfx.handle({k:'pulse',id:'ghost',o:[7,8,9],d:[1,0,0],l:1})
+assert.deepEqual(shots[2],{a:[7,8,9],b:[8,8,9],laser:false,ink:null},'unknown pilots shoot from the sent origin')
+pilot.hero.root.visible=false;rfx.handle({k:'pulse',id:'p',o:[0,0,0],d:[1,0,0],l:1});pilot.hero.root.visible=true
+assert.equal(shots.length,3,'hidden pilots fire nothing')
+rfx.handle({k:'beam',id:'p',o:[0,0,0],d:[1,0,0],l:30})
+rfx.update(.1)
+assert.equal(strands.length,2);assert.deepEqual(strands.map(s=>s.draws.at(-1).a),[[1,0,0],[2,0,0]])
+assert.deepEqual(strands[0].draws.at(-1).b,[30,0,0])
+rfx.update(BEAM_HOLD)
+assert(strands.every(s=>s.hidden===1),'a beam without updates fades out')
+rfx.handle({k:'beam',id:'p',o:[0,0,0],d:[1,0,0],l:30});rfx.handle({k:'off',id:'p'});rfx.update(.01)
+assert(strands.every(s=>s.hidden===2),'off ends a beam at once')
+fakeRoom.remotes.delete('p');rfx.handle({k:'beam',id:'p',o:[0,0,0],d:[1,0,0],l:30});rfx.update(.01)
+assert(strands.every(s=>s.hidden===3),'beams of departed pilots stay hidden')
+console.log('net37: rooms, names, chat, weapons, flood limits, relay, nametags and smoothing ok')

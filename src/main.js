@@ -40,6 +40,7 @@ import {suits} from './suits.js'
 import {pilotActions} from './pilot-actions.js'
 import {createRoom} from './net37.js'
 import {roomUI} from './room37-ui.js'
+import {remoteFx} from './fx37.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -67,7 +68,9 @@ async function launch(){
  const crowd=createCrowd(scene,city),aero=maneuvers(scene,sound),bay=hangar(scene,hero,suits)
  // Private rooms stay dormant until Create or Join: no Peer, no requests.
  const room=createRoom(scene,{makeHero:createHero,suitCount:suits.length,onStatus:s=>{by('roomStatus').textContent=s},
-   onChat:m=>roomHud.chat(m),onPeers:()=>roomHud.peers()})
+   onChat:m=>roomHud.chat(m),onPeers:()=>roomHud.peers(),onFire:e=>roomFx.handle(e)})
+ // Other pilots' pulses and beams, in their suit colours. Visual only.
+ const roomFx=remoteFx(room,fx,{colorOf:s=>s?suits[s]?.color??null:null})
  const roomHud=roomUI(room,{by,onTyping:()=>clearKeys(),onTeleport:id=>{
    const p=room.peers().find(p=>p.id===id);if(!p)return
    if(mode!=='play')play()
@@ -1198,11 +1201,11 @@ async function launch(){
    }
  }
  function shoot(){
-   if(!actions.canFire){winding=queuedShot=false;fx.laserTo(null);return}
-   if(!rmb)fx.laserTo(null)
+   if(!actions.canFire){winding=queuedShot=false;fx.laserTo(null);room.beam(null);return}
+   if(!rmb){fx.laserTo(null);room.beam(null)}
    if(!rmb&&(!winding||shotDelay>0))return
    const rotary=rmb&&suit===26,orb=!rmb&&suit===26
-   if(rotary){fx.laserTo(null);if(shotDelay>0)return}
+   if(rotary){fx.laserTo(null);room.beam(null);if(shotDelay>0)return}
    const laser=rmb&&!rotary
    const axis=invasion.active?camera.getWorldDirection(new V()):heading
    const sight=actions.sight(camera.position,axis,invasion.active?1560:680)
@@ -1212,6 +1215,7 @@ async function launch(){
    const d=end.clone().sub(a).normalize()
    if(orb){
      if(!projectiles.launch(a,end,kit.damage,kit.color))return
+     room.pulse(a,end)
      sound.combat('orb');fx.flash(a,kit.color,1.55,.069)
      hand++;winding=queuedShot=false;shotDelay=.46
      return
@@ -1221,9 +1225,10 @@ async function launch(){
    // (wrist) ray rounds past it. Real cover in front of the wrist still wins.
    if(sight?.unit&&!hit)hit=sight
    const target=hit?.point??end
-   if(laser)fx.laserTo(target)
-   else if(rotary)projectiles.volley(a,target,hit?.normal,kit.color,!!hit,emitter)
-   else fx.shot(a,target,false)
+   // Room peers see the same shots drawn from this Titan (visual only).
+   if(laser){fx.laserTo(target);room.beam(a,target)}
+   else if(rotary){projectiles.volley(a,target,hit?.normal,kit.color,!!hit,emitter);room.pulse(a,target)}
+   else{fx.shot(a,target,false);room.pulse(a,target)}
    if(shotDelay>0)return
    hand++
    winding=queuedShot=false
@@ -1332,7 +1337,7 @@ async function launch(){
    if(mode==='play')stutter=Math.max(0,stutter-raw)
    if(mode!=='pause'){
      time+=dt
-     room.update(dt,{pos,yaw,fly:flying,suit,time,visible:mode==='play'})
+     room.update(dt,{pos,yaw,fly:flying,suit,time,visible:mode==='play'});roomFx.update(dt)
      if(mode==='play')works30.update(dt)
      const nearRides=mode==='play'&&!pier.riding&&pier.near(pos)
      if(mode==='play'&&!nearRides)pier.update(dt,pos,+view.dusk)

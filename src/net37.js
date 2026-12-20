@@ -4,6 +4,9 @@
 // exists until Create or Join is pressed, so a solo game makes no requests.
 export const PREFIX='aegis-',RATE=1/15,STALE=10,MAX_PEERS=7,SMOOTH=12,RETRIES=8
 export const NAME_MAX=16,CHAT_MAX=140,CHAT_BURST=5,CHAT_WINDOW=5000
+// Weapon visuals: a pulse is one event; a held beam repeats at RATE and fades
+// out after BEAM_HOLD without an update. Range is capped at FX_RANGE metres.
+export const FX_BURST=40,FX_WINDOW=1000,FX_RANGE=3000,BEAM_HOLD=.35,FX_KINDS=['pulse','beam','off']
 const {exp,atan2,sin,cos,floor,abs,hypot}=Math
 
 export const roomCode=(rand=Math.random)=>String(floor(rand()*1e4)).padStart(4,'0')
@@ -34,15 +37,35 @@ export function unpackMessage(d){
   if(d.t==='hi'){const name=cleanName(d.name);return name?{t:'hi',id:d.id,name}:null}
   if(d.t==='chat'){const text=cleanText(d.text);return text?{t:'chat',id:d.id,text}:null}
   if(d.t==='bye')return {t:'bye',id:d.id}
+  if(d.t==='fx')return unpackFx(d)
   return null
+}
+// {t:'fx',k,o:[x,y,z],d:[dx,dy,dz],l}: origin, unit direction and range of a
+// shot or beam. Visual only: nothing here can damage anyone.
+export function packFx(id,k,a,b){
+  const d=[b.x-a.x,b.y-a.y,b.z-a.z],l=Math.hypot(...d)
+  if(!(l>1e-3))return null
+  const m={t:'fx',k,o:[a.x,a.y,a.z],d:d.map(v=>v/l),l:Math.min(l,FX_RANGE)}
+  if(id)m.id=id
+  return m
+}
+export function unpackFx(d){
+  if(!FX_KINDS.includes(d.k))return null
+  if(d.k==='off')return {t:'fx',id:d.id,k:'off'}
+  const ok=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&abs(n)<1e5)
+  if(!ok(d.o)||!ok(d.d)||!Number.isFinite(d.l)||d.l<=0||d.l>FX_RANGE)return null
+  const n=hypot(...d.d)
+  if(n<.5||n>1.5)return null
+  return {t:'fx',id:d.id,k:d.k,o:d.o,d:d.d.map(v=>v/n),l:d.l}
 }
 // Frame-rate independent blend factor: the remaining gap shrinks by exp(−k·dt).
 export const blend=(dt,k=SMOOTH)=>1-exp(-k*dt)
 export const turnToward=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 
-export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
+export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
   let peer=null,host=false,me='',clock=0,tries=0,code='',name='',quiet=false
-  const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map()
+  const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map()
+  let aim=null,beaming=false
   const status=s=>onStatus(s)
   const loadPeer=async()=>Peer??(Peer=(await import('peerjs')).Peer)
   const nameOf=id=>names.get(id)||'Pilot'
@@ -57,6 +80,7 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       // hero meshes share cached buffers with the local pilot. Fine for a few joins.
       scene.remove(r.hero.root);remotes.delete(id)
     }
+    fired.delete(id)
     if(gone&&names.has(id)){if(!quiet)onChat({system:true,text:nameOf(id)+' left'});names.delete(id);said.delete(id)}
     onPeers()
   }
@@ -82,6 +106,7 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
   function message(m){
     if(m.t==='hi')greet(m.id,m.name)
     else if(m.t==='bye')drop(m.id)
+    else if(m.t==='fx'&&m.id!==me)onFire(m)
     else if(m.t==='chat'&&m.id!==me)onChat({id:m.id,name:nameOf(m.id),text:m.text})
   }
   function leave(){
@@ -94,11 +119,12 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     onPeers()
   }
   const count=()=>status(`Room ${code} · ${conns.size+1} pilot${conns.size?'s':''}`)
-  // A guest may post CHAT_BURST lines per CHAT_WINDOW; the host drops the rest.
-  function allowed(id){
-    const t=now(),recent=(said.get(id)||[]).filter(s=>t-s<CHAT_WINDOW)
-    if(recent.length>=CHAT_BURST){said.set(id,recent);return false}
-    recent.push(t);said.set(id,recent);return true
+  // A guest may post CHAT_BURST lines per CHAT_WINDOW and FX_BURST weapon
+  // events per FX_WINDOW; the host drops the rest.
+  function allowed(id,log=said,burst=CHAT_BURST,window=CHAT_WINDOW){
+    const t=now(),recent=(log.get(id)||[]).filter(s=>t-s<window)
+    if(recent.length>=burst){log.set(id,recent);return false}
+    recent.push(t);log.set(id,recent);return true
   }
 
   function accept(conn){
@@ -117,6 +143,10 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       if(m.t==='chat'){
         if(!allowed(m.id))return
         message(m);broadcast({t:'chat',id:m.id,text:m.text},conn.peer);return
+      }
+      if(m.t==='fx'){
+        if(!allowed(m.id,fired,FX_BURST,FX_WINDOW))return
+        message(m);broadcast({...m},conn.peer);return
       }
       if(m.t)return // only the host announces departures
       apply(m)
@@ -179,6 +209,19 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     onChat({id:me,name,text,self:true})
     return text
   }
+  // Local weapon visuals. pulse(a,b) sends at once; beam(a,b) is sent with
+  // the next state tick while held, and beam(null) ends it.
+  function pulse(a,b){
+    if(!conns.size)return
+    const m=packFx(host?me:'','pulse',a,b)
+    if(m)broadcast(m)
+  }
+  function beam(a,b){
+    if(a){aim=packFx(host?me:'','beam',a,b);return}
+    aim=null
+    if(beaming&&conns.size)broadcast(host?{t:'fx',id:me,k:'off'}:{t:'fx',k:'off'})
+    beaming=false
+  }
   // Last reported state of every remote pilot, nearest first when pos is given.
   function peers(pos){
     const list=[...remotes].map(([id,r])=>({id,name:r.name,x:r.target.x,y:r.target.y,z:r.target.z,yaw:r.target.yaw,
@@ -192,6 +235,7 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
     if(peer&&me&&conns.size&&(clock+=dt)>=RATE){
       clock%=RATE
       broadcast(pack(me,pos,yaw,fly,suit))
+      if(aim){broadcast(aim);beaming=true}
     }
     const t=blend(dt)
     for(const [id,r] of remotes){
@@ -205,6 +249,6 @@ export function createRoom(scene,{makeHero,onStatus=()=>{},onChat=()=>{},onPeers
       if(visible)r.hero.update(dt,{time,suit:m.suit,fly:+m.fly})
     }
   }
-  return {create,join,leave,update,say,peers,remotes,
+  return {create,join,leave,update,say,peers,pulse,beam,remotes,
     get code(){return code},get host(){return host},get connected(){return conns.size>0},get name(){return name}}
 }

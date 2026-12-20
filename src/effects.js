@@ -158,14 +158,30 @@ export function effects(scene,hero){
    const f=flashes[fl++%flashes.length]
    f.life=f.max=max;f.size=size;f.mesh.material.color.set(color);f.mesh.position.copy(p)
  }
- function shot(a,b,laser){
+ // ink overrides the local suit colour, e.g. for another pilot's shot (null: default).
+ function shot(a,b,laser,ink=signature){
   let s=lines[li++%lines.length]
   s.a.copy(a);s.b.copy(b);s.life=s.max=laser?.12:.119
   const u=s.mesh.material.uniforms
-  u.ink.value.set(signature??(laser?0xff532a:0x25d6ff))
+  u.ink.value.set(ink??(laser?0xff532a:0x25d6ff))
   u.drive.value.set(2.2/wind,.7+.3*rate,.16)
   s.width=(laser?.234:.313)*diameter
-  flash(a,signature??(laser?0xff6222:0x44e7ff),laser?.5:.8,.075)
+  flash(a,ink??(laser?0xff6222:0x44e7ff),laser?.5:.8,.075)
+ }
+ // A palm beam that is not tied to the local hero, drawn like laserTo.
+ function strand(name){
+  const mesh=radiance.make(name)
+  return {
+    draw(a,b,ink,age=1,phase=0){
+      const u=mesh.material.uniforms
+      u.ink.value.set(ink??0xff401e)
+      u.drive.value.set(2.9,1,.14)
+      u.detail.value=detail
+      const start=1-Math.min(1,age*4.4)
+      radiance.draw(mesh,a,b,.232*(1+.22*start+.055*Math.sin(time*32+phase*3)),time+.29*phase)
+    },
+    hide(){mesh.visible=false}
+  }
  }
  function shatter(p,d) {
    // Impact ribbons are outside the body silhouette. The flash expires
@@ -348,5 +364,5 @@ export function effects(scene,hero){
  function quality(level){
    detail=level==='low'?0:level==='medium'?.49:level==='high'?.77:1
  }
- return {pressure:pressure.strip,wash,shot,laserTo,hit,scuff,shatter,wave,update,clear,flash,tint,quality,get detail(){return detail}}
+ return {pressure:pressure.strip,wash,shot,strand,laserTo,hit,scuff,shatter,wave,update,clear,flash,tint,quality,get detail(){return detail}}
 }
