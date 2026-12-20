@@ -71,6 +71,10 @@ Open [the game](http://127.0.0.1:4173/) or [Motion Lab](http://127.0.0.1:4173/la
 
 Touch controls appear on supported phones. Use the left thumb to move and swipe on the right to steer.
 
+### Publish on Cloudflare Pages
+
+`npm run build:pages` builds the game and stages `dist/pages/`: the game as `index.html`, Motion Lab as `lab.html` and a `_headers` file. Each file must stay under the Pages limit of 25 MiB. In the Cloudflare dashboard, connect this repository to a Pages project with the build command `npm run build:pages`, the output directory `dist/pages` and the environment variable `NODE_VERSION=24`. Every push to `main` then publishes a new version.
+
 ## Build with an agent
 
 Use [AGENTS.md](AGENTS.md) with any coding assistant. Codex users can open this checkout and invoke [`$aegis-dev`](.agents/skills/aegis-dev/SKILL.md) from the project. The skill and the game sources live together. No global installation is required.
