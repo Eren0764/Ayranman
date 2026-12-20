@@ -28,9 +28,12 @@
   "license": "SEE LICENSE IN LICENSE",
   "description": "A browser flight sandbox with destructible city blocks, modular suits and an invasion campaign.",
   "author": "Mnilax (https://x.com/mnilax)",
-  "homepage": "https://aegis.mnimiy.com",
+  "contributors": [
+    "Eren0764 (https://github.com/Eren0764)"
+  ],
+  "homepage": "https://github.com/Eren0764/ironman07",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mnilax/aegis.git"
+    "url": "git+https://github.com/Eren0764/ironman07.git"
   }
 }

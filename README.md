@@ -4,6 +4,8 @@
 
 <h3 align="center">A destructible city and a pair of rocket boots.</h3>
 
+> **Modified fork.** This repository is an independent, modified version of **[AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax)**, distributed under the [AEGIS Attribution License 1.0](LICENSE). It is not affiliated with or endorsed by Mnilax. The changes are listed under [Modifications in this fork](CREDITS.md#modifications-in-this-fork).
+
 <p align="center">
   <a href="src/main.js"><img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-182439?style=flat-square&amp;logo=javascript&amp;logoColor=F7DF1E"></a>
   <a href="src/view.js"><img alt="Three.js" src="https://img.shields.io/badge/Three.js-182439?style=flat-square&amp;logo=threedotjs"></a>
