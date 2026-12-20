@@ -1,5 +1,7 @@
 @font-face{font-family:Display;src:url('DISPLAY_FONT') format('woff2');font-weight:800}
 @font-face{font-family:Type;src:url('UI_FONT') format('woff2');font-weight:600}
+@font-face{font-family:Display;src:url('DISPLAY_FONT_EXT') format('woff2');font-weight:800;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Type;src:url('UI_FONT_EXT') format('woff2');font-weight:600;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:dark;--cyan:#89e8ff;--gold:#ffbd52;--hot:#ff653d;--orange:var(--gold);--pad:4.15vw;--nav:min(21vw,38vh,394px);--edge:clamp(34px,4.7vh,54px);--ease:cubic-bezier(.16,.76,.21,1)}
 *{box-sizing:border-box}
 body{margin:0;background:#04080e;color:#f5fbff;user-select:none;overflow:hidden;font:600 16px Type,Arial,sans-serif}

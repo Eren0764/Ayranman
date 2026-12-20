@@ -31,7 +31,7 @@ export function roomUI(room,{by,onTeleport,onTyping}){
     if(system)line.className='system'
     else{
       const who=document.createElement('b')
-      who.textContent=name+(self?' (you)':'')
+      who.textContent=name+(self?' (sen)':'')
       line.append(who,' ')
     }
     line.append(text)
@@ -61,7 +61,7 @@ export function roomUI(room,{by,onTeleport,onTyping}){
     const rows=room.peers().map(p=>{
       const li=document.createElement('li'),label=document.createElement('span'),go=document.createElement('button')
       label.textContent=p.name
-      go.type='button';go.textContent='Teleport';go.dataset.id=p.id;go.setAttribute('aria-label','Teleport to '+p.name)
+      go.type='button';go.textContent='Işınlan';go.dataset.id=p.id;go.setAttribute('aria-label',p.name+' yanına ışınlan')
       li.append(label,go);return li
     })
     list.replaceChildren(...rows)
@@ -103,11 +103,11 @@ export function roomUI(room,{by,onTeleport,onTyping}){
     if(!rows?.length){table.replaceChildren();return}
     table.replaceChildren(...rows.map(r=>{
       const li=document.createElement('li'),time=document.createElement('span')
-      li.textContent=r.name;time.textContent=r.time.toFixed(2)+' s'
+      li.textContent=r.name;time.textContent=r.time.toFixed(2).replace('.',',')+' sn'
       if(r.name===room.name)li.className='you'
       li.append(time);return li
     }))
-    chat({system:true,text:'Race · '+rows.length+(rows.length>1?' pilots':' pilot')+' finished · best '+rows[0].name+' '+rows[0].time.toFixed(2)+' s'})
+    chat({system:true,text:'Yarış · '+rows.length+' pilot bitirdi · en iyi '+rows[0].name+' '+rows[0].time.toFixed(2).replace('.',',')+' sn'})
     boardTimer=setTimeout(()=>{table.hidden=true},BOARD_LIFE)
   }
   return {chat,open,close,peers,draw,board,get typing(){return !input.hidden}}

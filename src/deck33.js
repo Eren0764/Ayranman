@@ -102,7 +102,7 @@ export function deck33(scene,carrier,hooks={}) {
     cleared=true
     active=false
     cheer=4
-    hooks.notify?.('Meridian secure · deck cleared',3)
+    hooks.notify?.('Meridian güvende · güverte temizlendi',3)
   }
   function drop(a) {
     a.hp=a.charge=a.flash=0
@@ -268,7 +268,7 @@ export function deck33(scene,carrier,hooks={}) {
       visited=true
       for(let i=0;i<foes.length;i++)spawn(foes[i],entries[i])
       if(!foes.some(a=>a.hp)){lost=true;hide();return}
-      hooks.notify?.('Meridian under attack · repel boarders',3)
+      hooks.notify?.('Meridian saldırı altında · istilacıları püskürt',3)
     }
     active=visited&&!cleared&&ready&&player.y>=-.36&&player.y<55&&abs(player.x)<122&&abs(player.z)<93
     markers.count=shadows.count=bars.count=shots.count=0

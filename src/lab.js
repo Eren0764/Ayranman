@@ -8,10 +8,10 @@ import {suits} from './suits.js'
 const $=id=>document.getElementById(id)
 const V=T.Vector3,step=1/60,clamp=T.MathUtils.clamp
 const scenes={
-  Ground:[['run','Run'],['sprint','Sprint'],['stop','Sprint and stop'],['curve','Bend run'],['side','Strafe'],['back','Backpedal'],['idle','Idle'],['launch','Lift-off'],['land','Touchdown'],['hard','Kneeling landing'],['skate','Skid landing'],['backroll','Back roll'],['rollRise','Roll into flight'],['takeoff','Runway launch']],
-  Air:[['hover','Hover'],['flight','Cruise'],['boost','Afterburner'],['drift','Bank and drift'],['carve','Power turn'],['arrest','Air brake'],['flip','Somersault'],['vault','Back vault'],['roll','Barrel roll'],['dive','Dive'],['ram','Wall brace'],['push','Wall kick'],['corkL','Left corkscrew'],['corkR','Right corkscrew'],['loop','Vertical loop'],['airdrop','Air drop']],
-  Combat:[['airCombo','Air intercept'],['knee','Knee and rebound'],['combo','Jab / cross / kick'],['punch','Jab'],['cross','Cross'],['kick','Kick'],['uppercut','Uppercut'],['block','Guard'],['parry','Counter'],['dodge','Evade'],['hurt','Hit reaction'],['ko','Knockdown']],
-  Systems:[['assembly','Suit up'],['pulse','Alternating palms'],['beam','Twin beam'],['chest','Core burst'],['salvo','Salvo'],['flame','Flame jets'],['sweep','Solar sweep'],['shock','Shock wave'],['fracture','Fracture'],['slam','Ground slam'],['carry','Lift and throw']]
+  Yer:[['run','Koşu'],['sprint','Depar'],['stop','Depar ve duruş'],['curve','Kavisli koşu'],['side','Yana adım'],['back','Geri geri koşu'],['idle','Bekleme'],['launch','Havalanma'],['land','İniş'],['hard','Diz çökerek iniş'],['skate','Kayarak iniş'],['backroll','Geri yuvarlanma'],['rollRise','Yuvarlanıp uçuşa geçiş'],['takeoff','Pistten fırlama']],
+  Hava:[['hover','Havada durma'],['flight','Seyir'],['boost','Art yakıcı'],['drift','Yatış ve drift'],['carve','Güçlü dönüş'],['arrest','Hava freni'],['flip','Takla'],['vault','Geri sıçrama'],['roll','Fıçı dönüşü'],['dive','Dalış'],['ram','Duvara dayanma'],['push','Duvar tekmesi'],['corkL','Sol burgu'],['corkR','Sağ burgu'],['loop','Dikey takla'],['airdrop','Havadan bırakma']],
+  Dövüş:[['airCombo','Havada önleme'],['knee','Diz ve sekme'],['combo','Direkt / kroşe / tekme'],['punch','Direkt'],['cross','Kroşe'],['kick','Tekme'],['uppercut','Aparkat'],['block','Koruma'],['parry','Karşı saldırı'],['dodge','Kaçış'],['hurt','Darbe tepkisi'],['ko','Nakavt']],
+  Sistemler:[['assembly','Zırh kuşanma'],['pulse','Sırayla avuç atışı'],['beam','İkiz ışın'],['chest','Göğüs ışını'],['salvo','Salvo'],['flame','Ateş jetleri'],['sweep','Güneş taraması'],['shock','Şok dalgası'],['fracture','Yarık'],['slam','Yer darbesi'],['carry','Kaldır ve fırlat']]
 }
 const times={punch:.365,cross:.435,kick:.58,uppercut:.593,parry:.405,dodge:.46,block:.87,hurt:.34,ko:1.04,shock:.63,fracture:1.02,launch:.5,slam:.6,chest:1.1,salvo:1.25,sweep:1.65,flame:1.2,beam:1}
 async function start(){
@@ -69,7 +69,7 @@ async function start(){
  function animate(index){
     const t=index/60-(mode==='takeoff'?.65:0),u=clamp((t-.18)/.81,0,1),arc=u*u*(3-2*u)
     const ramp=mode==='takeoff',ram=mode==='ram',sm=T.MathUtils.smoothstep
-    const fly=mode==='knee'||ramp&&t>=2.65||mode==='airCombo'||mode==='assembly'||Object.keys(scenes.Air).some(i=>scenes.Air[i][0]===mode)||mode==='launch'&&t>=.29||(mode==='land'||mode==='hard')&&t<.51
+    const fly=mode==='knee'||ramp&&t>=2.65||mode==='airCombo'||mode==='assembly'||Object.keys(scenes.Hava).some(i=>scenes.Hava[i][0]===mode)||mode==='launch'&&t>=.29||(mode==='land'||mode==='hard')&&t<.51
     const speed=ramp?12.6*sm(t,0,.151)+86*sm(t,2.65,3.35):ram?96:mode==='stop'?12.6*T.MathUtils.smoothstep(t,.054,.21)*(1-T.MathUtils.smoothstep(t,1.006,1.19)):mode==='knee'||mode==='airCombo'||mode==='assembly'?0:moving()?(mode==='sprint'?12.6:6.9):fly?['hover','airdrop','land','hard','launch'].includes(mode)?0:mode==='boost'?121:36:0
     const state={time:t+1,suit:selected,action:'idle',phase:0,run:+(moving()&&!fly),sprint:+(mode==='sprint'||ramp&&!fly),speed,fly:+fly,grounded:!fly}
     if(moving()&&!fly){
@@ -230,12 +230,12 @@ async function start(){
     if(next!==selected)previous=selected
     selected=next
     $('otherSuit').textContent=suits[previous].title
-    $('compare').title='Pause and compare this frame with '+suits[previous].title+' [C]'
+    $('compare').title='Duraklat ve bu kareyi '+suits[previous].title+' ile karşılaştır [C]'
     $('label').textContent=suits[selected].title;$('suit').value=String(selected)
-    $('index').textContent='Armor '+String(selected+1).padStart(2,'0')+' / '+suits.length
+    $('index').textContent='Zırh '+String(selected+1).padStart(2,'0')+' / '+suits.length
     jump(frame)
  }
- function pause(isPaused){playing=!isPaused;$('run').textContent=playing?'Pause':'Play'}
+ function pause(isPaused){playing=!isPaused;$('run').textContent=playing?'Duraklat':'Oynat'}
  function skip(dir){pause(true);jump(frame+dir)}
  function resize(){
     dirty=true
@@ -272,7 +272,7 @@ async function start(){
  }}
  canvas.onwheel=e=>{e.preventDefault();dirty=true;zoom=clamp(zoom*Math.exp(e.deltaY*.00082),.43,1.7)}
  $('vfx').onclick=()=>{
-   visuals=!visuals;$('vfx').textContent=visuals?'Effects on':'Effects off'
+   visuals=!visuals;$('vfx').textContent=visuals?'Efektler açık':'Efektler kapalı'
    if(!visuals){front.clear();fxPreview.reset();fx.clear();fx.update(0,camera,0)}
    jump(frame)
  }

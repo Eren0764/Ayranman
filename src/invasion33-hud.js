@@ -7,7 +7,7 @@ export function invasionHud(camera){
  root.innerHTML=`
  <div class="iv33-title"><span></span><b></b><div>${'<i></i>'.repeat(6)}</div></div>
  <div class="iv33-contact"><span></span><i></i></div>
- <div class="iv33-win"><span>BREACH SEALED</span><strong>Invasion stopped</strong><small></small><div class="iv33-again">Restart invasion</div></div>`
+ <div class="iv33-win"><span>GEDİK KAPATILDI</span><strong>İstila durduruldu</strong><small></small><div class="iv33-again">İstilayı yeniden başlat</div></div>`
  const title=root.querySelector('.iv33-title'),label=title.firstElementChild,value=title.children[1]
  const bars=Array.from(title.querySelectorAll('i'))
  const win=root.querySelector('.iv33-win'),contact=root.querySelector('.iv33-contact')
@@ -34,14 +34,14 @@ export function invasionHud(camera){
    root.dataset.phase=phase
    contact.hidden=true
    if(phase==='won'){
-     win.lastElementChild.textContent=document.body.classList.contains('touch33')?'Pause  /  Restart invasion':'R  /  Restart invasion'
-     win.querySelector('small').textContent=kills+' eliminated  /  '+Math.floor(age/60)+':'+String(Math.floor(age%60)).padStart(2,'0')
+     win.lastElementChild.textContent=document.body.classList.contains('touch33')?'Duraklat  /  İstilayı yeniden başlat':'R  /  İstilayı yeniden başlat'
+     win.querySelector('small').textContent=kills+' etkisiz  /  '+Math.floor(age/60)+':'+String(Math.floor(age%60)).padStart(2,'0')
      return
    }
    const closing=phase==='closing',core=towers[6]
    const second=links>0&&core.restored,total=second?3:6
    const incoming=second&&towers.some(t=>t.flight)
-   label.textContent=incoming?'Relays inbound':links?'Destroy relays':closing?'Sealing rift':'Destroy core'
+   label.textContent=incoming?'Röleler geliyor':links?'Röleleri yok et':closing?'Yarık kapanıyor':'Çekirdeği yok et'
    value.textContent=links?(total-links)+' / '+total:closing?'':Math.ceil(core.hp/core.maxHp*100)+'%'
    let best=Infinity,focus=6
    for(let i=0;i<6;i++){
@@ -82,7 +82,7 @@ export function invasionHud(camera){
       mark.style.transform='translate('+Math.round(x*w)+'px,'+Math.round(y*h)+'px)'
       mark.firstElementChild.style.transform='rotate('+(off?Math.atan2(y,x)+Math.PI/2:.7854)+'rad)'
       if(primary){
-        mark.lastElementChild.textContent=closing?'Rift':t.name+'  /  '+Math.round(distance)+' m'
+        mark.lastElementChild.textContent=closing?'Yarık':t.name+'  /  '+Math.round(distance)+' m'
         mark.lastElementChild.style.top=!off&&Math.abs(x)<.1&&y>-.13?'-29px':'13px'
       }
    }
@@ -91,11 +91,11 @@ export function invasionHud(camera){
      if(hit){ship=hit;ttl=age+1.3}
      if(charge>0){
        contact.hidden=false
-       contact.firstElementChild.textContent='Core lock  /  Evade'
+       contact.firstElementChild.textContent='Çekirdek kilitlendi  /  Kaç'
        contact.lastElementChild.style.transform='scaleX('+charge+')'
      }else if(ship?.hp>0&&age<ttl){
        contact.hidden=false
-       contact.firstElementChild.textContent='Dreadnought  /  '+Math.ceil((1-ship.damage)*100)+'%'
+       contact.firstElementChild.textContent='Ana gemi  /  '+Math.ceil((1-ship.damage)*100)+'%'
        contact.lastElementChild.style.transform='scaleX('+(1-ship.damage)+')'
      }
    }

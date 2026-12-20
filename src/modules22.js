@@ -80,7 +80,7 @@ export function equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx
  function shield(){
    if(fieldCD>0)return
    remaining=fieldTime;fieldCD=fieldRecharge;reserve=3;impact=1
-   sound.combat('field');notify('Aegis field   /   3 charges',1.05)
+   sound.combat('field');notify('Kalkan alanı   /   3 hak',1.05)
  }
  function intercept(from){
    if(remaining<=0||!reserve)return false
@@ -91,7 +91,7 @@ export function equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx
    recharge(.2)
    fx.flash(eye().addScaledVector(axis,1.37),0x6eeaff,1.47,.15)
    sound.combat('absorb')
-   notify('Absorbed   /   '+reserve+' left',.68)
+   notify('Emildi   /   '+reserve+' kaldı',.68)
    if(!reserve)remaining=Math.min(remaining,.21)
    return true
  }
@@ -103,13 +103,13 @@ export function equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx
    const hit=trace(camera.position,aim,tetherReach+6,0,true)
    const o=eye()
    if(!hit?.building||hit.moving||hit.point.distanceTo(o)>tetherReach){
-      notify('Aim at a building within '+tetherReach+' m',1.1);return false
+      notify(tetherReach+' m içindeki bir binaya nişan al',1.1);return false
    }
    const distance=dir.subVectors(hit.point,o).length()
-   if(distance<5){notify('Anchor too close',.84);return false}
+   if(distance<5){notify('Bağlantı noktası çok yakın',.84);return false}
    const clear=trace(o,dir.normalize(),distance+.3,0,true)
    if(!clear?.building||clear.moving||clear.id!==hit.id||clear.point.distanceToSquared(hit.point)>.45){
-     notify('Anchor obstructed',.84);return false
+     notify('Bağlantı noktası engelli',.84);return false
    }
    link=hit.id;surface.copy(hit.normal);hitPoint.copy(hit.point).addScaledVector(surface,.08)
    elapsed=check=0

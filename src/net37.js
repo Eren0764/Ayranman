@@ -102,7 +102,7 @@ export const turnToward=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 
 // A room step that has not finished in this time is reported as failed.
 export const CONNECT_TIMEOUT=15000
-const NO_SERVER='Room server not reachable · check the internet connection'
+const NO_SERVER='Oda sunucusuna ulaşılamıyor · internet bağlantısını kontrol et'
 export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
   let peer=null,host=false,me='',clock=0,tries=0,code='',name='',quiet=false
   const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map()
@@ -123,7 +123,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       scene.remove(r.hero.root);remotes.delete(id)
     }
     fired.delete(id);broke.delete(id)
-    if(gone&&names.has(id)){if(!quiet)onChat({system:true,text:nameOf(id)+' left'});names.delete(id);said.delete(id)}
+    if(gone&&names.has(id)){if(!quiet)onChat({system:true,text:nameOf(id)+' ayrıldı'});names.delete(id);said.delete(id)}
     onPeers()
   }
   function apply(m){
@@ -142,7 +142,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     if(id===me)return
     const fresh=!names.has(id)
     names.set(id,n)
-    if(fresh)onChat({system:true,text:n+' joined'})
+    if(fresh)onChat({system:true,text:n+' katıldı'})
     onPeers()
   }
   function message(m){
@@ -176,7 +176,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     quiet=false
     onPeers()
   }
-  const count=()=>status(`Room ${code} · ${conns.size+1} pilot${conns.size?'s':''}`)
+  const count=()=>status(`Oda ${code} · ${conns.size+1} pilot`)
   // A guest may post CHAT_BURST lines per CHAT_WINDOW and FX_BURST weapon
   // events per FX_WINDOW; the host drops the rest.
   function allowed(id,log=said,burst=CHAT_BURST,window=CHAT_WINDOW){
@@ -222,9 +222,9 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
   }
   function fail(e){
     const t=e?.type
-    status(t==='peer-unavailable'?`Room ${code} not found`
-      :t==='browser-incompatible'?'This browser cannot open rooms · try Chrome, Edge or Firefox'
-      :'Connection failed · '+(t||e?.message||'error'))
+    status(t==='peer-unavailable'?`Oda ${code} bulunamadı`
+      :t==='browser-incompatible'?'Bu tarayıcı oda açamıyor · Chrome, Edge ya da Firefox dene'
+      :'Bağlantı kurulamadı · '+(t||e?.message||'hata'))
     leave()
   }
 
@@ -233,7 +233,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     const P=await loadPeer()
     const attempt=()=>{
       code=roomCode()
-      status(`Opening room ${code}…`)
+      status(`Oda ${code} açılıyor…`)
       const p=peer=new P(PREFIX+code,{debug:0})
       p.on('open',id=>{if(p!==peer)return;me=id;host=true;count()})
       wait(()=>{if(p===peer&&!me){status(NO_SERVER);leave()}},CONNECT_TIMEOUT)
@@ -248,29 +248,29 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
   }
   async function join(value,nick){
     const c=String(value??'').trim()
-    if(!validCode(c)){status('Enter a 4-digit room code');return}
+    if(!validCode(c)){status('4 haneli bir oda kodu gir');return}
     leave();code=c;name=cleanName(nick)||callsign()
     const P=await loadPeer()
-    status(`Joining room ${c}…`)
+    status(`Oda ${c} için bağlanılıyor…`)
     const p=peer=new P({debug:0})
     // Without an id the signalling server never answered; with one, the
     // direct WebRTC link to the host did not open (often a blocking network).
     wait(()=>{
       if(p!==peer||conns.size)return
-      status(me?`Cannot reach room ${c} · this network may block direct connections`:NO_SERVER)
+      status(me?`Oda ${c} ile bağlantı kurulamadı · bu ağ doğrudan bağlantıları engelliyor olabilir`:NO_SERVER)
       leave()
     },CONNECT_TIMEOUT)
     p.on('open',id=>{
       if(p!==peer)return
       me=id
       const conn=p.connect(PREFIX+c,{serialization:'json'})
-      conn.on('open',()=>{conns.set(conn.peer,conn);conn.send({t:'hi',name});status(`Joined room ${c}`);onPeers()})
+      conn.on('open',()=>{conns.set(conn.peer,conn);conn.send({t:'hi',name});status(`Oda ${c} için bağlandın`);onPeers()})
       conn.on('data',d=>{
         if(Array.isArray(d)){const m=unpack(d,suitCount);if(m)apply(m);return}
         // Pilot messages name their sender; host messages (damage, races, boards) need not.
         const m=unpackMessage(d);if(m&&(validId(m.id)||HOST_ONLY.includes(m.t)))message(m)
       })
-      conn.on('close',()=>{if(p===peer){status(`Room ${c} closed`);leave()}})
+      conn.on('close',()=>{if(p===peer){status(`Oda ${c} kapandı`);leave()}})
     })
     p.on('error',e=>{if(p===peer)fail(e)})
   }

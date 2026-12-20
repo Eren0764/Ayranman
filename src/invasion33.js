@@ -12,9 +12,9 @@ const clamp=MathUtils.clamp
 const up=new V(0,1,0),portal=new V(-62,PORTAL_Y,0)
 // Surveyed on the city collision mesh. Elevated sites sit on destructible supports.
 const sites=[
- [224,82,61,'Quay'],[-248,234,78,'Gardens'],[364,560,55,'Highrise',126.89],
- [-416,0,72,'West bridge',15],[-208,-612,86,'North avenue'],[248,-442,70,'Commons'],
- [-62,0,124,'Core']
+ [224,82,61,'Rıhtım'],[-248,234,78,'Bahçeler'],[364,560,55,'Gökdelen',126.89],
+ [-416,0,72,'Batı köprüsü',15],[-208,-612,86,'Kuzey caddesi'],[248,-442,70,'Meydan'],
+ [-62,0,124,'Çekirdek']
 ]
 const roster={
  spear:{hp:30,r:.74,h:2.65,range:4,delay:1.75,impact:8,wind:.84},
@@ -286,7 +286,7 @@ export function invasion33(scene,hooks={}){
    airWatch(core,phone?1:3)
    next=min(next,1.05)
    hooks.cue?.('field')
-   hooks.notify?.('Shield restored  /  Three relays inbound',3.3)
+   hooks.notify?.('Kalkan yenilendi  /  Üç röle geliyor',3.3)
  }
  function sever(t){
    for(const u of units)if(u.post===t){u.post=null;u.guard=false}
@@ -295,15 +295,15 @@ export function invasion33(scene,hooks={}){
    hooks.cue?.(t.core?'chest':'unlink')
    if(t.core){
      phase='closing';closing=.001;lock.charge=0
-     hooks.notify?.('Core offline',1.22)
+     hooks.notify?.('Çekirdek devre dışı',1.22)
      for(const u of units){u.attack=u.drop=0}
      bolts.length=orbs.length=0
    }else if(--links===0){
      phase='core'
-     hooks.notify?.('Shield down  /  Destroy the core',2.4)
+     hooks.notify?.('Kalkan düştü  /  Çekirdeği yok et',2.4)
      hooks.cue?.('charge')
      watch(towers[6]);next=min(next,1.05)
-   }else hooks.notify?.('Relay offline  /  '+links+' left',1.2)
+   }else hooks.notify?.('Röle devre dışı  /  '+links+' kaldı',1.2)
  }
  function damage(point,radius=1,dir,contact=null){
    if(!live()||!Number.isFinite(radius)||radius<0)return 0
@@ -330,7 +330,7 @@ export function invasion33(scene,hooks={}){
        if(t.core&&shielded){
          if(age-lastShield>1.3){
            lastShield=age
-           hooks.notify?.('Core shielded  /  Break the relays',1.25)
+           hooks.notify?.('Çekirdek kalkanlı  /  Röleleri kır',1.25)
            hooks.cue?.('absorb')
          }
          continue

@@ -166,8 +166,8 @@ export function carrier33(scene,hooks={}){
       emergencyTime=0
       rollVel+=rollLoss*.24
       pitchVel+=pitchLoss*.22
-      hooks.notify?.(falling?'Meridian   /   Evacuate deck':diagonal?
-        'Meridian   /   Emergency lift':'Meridian   /   Thrust redistributed',2.45)
+      hooks.notify?.(falling?'Meridian   /   Güverteyi boşalt':diagonal?
+        'Meridian   /   Acil kaldırma':'Meridian   /   İtki yeniden dağıtıldı',2.45)
     }
   }
   function damage(point,radius,dir){
@@ -202,7 +202,7 @@ export function carrier33(scene,hooks={}){
     broken.split(fallSpeed,neighbors)
     for(const part of parts)part.hp=0
     remaining=activeFans=0
-    hooks.notify?.('Meridian   /   Lost',2.4)
+    hooks.notify?.('Meridian   /   Kaybedildi',2.4)
   }
   function flight(dt){
     emergencyTime+=dt

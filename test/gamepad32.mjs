@@ -51,13 +51,13 @@ function node(id,text){
  el.textContent=text
  return el
 }
-const launch=node('runway','Hold W and C together.'),lesson=node('lesson','Tap U in open air.'),coach=node('coach','H')
-const lift=node('lift','Space'),pier=node('visit','G'),tip=node('tip','Aegis field absorbs up to three attacks in 3.2 s.')
-pier.nextElementSibling=node('visit-info','Northstar Pier. Y selects a ride.')
+const launch=node('runway','W ve C tuşlarını birlikte basılı tut.'),lesson=node('lesson','Açık havada U tuşuna bas.'),coach=node('coach','H')
+const lift=node('lift','Space'),pier=node('visit','G'),tip=node('tip','Kalkan alanı 3,2 sn içinde en fazla üç saldırıyı emer.')
+pier.nextElementSibling=node('visit-info','Northstar İskelesi. Girişte Y ile bir oyuncak seç.')
 lift.nextElementSibling=node('lift-info','Tap to lift off.')
 const control=node('open-help','H')
 const hud=new Element('hud')
-hud.children=['LMB','RMB','1','2','3','4','5','6','Q','X'].map((s,i)=>node('key'+i,s))
+hud.children=['SOL','SAĞ','1','2','3','4','5','6','Q','X'].map((s,i)=>node('key'+i,s))
 const groups={
  '#reference,#method,#tip,#coach':[coach],
  '#trickList kbd,#coach kbd':[coach],
@@ -131,19 +131,19 @@ assert(!pad.active)
 assert(!look.length)
 tap(13)
 assert.equal(doc.activeElement,ids.patrol)
-assert.equal(lesson.textContent,'Tap LB+LT in open air.')
-assert.equal(launch.textContent,'Hold stick ↑ and B together.')
+assert.equal(lesson.textContent,'Açık havada LB+LT tuşuna bas.')
+assert.equal(launch.textContent,'çubuk ↑ ve B tuşlarını birlikte basılı tut.')
 assert.equal(coach.textContent,'View')
 assert.equal(control.textContent,'View')
 assert.equal(lift.textContent,'A')
 assert.equal(pier.textContent,'View+↓')
-assert.match(pier.nextElementSibling.textContent,/Press X to select/)
-assert.equal(tip.textContent,'Aegis field absorbs up to three attacks in 3.2 s.')
+assert.match(pier.nextElementSibling.textContent,/oyuncak seçmek için X/)
+assert.equal(tip.textContent,'Kalkan alanı 3,2 sn içinde en fazla üç saldırıyı emer.')
 assert.deepEqual(hud.children.map(el=>el.dataset.padLabel),['RT','LT','↑','→','↓','←','LB↑','LB→','LB↓','LB←'])
-lesson.textContent='Tap V to flip.'
+lesson.textContent='Öne takla için V tuşuna bas.'
 hud.children[2].textContent='2.1'
 mutate()
-assert.equal(lesson.textContent,'Tap LB+A to flip.')
+assert.equal(lesson.textContent,'Öne takla için LB+A tuşuna bas.')
 assert.equal(pier.textContent,'View+↓')
 assert.equal(hud.children[2].dataset.padLabel,undefined)
 hud.children[2].textContent='1'
@@ -258,17 +258,17 @@ pads=[];tick()
 assert.equal(scene,'pause');raised('KeyX')
 assert.deepEqual(devices.at(-1),['',''])
 assert.equal(doc.body.dataset.input,'keyboard')
-assert.equal(lesson.textContent,'Tap V to flip.')
-assert.equal(launch.textContent,'Hold W and C together.')
+assert.equal(lesson.textContent,'Öne takla için V tuşuna bas.')
+assert.equal(launch.textContent,'W ve C tuşlarını birlikte basılı tut.')
 assert.equal(coach.textContent,'H')
 assert.equal(control.textContent,'H')
 assert.equal(lift.textContent,'Space')
 assert.equal(pier.textContent,'G')
-assert.equal(pier.nextElementSibling.textContent,'Northstar Pier. Y selects a ride.')
+assert.equal(pier.nextElementSibling.textContent,'Northstar İskelesi. Girişte Y ile bir oyuncak seç.')
 assert.equal(observers.size,0)
 
 // Browser-standard profiles take precedence over a raw HID product ID.
-for(const [id,label] of [['054c-0ce6-Wireless Controller','DualSense'],['054c-09cc-Wireless Controller','DualShock 4'],['Xbox 360 Controller','Xbox 360'],['Generic USB Pad','Gamepad']]){
+for(const [id,label] of [['054c-0ce6-Wireless Controller','DualSense'],['054c-09cc-Wireless Controller','DualShock 4'],['Xbox 360 Controller','Xbox 360'],['Generic USB Pad','Oyun kumandası']]){
  connect(create(id));scene='play';tick()
  assert.equal(pad.label,label)
  hold(0);check('Space')
@@ -333,7 +333,7 @@ pads[1]=second;second.buttons[3].pressed=true;tick()
 assert.equal(pad.label,'DualSense')
 second.buttons[3].pressed=false;tick()
 assert.equal(doc.body.dataset.pad,'ps')
-assert.equal(lesson.textContent,'Tap L1+× to flip.')
+assert.equal(lesson.textContent,'Öne takla için L1+× tuşuna bas.')
 assert.equal(lift.textContent,'×')
 assert.equal(hud.children[0].dataset.padLabel,'R2')
 win.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR'}));assert.equal(doc.body.dataset.input,'keyboard')

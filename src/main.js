@@ -41,6 +41,7 @@ import {pilotActions} from './pilot-actions.js'
 import {createRoom,raceRoute,DAMAGE_LOG} from './net37.js'
 import {roomUI} from './room37-ui.js'
 import {remoteFx} from './fx37.js'
+import {tr} from './tr.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -107,12 +108,12 @@ async function launch(){
    lighting=value
    const sunset=lighting??launchAssist
    view.sunset(sunset)
-   const label=lighting==null?'Auto':sunset?'Sunset':'Day'
+   const label=lighting==null?'Otomatik':sunset?'Gün batımı':'Gündüz'
    by('lightMode').querySelector('span').textContent=label
-   by('lightMode').setAttribute('aria-label','City light · '+label)
-   by('lightMode').title='City light [N] · '+label+' · Auto selects sunset at the launch deck'
+   by('lightMode').setAttribute('aria-label','Şehir ışığı · '+label)
+   by('lightMode').title='Şehir ışığı [N] · '+label+' · Otomatik, kalkış güvertesinde gün batımını seçer'
    by('lightMode').classList.toggle('evening',!!lighting)
-   if(mode==='play')notify(sunset?'Sunset':'Daylight',1.14)
+   if(mode==='play')notify(sunset?'Gün batımı':'Gündüz',1.14)
    if(mode==='pause')view.render(time,pos,0,0,vel)
  }
  let suitTime=-1,latchIndex=0
@@ -134,11 +135,11 @@ async function launch(){
  let since=0,frameCount=0,scale=1,shakeTime=0,lastfps=60
  let wingCarry=false
  let deckLoad=0,launchAssist=false,tracking=0,opening=0,launchChase=0,launchAge=5
- const launchTip='Hold W + Shift   /   Lean and launch',jumpTip='Take off with Space, then tap U'
- const padLaunch='Left stick ↑ + RB   /   Lean and launch',psLaunch=padLaunch.replace('RB','R1')
- const padJump='Take off with A, then LB + LT',psJump='Take off with ✕, then L1 + L2'
+ const launchTip='W + Shift basılı tut   /   Eğil ve fırla',jumpTip='Space ile havalan, sonra U tuşuna bas'
+ const padLaunch='Sol çubuk ↑ + RB   /   Eğil ve fırla',psLaunch=padLaunch.replace('RB','R1')
+ const padJump='A ile havalan, sonra LB + LT',psJump='✕ ile havalan, sonra L1 + L2'
  let touch,carrier,deckFight,invasion,encounterVisible=false
- const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Push the stick fully forward to launch':'Tap Lift, then Moves'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
+ const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Fırlamak için çubuğu sonuna kadar ileri it':'Havalan’a, sonra Hareketler’e dokun'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
  let winding=false,queuedShot=false,orbit=0,orbitHold=0,ramTargetCD=0
@@ -156,7 +157,7 @@ async function launch(){
   rebound:()=>flying&&!diving&&aero.spring(pos,vel,direction(yaw,0),true),
    kick:(amount,light,hold=0)=>{shake=Math.max(shake,amount);glare=Math.max(glare,light);stutter=Math.max(stutter,hold)},
   knocked:()=>{
-    by('retry').firstElementChild.textContent=invasion.active?'Retry invasion':actions.incidents.active?'Retry patrol':'Retry encounter'
+    by('retry').firstElementChild.textContent=invasion.active?'İstilayı yeniden dene':actions.incidents.active?'Devriyeyi yeniden dene':'Karşılaşmayı yeniden dene'
     document.body.classList.add('knocked');gear.clear();clearKeys()
     flying=false;landed=true;diving=false;vel.setScalar(0)
     if(document.pointerLockElement===canvas)document.exitPointerLock()
@@ -170,8 +171,8 @@ async function launch(){
    if(on&&zoomTarget)inspect()
    document.body.classList.toggle('overview',on);bay.overview(on)
    gallery.setView(on?'list':'grid')
-   by('gallery').title=on?'Back to menu [G]':'Hangar [G]'
-   document.querySelector('.picker').setAttribute('aria-label',on?'Select armor':'Equipped armor')
+   by('gallery').title=on?'Menüye dön [G]':'Hangar [G]'
+   document.querySelector('.picker').setAttribute('aria-label',on?'Zırh seç':'Kuşanılan zırh')
    // G can follow a pause-menu click before the browser blurs its hidden
    // button. Keep Enter on the visible hangar controls in that same frame.
    if(on)by('gallery').focus({preventScroll:true})
@@ -373,14 +374,14 @@ async function launch(){
    if(floor)return startOnDeck(floor)
    // Keep the player's destruction when restarting without Restore city.
    streetStart()
-   notify('Launch deck damaged   /   Starting at street level',3.3)
+   notify('Kalkış güvertesi hasarlı   /   Sokak seviyesinden başlanıyor',3.3)
  }
  // This shortcut moves the pilot, never the world. Keep the current suit,
  // patrol health, cooldowns, battery, gate progress and all damage intact.
  function recallTower(){
-   if(actions.busy||rupture)return notify(actions.holding?'Release the vehicle first':'Finish your move first',1.2)
+   if(actions.busy||rupture)return notify(actions.holding?'Önce aracı bırak':'Önce hareketini bitir',1.2)
    const floor=deckFloor()
-   if(!floor)return notify('Launch deck damaged   /   Pause and restore city to rebuild',3.3)
+   if(!floor)return notify('Kalkış güvertesi hasarlı   /   Onarmak için duraklat ve şehri onar',3.3)
    stats.flush();clearKeys();gear.clear();clearMotion()
    startOnDeck(floor)
    stats.anchor()
@@ -440,12 +441,12 @@ async function launch(){
    mode='pause';document.body.dataset.mode=mode;clearKeys();stats.flush()
    if(document.pointerLockElement===canvas)document.exitPointerLock()
    by('meridian').disabled=carrier.falling||carrier.wrecked||actions.dead
-   by('meridian').querySelector('small').textContent=carrier.falling||carrier.wrecked?'Skyport down':'Visit the skyport'
-   by('restart').querySelector('span').textContent=invasion.active?'Restart invasion':'Restore city'
-   by('start').firstElementChild.textContent='Resume'
-   by('start').querySelector('small').textContent='Continue playing'
-   by('course').querySelector('small').textContent=course.active?'Leave the course':'Race the clock'
-   by('course').querySelector('span').textContent=course.active?'Free flight':'Gate run'
+   by('meridian').querySelector('small').textContent=carrier.falling||carrier.wrecked?'Gök limanı düştü':'Gök limanını ziyaret et'
+   by('restart').querySelector('span').textContent=invasion.active?'İstilayı yeniden başlat':'Şehri onar'
+   by('start').firstElementChild.textContent='Devam et'
+   by('start').querySelector('small').textContent='Oynamaya devam et'
+   by('course').querySelector('small').textContent=course.active?'Parkurdan çık':'Zamana karşı yarış'
+   by('course').querySelector('span').textContent=course.active?'Serbest uçuş':'Halka Koşusu'
    sound.update(false,0,0,false)
  }
  function menu(){
@@ -453,13 +454,13 @@ async function launch(){
    clearKeys();course.clear();actions.clear();reset(false)
    mode='home';document.body.dataset.mode=mode
    manual.hide()
-   by('start').firstElementChild.textContent='Free flight'
-   by('start').querySelector('small').textContent='Explore the city'
-   by('course').querySelector('small').textContent='Race the clock'
-   by('course').querySelector('span').textContent='Gate run'
+   by('start').firstElementChild.textContent='Serbest uçuş'
+   by('start').querySelector('small').textContent='Şehri keşfet'
+   by('course').querySelector('small').textContent='Zamana karşı yarış'
+   by('course').querySelector('span').textContent='Halka Koşusu'
    scene.userData.speedLines=0;by('flash').style.opacity=0
    bay.scene.add(hero.root);hero.root.visible=true
-   by('zoom').lastElementChild.textContent='Inspect suit'
+   by('zoom').lastElementChild.textContent='Zırhı incele'
    zoom=zoomTarget=0;displayYaw=2.76
    sound.update(false,0,0,false)
  }
@@ -480,15 +481,15 @@ async function launch(){
  }
  function syncMute(enabled){
    by('sound').setAttribute('aria-pressed',String(enabled))
-   by('sound').title=enabled?'Mute sound [M]':'Enable sound [M]'
+   by('sound').title=enabled?'Sesi kapat [M]':'Sesi aç [M]'
    by('waves').setAttribute('d',enabled?'M15 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
  }
  by('start').onclick=()=>play()
  by('pier').onclick=()=>{if(mode==='home'){play();visitPier()}}
  function freeRoam(){return !actions.dead&&!course.active&&!actions.incidents.active&&!invasion.active}
  function visitMeridian(){
-   if(carrier.falling||carrier.wrecked||actions.dead)return notify('Skyport down   /   Restore city',1.8)
-   if(actions.busy||rupture)return notify('Finish your move first',1.2)
+   if(carrier.falling||carrier.wrecked||actions.dead)return notify('Gök limanı düştü   /   Şehri onar',1.8)
+   if(actions.busy||rupture)return notify('Önce hareketini bitir',1.2)
    stats.flush();clearKeys();gear.clear();clearMotion()
    const safe=carrier.deckAt(0,12)
    pos.copy(carrier.world(new V(0,safe?.035:12,12)))
@@ -503,10 +504,10 @@ async function launch(){
  // Arrive beside another pilot: 4 m to their right and 1.5 m up, short of
  // any wall in between, and above the ground.
  function teleportTo(p){
-   if(!p)return notify('No pilots in the room',1.2)
-   if(course.active)return notify('No teleport during a race',1.4)
+   if(!p)return notify('Odada pilot yok',1.2)
+   if(course.active)return notify('Yarış sırasında ışınlanılamaz',1.4)
    if(mode!=='play'||pier.riding||actions.dead)return
-   if(actions.busy||rupture)return notify(actions.holding?'Release the vehicle first':'Finish your move first',1.2)
+   if(actions.busy||rupture)return notify(actions.holding?'Önce aracı bırak':'Önce hareketini bitir',1.2)
    stats.flush();clearKeys();gear.clear();clearMotion()
    const from=new V(p.x,p.y+1.5,p.z),side=new V(Math.cos(p.yaw),0,-Math.sin(p.yaw))
    const hit=trace(from,side,4,.5)
@@ -516,7 +517,7 @@ async function launch(){
    stats.anchor();view.shadow()
    // Discontinuous travel must not score a gate crossed by the teleport.
    if(course.active)course.update(0,eye(),camera)
-   notify('Teleported to '+p.name,1.6)
+   notify(p.name+' yanına ışınlandın',1.6)
  }
  function applyRemoteHits(){
    // Catching up on a late-join replay skips the debris bursts.
@@ -546,11 +547,11 @@ async function launch(){
    course.start(pos,m.gates,t=>room.finish(m.race,t))
    roomHud.board(null)
    stats.anchor();view.shadow()
-   notify('Room race   /   '+m.gates.length+' rings',2.5)
+   notify('Oda yarışı   /   '+m.gates.length+' halka',2.5)
  }
  function visitPier(){
-   if(!freeRoam())return notify('Northstar Pier   /   Switch to Free flight',2.1)
-   if(actions.busy||rupture)return notify('Finish your move first',1.2)
+   if(!freeRoam())return notify('Northstar İskelesi   /   Serbest uçuşa geç',2.1)
+   if(actions.busy||rupture)return notify('Önce hareketini bitir',1.2)
    stats.flush();clearKeys();gear.clear();clearMotion()
    pier.stop();pos.set(-208,4.15,-987);pitch=.034;camDist=5;offset=.41
    heading.copy(direction(yaw,pitch));lateral.set(1,0,0)
@@ -559,7 +560,7 @@ async function launch(){
  const prompt=by('ride'),rideChoice=by('rideChoice')
  function rideInfo(){
    const pick=!pier.riding&&freeRoam()&&pier.offer(pos)
-   const label=pier.riding?pier.name+'   /   Exit ride':pick?'Ride '+pier.title(pick):''
+   const label=pier.riding?pier.name+'   /   Oyuncaktan in':pick?pier.title(pick)+' · Bin':''
    rideChoice.hidden=!pick||!pier.atGate(pos)
    prompt.hidden=!label
    if(label&&prompt.lastElementChild.textContent!==label)prompt.lastElementChild.textContent=label
@@ -592,7 +593,7 @@ async function launch(){
  function inspect(){
    if(mode!=='home')return
    if(bay.isOverview)overview(false)
-   zoomTarget=1-zoomTarget;by('zoom').lastElementChild.textContent=zoomTarget?'Full suit':'Inspect suit'
+   zoomTarget=1-zoomTarget;by('zoom').lastElementChild.textContent=zoomTarget?'Tüm zırh':'Zırhı incele'
    document.body.classList.toggle('inspecting',!!zoomTarget)
  }
  by('zoom').onclick=inspect
@@ -616,13 +617,13 @@ async function launch(){
  function changeWeather(){
    const w=view.weather
    const name=w.next(mode!=='play')
-   const caption=w.label==='Auto'?'Weather':w.label
+   const caption=w.label==='Auto'?'Hava':tr(w.label)
    const ui=by('weatherMode')
    ui.dataset.weather=name
    ui.querySelector('span').textContent=caption
-   ui.title='Weather [O] · '+w.label
-   ui.setAttribute('aria-label','Weather · '+w.label)
-   if(mode==='play')notify('Weather · '+w.label,1.4)
+   ui.title='Hava durumu [O] · '+tr(w.label)
+   ui.setAttribute('aria-label','Hava durumu · '+tr(w.label))
+   if(mode==='play')notify('Hava durumu · '+tr(w.label),1.4)
    if(mode==='pause')view.render(time,pos,0,0,vel)
    sound.click()
  }
@@ -715,7 +716,7 @@ async function launch(){
      if(k==='Space')acro.arm()
      const sign=+pressed('KeyD')-pressed('KeyA')
      if(!actions.busy&&!aero.busy&&(k==='KeyU'||k==='KeyV'&&sign)){
-       if(!acro.begin(k,sign,vel,yaw,pos.y)&&acro.ceiling)notify('Too close to the flight ceiling',1.25)
+       if(!acro.begin(k,sign,vel,yaw,pos.y)&&acro.ceiling)notify('Uçuş tavanına çok yakın',1.25)
        return
      }
      if(!acro.name)aero.key(k,pos,vel,heading,lateral)
@@ -823,7 +824,7 @@ async function launch(){
        vel.copy(direction(yaw,.125)).multiplyScalar(Math.min(kit.boost,54))
        pos.y+=.045
        aero.ignition(pos,heading,vel,suit?kit.color:null)
-       notify('Airborne',.78)
+       notify('Havada',.78)
      }
    }
    heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
@@ -982,7 +983,7 @@ async function launch(){
    if(pos.y>CEILING){pos.y=CEILING;vel.y=Math.min(0,vel.y)}
    if(Math.abs(pos.x)>895||pos.z>895||pos.z< -1311){
      pos.x=clamp(pos.x,-895,895);pos.z=clamp(pos.z,-1311,895)
-     notify('City limits   /   R to return',1.4)
+     notify('Şehir sınırı   /   Dönmek için R',1.4)
    }
    aim=damp(aim,+rmb,13,dt)
    const raised=((lmb||rmb||queuedShot)&&actions.canFire)||(rupture&&rupture.age<.5)
@@ -1317,7 +1318,7 @@ async function launch(){
    setText(by('alt'),Math.round(Math.max(0,pos.y+5)))
    by('charge').style.transform='scaleX('+power+')'
    by('charge').style.background=lockedOut?'#ff7626':''
-   setText(by('stance'),(acro.name||aero.label||actions.label||(gear.latched?'Tether':null)||(glidePose>.45?'Skid':null)||(diving?'Diving':flying?(wingCarry?'Glide':boost>.36?'Boost':vel.length()>3?'Flight':'Hover'):(landed?'Ground':'Free fall'))).toUpperCase())
+   setText(by('stance'),tr(acro.name||aero.label||actions.label||(gear.latched?'Tether':null)||(glidePose>.45?'Skid':null)||(diving?'Diving':flying?(wingCarry?'Glide':boost>.36?'Boost':vel.length()>3?'Flight':'Hover'):(landed?'Ground':'Free fall'))).toLocaleUpperCase('tr'))
    by('pulse').classList.toggle('hot',lmb&&!rmb);by('laser').classList.toggle('hot',rmb)
    by('burst').classList.toggle('hot',shockCD>3.12)
    setText(by('burst').lastElementChild,shockCD>0?shockCD.toFixed(1):'Q')
@@ -1356,11 +1357,11 @@ async function launch(){
      ()=>touch.enabled?[]:[deckFight.preflight(),...invasion.prepare()])
  }
  if(!stepping)preflight()
- by('start').disabled=false;by('start').firstElementChild.textContent='Free flight'
+ by('start').disabled=false;by('start').firstElementChild.textContent='Serbest uçuş'
  document.body.dataset.mode=mode
  function drawMeter(dt){
    if(meter.hidden)return
-   if(mode==='pause'||document.hidden){frames=msTotal=0;meter.textContent='PAUSED';return}
+   if(mode==='pause'||document.hidden){frames=msTotal=0;meter.textContent='DURAKLATILDI';return}
    msTotal+=dt*1000;frames++
    if(msTotal<500)return
    const ms=msTotal/frames

@@ -443,7 +443,7 @@ function interfaceLayer(){
  function write(el,text){if(el.textContent!==text)el.textContent=text}
  function status(wave,kills,title,detail,complete){
   panel.hidden=false;panel.classList.toggle('secure',complete)
-  write(panel.children[0],'Patrol '+pad(wave)+'   /   '+pad(kills)+' KO')
+  write(panel.children[0],'Devriye '+pad(wave)+'   /   '+pad(kills)+' nakavt')
   write(panel.children[1],title);write(panel.children[2],detail)
  }
  function marker(rig){
@@ -484,8 +484,8 @@ function interfaceLayer(){
    }
    reserved.push({x:tx,y:ty})
    el.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) translate(-50%,-100%)'
-   const warning=state==='charge'?'Pulse':e.kind==='smash'?'Slam':'Strike'
-   write(label,tracker?Math.round(dist)+' m':danger?warning:state==='stun'&&duration>.65?'Stunned':rig.leader?'Warden':rig.jet?'Wing':rig.elite?'Enforcer':'')
+   const warning=state==='charge'?'Atış':e.kind==='smash'?'Ezme':'Saldırı'
+   write(label,tracker?Math.round(dist)+' m':danger?warning:state==='stun'&&duration>.65?'Sersem':rig.leader?'Muhafız':rig.jet?'Kanat':rig.elite?'Seçkin':'')
    bar.style.transform='scaleX('+clip(danger?age/duration:e.hp/e.maxHP).toFixed(3)+')'
   }
   return {move,hide:()=>el.hidden=true}
@@ -601,7 +601,7 @@ export function makeIncidents({scene,camera,fx,land,trace,sound,notify,hurt,alar
   }
   animate(e,clock,.016)
  }
- const names={sweep:'Street ambush',hold:'Protect the relay',hunt:'Stop the Warden',sky:'Sky intercept',siege:'Heavy hitters'}
+ const names={sweep:'Sokak pususu',hold:'Röleyi koru',hunt:'Muhafızı durdur',sky:'Gökte önleme',siege:'Ağır topçular'}
  function dispatch(pos,yaw,first=false){
   renew()
   const above=pos.y-floor(pos)>5||floor(pos)<=-4.9
@@ -644,7 +644,7 @@ export function makeIncidents({scene,camera,fx,land,trace,sound,notify,hurt,alar
   if(countdown>0)return
   won=success
   if(success)clears++
-  title=success?'Sector secure':event==='hold'&&relayHP<=0?'Relay lost':'Contact lost'
+  title=success?'Bölge güvende':event==='hold'&&relayHP<=0?'Röle kaybedildi':'Temas kesildi'
   countdown=success?5:3.3
   notify?.(title,1.8)
   for(const s of pulses)s.orb.visible=s.tail.visible=false
@@ -973,7 +973,7 @@ export function makeIncidents({scene,camera,fx,land,trace,sound,notify,hurt,alar
    for(const e of enemies)if(e.used)advanceEnemy(e,dt)
    countdown=max(.001,countdown-dt)
    if(countdown<.002&&slow>.3)dispatch(pos,yaw)
-   else hud.status(wave,kills,title,slow>.3?'Next signal   '+Math.ceil(countdown)+'s':'Scanning district',won)
+   else hud.status(wave,kills,title,slow>.3?'Sonraki sinyal   '+Math.ceil(countdown)+' sn':'Bölge taranıyor',won)
    return
   }
   quota=enemies.filter(e=>e.hp>0&&['draw','charge','strike'].includes(e.state)).length
@@ -994,7 +994,7 @@ export function makeIncidents({scene,camera,fx,land,trace,sound,notify,hurt,alar
    const distance=min(...alive.map(e=>e.p.distanceTo(hero)))
    away=distance>139?away+dt:0
    if(away>2.82){resolve(false);return}
-   const status=away>.14?'Return to contact':event==='hold'?'Relay   '+relayHP+'%':event==='hunt'?'Elite target':'Hostiles   '+pad(alive.length)
+   const status=away>.14?'Temasa geri dön':event==='hold'?'Röle   %'+relayHP:event==='hunt'?'Seçkin hedef':'Düşmanlar   '+pad(alive.length)
    hud.status(wave,kills,title,status+'   /   '+Math.round(distance)+' m',false)
   }
  }

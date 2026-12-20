@@ -78,7 +78,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
        change('parry');invuln=.53;sound.combat('parry')
        fx.wave(eye(),3.4);kick(.05,.15)
        incidents.area(eye(),4.9,39,heading,'parry')
-       notify('Perfect guard',.68);return 0
+       notify('Kusursuz koruma',.68);return 0
      }
      amount*=kit?.guard??.18;sound.combat('guard')
    }else{
@@ -143,7 +143,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
  function input(k,yaw,grounded=false){
     if(hp<=0)return
     if(k==='Tab'&&incidents.active){
-       focused=!focused;notify(focused?'Target focus   /   On':'Target focus   /   Off',.88);return
+       focused=!focused;notify(focused?'Hedef kilidi   /   Açık':'Hedef kilidi   /   Kapalı',.88);return
     }
     if(k==='KeyE'&&carrying){
       if(action==='carry'||(action==='lift'&&phase>.8))change('airdrop')
@@ -153,7 +153,7 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
       if(action==='carry'||(action==='lift'&&phase>.51)){change('throw');sound.combat('throw')}
       else if(!launched&&!carrying&&free()){
         carrying=city.grab(eye(),heading,(o,d,l)=>{const h=trace(o,d,l,.05);return !h||h.distance>l-2.61})
-        if(!carrying){notify('Face a nearby car',1.2);return}
+        if(!carrying){notify('Yakındaki bir arabaya dön',1.2);return}
         const c=city.cargo;liftOrigin.set(c.x,c.y,c.z);cargoPos.copy(liftOrigin);spin=0
         change('lift');sound.combat('lift');alarm(cargoPos,21)
       }

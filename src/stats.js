@@ -130,11 +130,11 @@ function clock(seconds){
     .map(n=>String(n).padStart(2,'0')).join(':')
 }
 export const milestones=[
-  ['First sortie','flight',1500,'1.5 km in flight'],
-  ['Street runner','run',500,'500 m on foot'],
-  ['High ceiling','altitude',300,'300 m altitude'],
-  ['On patrol','incidents',2,'2 incidents resolved'],
-  ['Demolition','collapses',3,'3 buildings down']
+  ['İlk görev','flight',1500,'1,5 km uçuş'],
+  ['Sokak koşucusu','run',500,'500 m koşu'],
+  ['Yüksek tavan','altitude',300,'300 m irtifa'],
+  ['Devriyede','incidents',2,'2 olay çözüldü'],
+  ['Yıkım','collapses',3,'3 bina yıkıldı']
 ]
 function bindStats(panel,stats,click){
   const by=id=>document.getElementById(id)
@@ -145,7 +145,7 @@ function bindStats(panel,stats,click){
     if(total.disabled&&all)return show(false)
     total.setAttribute('aria-pressed',String(all))
     session.setAttribute('aria-pressed',String(!all))
-    by('statsStorage').textContent=stats.persistent?'Saved in this browser':'Session only'
+    by('statsStorage').textContent=stats.persistent?'Bu tarayıcıda kaydedildi':'Yalnızca bu oturum'
     for(const el of panel.querySelectorAll('[data-metric]')){
       const key=el.dataset.metric,n=data[key]
       el.textContent=key==='time'?clock(n):

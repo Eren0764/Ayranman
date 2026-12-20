@@ -13,8 +13,13 @@ const glyphs={
  Grab:'M5 11V5m4 5V3m4 7V4m4 7V6M5 9v5q1 7 7 7t9-10l-4 3',
  Pier:'M3 15h18M6 20l6-9 6 9M12 3a7 7 0 1 1-.01 0M12 3v7l6 3M6 13l6-3'
 }
-function button([action,label,icon=label,id='']){
- const graphic=glyphs[icon]?'<path d="'+glyphs[icon]+'"/>':'<use href="#i-'+icon+'"/>'
+// Button names double as glyph keys; only the shown caption is Turkish.
+const shown={Pause:'Duraklat',Back:'Geri',Boost:'Hızlan',Lower:'Alçal',Lift:'Havalan',Moves:'Hareketler',Strike:'Vur',Beam:'Işın',
+ Skills:'Yetenekler',Guard:'Korun',Pulse:'Atış',Core:'Göğüs',Salvo:'Salvo',Flame:'Alev',Sweep:'Tarama',Shield:'Kalkan',Tether:'Halat',
+ Shock:'Şok',Rift:'Yarık',Loop:'Takla',Flip:'Öne takla',Reverse:'Geri dön',Dash:'Atıl',Dive:'Dalış',Tactics:'Taktikler',Drift:'Drift',
+ Flight:'Uçuş',Tower:'Kule',Pier:'İskele',Grab:'Tut',Focus:'Kilitlen',Dodge:'Kaç'}
+function button([action,name,icon=name,id='']){
+ const graphic=glyphs[icon]?'<path d="'+glyphs[icon]+'"/>':'<use href="#i-'+icon+'"/>',label=shown[name]??name
  return '<button type="button" aria-label="'+label+'" data-touch="'+action+'" data-meter="'+id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+graphic+'</svg><span>'+label+'</span></button>'
 }
 const back=['@main','Back','x']
@@ -43,7 +48,7 @@ const banks={
 function interface33(){
  const panel=document.createElement('section')
  panel.id='touch33'
- panel.setAttribute('aria-label','Touch controls')
+ panel.setAttribute('aria-label','Dokunmatik kontroller')
  panel.innerHTML='<div id="stick33" hidden><i></i></div>'+button(['Pause','Pause'])+
    Object.entries(banks).map(([name,list])=>'<div data-bank="'+name+'">'+list.map(button).join('')+'</div>').join('')
  document.body.append(panel)
@@ -54,16 +59,16 @@ function touchHelp(enabled){
  const dialog=document.createElement('dialog')
  dialog.id='touchHelp33'
  dialog.setAttribute('aria-labelledby','touchTitle33')
- dialog.innerHTML='<form method="dialog"><button aria-label="Close" value="close"><svg><use href="#i-x"/></svg></button>'+
-   '<h2 id="touchTitle33">Touch controls</h2>'+
-   '<p><b>Move</b> Drag anywhere on the left. Push straight up past the ring and hold to launch from the tower. Ease off to stop boosting.</p>'+
-   '<p><b>Aim</b> Swipe on the right, or drag directly on an attack while firing. Hold Lift to take off. Hold Lower to land.</p>'+
-   '<p><b>Skills</b> Tap for eight powers. Keep Flame or Tether pressed. Back returns to your primary attacks.</p>'+
-   '<p><b>Moves</b> Steer sideways and tap Flip for a barrel roll. Tap Loop with enough altitude. Open Tactics for focus, dodges, grabs and travel.</p>'+
-   '<p><b>Meridian</b> Open Pause and tap Meridian to visit the skyport. Defend the flight deck or fly back to the city.</p>'+
-   '<p><b>Invasion</b> Destroy six relays. At 50% the core restores its shield. Break three new relays, then finish the core.</p>'+
-   '<p><b>Hangar &amp; pier</b> Drag to rotate your suit. Tap a suit in the hangar to select it. At a ride entrance, tap the prompt to board or leave.</p>'+
-   '<button value="manual">Flight manual &amp; practice <svg><use href="#i-chev"/></svg></button></form>'
+ dialog.innerHTML='<form method="dialog"><button aria-label="Kapat" value="close"><svg><use href="#i-x"/></svg></button>'+
+   '<h2 id="touchTitle33">Dokunmatik kontroller</h2>'+
+   '<p><b>Hareket</b> Solda herhangi bir yere sürükle. Kuleden fırlamak için halkanın ötesine dümdüz yukarı it ve basılı tut. Hızlanmayı bırakmak için gevşet.</p>'+
+   '<p><b>Nişan</b> Sağda kaydır ya da ateş ederken doğrudan bir saldırı tuşunun üzerinde sürükle. Havalanmak için Havalan’ı, inmek için Alçal’ı basılı tut.</p>'+
+   '<p><b>Yetenekler</b> Sekiz güç için dokun. Alev ya da Halat’ı basılı tut. Geri, ana saldırılarına döner.</p>'+
+   '<p><b>Hareketler</b> Fıçı dönüşü için yana yön ver ve Öne takla’ya dokun. Yeterli irtifadayken Takla’ya dokun. Kilitlenme, kaçış, tutma ve yolculuk için Taktikler’i aç.</p>'+
+   '<p><b>Meridian</b> Gök limanını ziyaret etmek için Duraklat’ı açıp Meridian’a dokun. Uçuş güvertesini savun ya da şehre geri uç.</p>'+
+   '<p><b>İstila</b> Altı röleyi yok et. Çekirdek %50’de kalkanını yeniler. Üç yeni röleyi kır, sonra çekirdeği bitir.</p>'+
+   '<p><b>Hangar ve iskele</b> Zırhını döndürmek için sürükle. Seçmek için hangarda bir zırha dokun. Bir oyuncağın girişinde binmek ya da inmek için yazıya dokun.</p>'+
+   '<button value="manual">Uçuş kılavuzu ve alıştırma <svg><use href="#i-chev"/></svg></button></form>'
  document.body.append(dialog)
  const help=document.getElementById('help')
  // Keep the existing practice menu available even in touch layout.

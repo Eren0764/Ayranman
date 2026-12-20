@@ -1,14 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 0 310 90" fill="none" stroke="none" role="img" aria-label="AEGIS">
-  <title>AEGIS</title>
+<svg xmlns="http://www.w3.org/2000/svg" class="wordmark" viewBox="0 0 616 90" fill="none" stroke="none" role="img" aria-label="AyranMan">
+  <title>AyranMan</title>
   <defs>
     <linearGradient id="titanium" x1="0" x2=".065" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#edf6ff"/><stop offset=".45" stop-color="#d5e4f0"/><stop offset="1" stop-color="#96b2ca"/></linearGradient>
     <linearGradient id="amber" x1="0" x2=".07" y1="0" y2="1"><stop stop-color="#ffe29a"/><stop offset=".44" stop-color="#ffc559"/><stop offset=".45" stop-color="#ffb538"/><stop offset="1" stop-color="#f18622"/></linearGradient>
   </defs>
   <g transform="translate(12 2) skewX(-7)">
-    <path fill="url(#amber)" fill-rule="evenodd" d="M0 86 23 0H55L73 86H50L47 69H27L23 86ZM31 51H44L39 19Z"/>
-    <path fill="url(#titanium)" d="M79 0H135L131 18H101V33H129V51H101V68H133V86H79Z
-      M154 0H205L201 18H164V68H184V51H173V34H205V86H154L142 74V12Z
-      M214 0H236V86H214Z
-      M256 0H297L293 18H266V33H287L297 43V74L285 86H243L247 68H275V51H255L244 40V12Z"/>
+    <path fill="url(#titanium)" fill-rule="evenodd" d="M0 86L23 0L55 0L73 86L50 86L47 69L27 69L23 86Z
+      M31 51L44 51L39 19Z
+      M80 0L103 0L111 30L119 0L142 0L122 50L122 86L100 86L100 50Z
+      M149 0L197 0L209 12L209 40L199 48L209 86L186 86L179 52L171 52L171 86L149 86Z
+      M171 18L187 18L187 34L171 34Z
+      M216 86L239 0L271 0L289 86L266 86L263 69L243 69L239 86Z
+      M247 51L260 51L255 19Z
+      M296 0L317 0L334 46L334 0L356 0L356 86L335 86L318 40L318 86L296 86Z"/>
+    <path fill="url(#amber)" fill-rule="evenodd" d="M369 0L391 0L407 38L423 0L445 0L445 86L423 86L423 40L411 68L403 68L391 40L391 86L369 86Z
+      M452 86L475 0L507 0L525 86L502 86L499 69L479 69L475 86Z
+      M483 51L496 51L491 19Z
+      M532 0L553 0L570 46L570 0L592 0L592 86L571 86L554 40L554 86L532 86Z"/>
   </g>
 </svg>

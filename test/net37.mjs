@@ -85,22 +85,22 @@ await host.room.create('Host <b>\u0007');await settle()
 Math.random=realRandom
 assert.deepEqual(created.slice(0,3),[PREFIX+'1111',PREFIX+'2222',PREFIX+'4821'])
 assert.equal(host.room.code,'4821');assert(host.room.host);assert.equal(host.room.name,'Host <b>')
-assert.match(host.log.at(-1),/Room 4821 · 1 pilot$/)
+assert.match(host.log.at(-1),/Oda 4821 · 1 pilot$/)
 
 // Bad codes never create a peer.
 const before=created.length
-const g0=client();await g0.room.join('12');assert.equal(created.length,before);assert.match(g0.log.at(-1),/4-digit/)
+const g0=client();await g0.room.join('12');assert.equal(created.length,before);assert.match(g0.log.at(-1),/4 haneli/)
 
 // Missing rooms report clearly.
-await g0.room.join('9999');await settle();assert.match(g0.log.at(-1),/Room 9999 not found/)
+await g0.room.join('9999');await settle();assert.match(g0.log.at(-1),/Oda 9999 bulunamadı/)
 
 // Two guests join, one without a name. Everyone learns every name.
 const g1=client(),g2=client()
 await g1.room.join('4821','Ali');await g2.room.join(' 4821 ','');await settle()
-assert.equal(g1.log.at(-1),'Joined room 4821');assert.match(host.log.at(-1),/3 pilots/)
+assert.equal(g1.log.at(-1),'Oda 4821 için bağlandın');assert.match(host.log.at(-1),/3 pilot$/)
 const g2name=g2.room.name;assert.match(g2name,/^[A-Z][a-z]+-\d\d$/,'empty names get a callsign')
-assert.deepEqual(notes(host),['Ali joined',g2name+' joined'])
-assert(notes(g1).includes(g2name+' joined')&&notes(g1).includes('Host <b> joined'))
+assert.deepEqual(notes(host),['Ali katıldı',g2name+' katıldı'])
+assert(notes(g1).includes(g2name+' katıldı')&&notes(g1).includes('Host <b> katıldı'))
 
 // Each guest sees the host and the other guest through the relay.
 frame(host,{x:10,y:20,z:30});frame(g1,{x:-5,y:1,z:2,yaw:1});frame(g2,{x:7,y:7,z:7});await settle()
@@ -147,21 +147,21 @@ assert.equal(r.hero.root.visible,false);assert.equal(r.hero.updates.length,n,'hi
 
 // A guest leaving is removed on the host at once and announced to the others.
 g2.room.leave();await settle()
-assert.equal(host.room.remotes.size,1);assert.match(host.log.at(-1),/2 pilots/)
-assert.equal(notes(host).at(-1),g2name+' left');assert.equal(notes(g1).at(-1),g2name+' left')
+assert.equal(host.room.remotes.size,1);assert.match(host.log.at(-1),/2 pilot$/)
+assert.equal(notes(host).at(-1),g2name+' ayrıldı');assert.equal(notes(g1).at(-1),g2name+' ayrıldı')
 assert(!g1.room.peers().some(p=>p.name===g2name))
-assert(!notes(g2).some(t=>t.endsWith(' left')),'leaving yourself is quiet')
+assert(!notes(g2).some(t=>t.endsWith(' ayrıldı')),'leaving yourself is quiet')
 
 // Silent peers time out but keep their name for when they come back.
 for(let t=0;t<=STALE+1;t+=1)frame(g1,{x:0,y:0,z:0},true,1)
 assert.equal(g1.room.remotes.size,0,'stale remotes are dropped')
-assert(!notes(g1).includes('Host <b> left'))
+assert(!notes(g1).includes('Host <b> ayrıldı'))
 frame(host,{x:1,y:1,z:1});await settle()
 assert.deepEqual(g1.room.peers().map(p=>p.name),['Host <b>'])
 
 // The host closing ends the room for guests.
 host.room.leave();await settle()
-assert.equal(g1.log.at(-1),'Room 4821 closed');assert.equal(g1.room.connected,false)
+assert.equal(g1.log.at(-1),'Oda 4821 kapandı');assert.equal(g1.room.connected,false)
 assert.equal(g1.room.say('anyone?'),'','no chat outside a room')
 
 // Nametags: on screen at the projected point, otherwise clamped to the border.
@@ -312,12 +312,12 @@ for(const c of [D,E,F])c.room.leave()
     timers[0][0]()
     return log.at(-1)
   }
-  assert.match(await trial(quiet,r=>r.create('A')),/server not reachable/)
-  assert.match(await trial(quiet,r=>r.join('1234','B')),/server not reachable/)
-  assert.match(await trial(deaf,r=>r.join('1234','B')),/Cannot reach room 1234/)
+  assert.match(await trial(quiet,r=>r.create('A')),/sunucusuna ulaşılamıyor/)
+  assert.match(await trial(quiet,r=>r.join('1234','B')),/sunucusuna ulaşılamıyor/)
+  assert.match(await trial(deaf,r=>r.join('1234','B')),/Oda 1234 ile bağlantı kurulamadı/)
   // A room that opened in time ignores its timer.
   const ok=[],host=createRoom({remove(){}},{Peer:FakePeer,makeHero:()=>({root:{position:{x:0,y:0,z:0},rotation:{y:0}},update(){}}),wait:f=>ok.push(f),onStatus:t=>ok.status=t})
-  await host.create('H');await settle();ok[0]();assert.match(ok.status,/^Room \d{4} · 1 pilot$/);host.leave()
+  await host.create('H');await settle();ok[0]();assert.match(ok.status,/^Oda \d{4} · 1 pilot$/);host.leave()
 }
 
 // The gate course runs a room route and reports the finish time.

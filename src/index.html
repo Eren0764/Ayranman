@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AEGIS</title><style>/*STYLE*/</style></head>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AyranMan</title><style>/*STYLE*/</style></head>
 <body data-mode="boot">
 <canvas id="game"></canvas>
 <output id="meter19" hidden aria-live="off"></output>
@@ -32,128 +32,128 @@
 <div id="vignette"></div><div id="flash"></div>
 <main id="menu">
  <header>
-  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>AEGIS</span></div>
+  <div class="brand"><svg aria-hidden="true"><use href="#i-wing"/></svg><span>AyranMan</span></div>
   <div class="tools">
-   <button id="settingsOpen" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
-   <button id="pauseSettings" class="paused" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
-   <button id="stats" title="Statistics" aria-label="Statistics" aria-haspopup="dialog" aria-controls="statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>Statistics</span></button>
-   <button id="lightMode" title="City light [N] · Auto selects sunset at the launch deck" aria-label="City light · Auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 20h12M6 14a6 6 0 0 1 12 0M12 2v3M4 5l2 2M1 12l2 .4M20 5l-2 2m5 5-2 .4"/></svg><span>Auto</span></button>
-   <button type="button" id="weatherMode" title="Weather [O] · Auto" aria-label="Weather · Auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16h11a4 4 0 0 0 .1-8 6.1 6.1 0 0 0-11.45 1A3.55 3.55 0 0 0 7 16Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg><span>Weather</span></button>
-   <button id="sound" title="Mute sound [M]" aria-label="Game sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
-   <section class="sl-component" data-kind="buttons-expand-toggle" data-active="false" aria-label="Fullscreen">
-    <button id="full" title="Fullscreen" class="motion-button" type="button" data-action aria-label="Enter fullscreen" aria-pressed="false">
-      <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><path class="expand-corner corner-tl" d="M10 5H5v5"/><path class="expand-corner corner-tr" d="M14 5h5v5"/><path class="expand-corner corner-br" d="M19 14v5h-5"/><path class="expand-corner corner-bl" d="M10 19H5v-5"/></svg></span><span class="button-label" data-label>Enter fullscreen</span></span>
+   <button id="settingsOpen" title="Ayarlar [,]" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+   <button id="pauseSettings" class="paused" title="Ayarlar [,]" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+   <button id="stats" title="İstatistikler" aria-label="İstatistikler" aria-haspopup="dialog" aria-controls="statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>İstatistikler</span></button>
+   <button id="lightMode" title="Şehir ışığı [N] · Otomatik, kalkış güvertesinde gün batımını seçer" aria-label="Şehir ışığı · Otomatik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 20h12M6 14a6 6 0 0 1 12 0M12 2v3M4 5l2 2M1 12l2 .4M20 5l-2 2m5 5-2 .4"/></svg><span>Otomatik</span></button>
+   <button type="button" id="weatherMode" title="Hava durumu [O] · Otomatik" aria-label="Hava durumu · Otomatik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16h11a4 4 0 0 0 .1-8 6.1 6.1 0 0 0-11.45 1A3.55 3.55 0 0 0 7 16Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg><span>Hava</span></button>
+   <button id="sound" title="Sesi kapat [M]" aria-label="Oyun sesi" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+   <section class="sl-component" data-kind="buttons-expand-toggle" data-active="false" aria-label="Tam ekran">
+    <button id="full" title="Tam ekran" class="motion-button" type="button" data-action aria-label="Tam ekrana geç" aria-pressed="false">
+      <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><path class="expand-corner corner-tl" d="M10 5H5v5"/><path class="expand-corner corner-tr" d="M14 5h5v5"/><path class="expand-corner corner-br" d="M19 14v5h-5"/><path class="expand-corner corner-bl" d="M10 19H5v-5"/></svg></span><span class="button-label" data-label>Tam ekranscreen</span></span>
     </button>
-    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Display is compact.</p>
+    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Ekran normal boyutta.</p>
   </section>
   </div>
  </header>
  <section class="intro">
-  <h1 aria-label="AEGIS"><!--WORDMARK--></h1>
+  <h1 aria-label="AyranMan"><!--WORDMARK--></h1>
   <dl class="stats">
-   <div><dt>Top speed</dt><dd><b id="boostStat"></b> km/h</dd></div>
-   <div><dt>Impact</dt><dd><b id="forceStat"></b> ×</dd></div>
-   <div><dt>Full boost</dt><dd><b id="timeStat"></b> s</dd></div>
+   <div><dt>En yüksek hız</dt><dd><b id="boostStat"></b> km/sa</dd></div>
+   <div><dt>Darbe</dt><dd><b id="forceStat"></b> ×</dd></div>
+   <div><dt>Tam hızlanma</dt><dd><b id="timeStat"></b> sn</dd></div>
    <div id="driveInfo" hidden><dt></dt><dd></dd></div>
   </dl>
-  <h2 class="paused">Paused</h2>
+  <h2 class="paused">Duraklatıldı</h2>
   <div class="actions">
-   <button id="start" disabled><span>Starting systems</span><small>Explore the city</small><i><svg aria-hidden="true"><use href="#i-flight"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="patrol"><span>City patrol</span><small>Fight street gangs</small><i><svg aria-hidden="true"><use href="#i-badge"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="invasion"><span>Invasion</span><small>Close the rift</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20a9.5 9.5 0 1 1 10 0M5 12a7 7 0 1 1 14 0M12 9v13m-4-7 4-6 4 6"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="course"><span>Gate run</span><small>Race the clock</small><i><svg aria-hidden="true"><use href="#i-gate"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="pier"><span>Northstar Pier</span><small>Explore the rides</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="2"/><path d="M12 2v6m-7 6 5-3m4-2 5-3M5 6l5 3m4 2 5 3M6 22l6-10 6 10M5 22h14"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="meridian" class="paused"><span>Meridian</span><small>Visit the skyport</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m7 7 10 10M7 17 17 7M12 4l3 8-3 8-3-8z"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="restart" class="paused"><span>Restore city</span><small>Rebuild and restart</small><i><svg aria-hidden="true"><use href="#i-restore"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-   <button id="hangar" class="paused"><span>Main menu</span><small>Change your armor</small><i><svg aria-hidden="true"><use href="#i-home"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="start" disabled><span>Sistemler başlatılıyor</span><small>Şehri keşfet</small><i><svg aria-hidden="true"><use href="#i-flight"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="patrol"><span>Şehir Devriyesi</span><small>Sokak çeteleriyle savaş</small><i><svg aria-hidden="true"><use href="#i-badge"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="invasion"><span>İstila</span><small>Yarığı kapat</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20a9.5 9.5 0 1 1 10 0M5 12a7 7 0 1 1 14 0M12 9v13m-4-7 4-6 4 6"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="course"><span>Halka Koşusu</span><small>Zamana karşı yarış</small><i><svg aria-hidden="true"><use href="#i-gate"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="pier"><span>Northstar İskelesi</span><small>Oyuncakları gez</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="2"/><path d="M12 2v6m-7 6 5-3m4-2 5-3M5 6l5 3m4 2 5 3M6 22l6-10 6 10M5 22h14"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="meridian" class="paused"><span>Meridian</span><small>Gök limanını ziyaret et</small><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="m7 7 10 10M7 17 17 7M12 4l3 8-3 8-3-8z"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="restart" class="paused"><span>Şehri onar</span><small>Yeniden kur ve baştan başla</small><i><svg aria-hidden="true"><use href="#i-restore"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+   <button id="hangar" class="paused"><span>Ana menü</span><small>Zırhını değiştir</small><i><svg aria-hidden="true"><use href="#i-home"/></svg></i><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
   </div>
-  <section id="room37" aria-label="Private room">
-   <input id="roomName" maxlength="16" placeholder="Callsign (optional)" autocomplete="off" spellcheck="false" aria-label="Your name in the room">
-   <button id="roomCreate" type="button">Create room</button>
-   <input id="roomCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" aria-label="4-digit room code">
-   <button id="roomJoin" type="button">Join room</button>
-   <output id="roomStatus" role="status" aria-live="polite">Offline</output>
-   <button id="roomRace" type="button" hidden>Start race</button>
-   <ul id="roomPeers" hidden aria-label="Pilots in the room"></ul>
+  <section id="room37" aria-label="Özel oda">
+   <input id="roomName" maxlength="16" placeholder="Çağrı adı (isteğe bağlı)" autocomplete="off" spellcheck="false" aria-label="Odadaki adın">
+   <button id="roomCreate" type="button">Oda kur</button>
+   <input id="roomCode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autocomplete="off" aria-label="4 haneli oda kodu">
+   <button id="roomJoin" type="button">Odaya katıl</button>
+   <output id="roomStatus" role="status" aria-live="polite">Çevrimdışı</output>
+   <button id="roomRace" type="button" hidden>Yarışı başlat</button>
+   <ul id="roomPeers" hidden aria-label="Odadaki pilotlar"></ul>
   </section>
-   <section id="hangarSwitch" class="sl-component" data-kind="buttons-view-switch" data-active="false" aria-label="Hangar view">
+   <section id="hangarSwitch" class="sl-component" data-kind="buttons-view-switch" data-active="false" aria-label="Hangar görünümü">
     <button id="gallery" title="Hangar [G]" class="motion-button" type="button" data-action aria-label="Hangar" aria-pressed="false">
       <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><g class="view-grid"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></g><g class="view-list"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></g></svg></span><span class="button-label" data-label>Hangar</span><kbd>G</kbd></span>
     </button>
-    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Grid view is active.</p>
+    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Izgara görünümü açık.</p>
   </section>
  </section>
- <div id="inspect" aria-label="Drag to rotate. Double-click to inspect."></div>
- <section class="picker" aria-label="Equipped armor">
-  <button id="prev" title="Previous armor" aria-label="Previous armor"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+ <div id="inspect" aria-label="Döndürmek için sürükle. İncelemek için çift tıkla."></div>
+ <section class="picker" aria-label="Kuşanılan zırh">
+  <button id="prev" title="Önceki zırh" aria-label="Önceki zırh"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
   <div aria-live="polite">
    <div id="suitLabel">01 / 25</div>
    <strong id="suitName">Titan</strong>
-   <div id="spec">Balanced</div>
+   <div id="spec">Dengeli</div>
   </div>
-  <button id="next" title="Next armor" aria-label="Next armor"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <button id="next" title="Sonraki zırh" aria-label="Sonraki zırh"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
  </section>
  <div class="foot">
-  <button id="help" aria-haspopup="dialog" aria-controls="guide" title="Open flight manual [H]"><kbd>H</kbd> Controls &amp; tricks <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19h7c6 0 9-10 4-10s-4 10 5 10h2M3 6h11l-2.8-3M14 6l-3 3"/></svg></button>
-  <div class="inspectTools"><button id="assemble" title="Replay suit assembly [Y]" aria-label="Suit up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 12 2l7 3v9l-3 6-4 2-4-2-3-6zM5 10l5 2m4 0 5-2M9 20l1-4h4l1 4"/></svg><span>Suit up</span></button>
-  <button id="zoom" aria-label="Inspect suit"><svg aria-hidden="true"><use href="#i-zoom"/></svg><span>Inspect suit</span></button></div>
-  <button id="equipArmor" type="button">Equip suit <kbd>Enter</kbd></button>
+  <button id="help" aria-haspopup="dialog" aria-controls="guide" title="Uçuş kılavuzunu aç [H]"><kbd>H</kbd> Kontroller ve numaralar <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19h7c6 0 9-10 4-10s-4 10 5 10h2M3 6h11l-2.8-3M14 6l-3 3"/></svg></button>
+  <div class="inspectTools"><button id="assemble" title="Zırh kuşanmayı yeniden oynat [Y]" aria-label="Zırhı kuşan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 12 2l7 3v9l-3 6-4 2-4-2-3-6zM5 10l5 2m4 0 5-2M9 20l1-4h4l1 4"/></svg><span>Zırhı kuşan</span></button>
+  <button id="zoom" aria-label="Zırhı incele"><svg aria-hidden="true"><use href="#i-zoom"/></svg><span>Zırhı incele</span></button></div>
+  <button id="equipArmor" type="button">Zırhı kuşan <kbd>Enter</kbd></button>
  </div>
 </main>
-<div id="ride" hidden><span id="rideChoice" hidden><kbd>Y</kbd> Next ride</span><kbd>Enter</kbd><span></span></div>
+<div id="ride" hidden><span id="rideChoice" hidden><kbd>Y</kbd> Sonraki oyuncak</span><kbd>Enter</kbd><span></span></div>
 <div id="hud">
  <div id="tags37" aria-hidden="true"></div>
- <ol id="board37" hidden aria-label="Race results"></ol>
- <div id="chat37" hidden><div id="chatLog37" role="log" aria-live="polite"></div><input id="chatInput37" hidden maxlength="140" placeholder="Say something · Enter to send" autocomplete="off" spellcheck="false" aria-label="Room chat"></div>
+ <ol id="board37" hidden aria-label="Yarış sonuçları"></ol>
+ <div id="chat37" hidden><div id="chatLog37" role="log" aria-live="polite"></div><input id="chatInput37" hidden maxlength="140" placeholder="Bir şey yaz · Göndermek için Enter" autocomplete="off" spellcheck="false" aria-label="Oda sohbeti"></div>
  <div class="suitinfo"><svg aria-hidden="true"><use href="#i-wing"/></svg><span id="suitHud"></span><small id="stance"></small></div>
  <div id="race"></div><div id="marker"></div>
  <div id="reticle"><i></i></div>
  <div id="bottom">
   <div class="meters">
-   <div class="vital"><div>Armor <span id="hpText">100</span></div><div class="track"><div id="health"></div></div></div>
-   <div class="velocity"><b id="km">0</b> <small>KM/H</small><span class="divider"></span><b id="alt">5</b> <small>M</small></div>
+   <div class="vital"><div>Zırh <span id="hpText">100</span></div><div class="track"><div id="health"></div></div></div>
+   <div class="velocity"><b id="km">0</b> <small>KM/SA</small><span class="divider"></span><b id="alt">5</b> <small>M</small></div>
    <div class="track"><div id="charge"></div></div>
   </div>
   <div class="equip">
-   <div id="pulse" aria-label="Palm pulse"><svg aria-hidden="true"><use href="#i-pulse"/></svg><span>LMB</span></div>
-   <div id="laser" aria-label="Twin beams"><svg aria-hidden="true"><use href="#i-lasers"/></svg><span>RMB</span></div>
-   <div id="coreSkill" aria-label="Chest beam"><svg aria-hidden="true"><use href="#i-core"/></svg><span>1</span></div>
-   <div id="swarmSkill" aria-label="Shoulder salvo"><svg aria-hidden="true"><use href="#i-swarm"/></svg><span>2</span></div>
-   <div id="burnSkill" aria-label="Fire jets"><svg aria-hidden="true"><use href="#i-fire"/></svg><span>3</span></div>
-   <div id="sweepSkill" aria-label="Solar sweep"><svg aria-hidden="true"><use href="#i-sweep"/></svg><span>4</span></div>
-   <div id="fieldSkill" aria-label="Aegis field"><svg aria-hidden="true"><use href="#i-field"/></svg><span>5</span></div>
-   <div id="tetherSkill" aria-label="Flux tether"><svg aria-hidden="true"><use href="#i-tether"/></svg><span>6</span></div>
-   <div id="burst" aria-label="Shock wave"><svg aria-hidden="true"><use href="#i-shock"/></svg><span>Q</span></div>
-   <div id="rift" aria-label="Fracture"><svg aria-hidden="true"><use href="#i-fracture"/></svg><span>X</span></div>
+   <div id="pulse" aria-label="Avuç atışı"><svg aria-hidden="true"><use href="#i-pulse"/></svg><span>SOL</span></div>
+   <div id="laser" aria-label="İkiz ışın"><svg aria-hidden="true"><use href="#i-lasers"/></svg><span>SAĞ</span></div>
+   <div id="coreSkill" aria-label="Göğüs ışını"><svg aria-hidden="true"><use href="#i-core"/></svg><span>1</span></div>
+   <div id="swarmSkill" aria-label="Omuz salvosu"><svg aria-hidden="true"><use href="#i-swarm"/></svg><span>2</span></div>
+   <div id="burnSkill" aria-label="Ateş jetleri"><svg aria-hidden="true"><use href="#i-fire"/></svg><span>3</span></div>
+   <div id="sweepSkill" aria-label="Güneş taraması"><svg aria-hidden="true"><use href="#i-sweep"/></svg><span>4</span></div>
+   <div id="fieldSkill" aria-label="Kalkan alanı"><svg aria-hidden="true"><use href="#i-field"/></svg><span>5</span></div>
+   <div id="tetherSkill" aria-label="Akı halatı"><svg aria-hidden="true"><use href="#i-tether"/></svg><span>6</span></div>
+   <div id="burst" aria-label="Şok dalgası"><svg aria-hidden="true"><use href="#i-shock"/></svg><span>Q</span></div>
+   <div id="rift" aria-label="Yarık"><svg aria-hidden="true"><use href="#i-fracture"/></svg><span>X</span></div>
   </div>
  </div>
  <aside id="coach" hidden role="status"></aside>
  <div id="hints">
-   <div><span>Space</span> Lift <span>Shift</span> Boost <span>U</span> Loop <span>V</span> Flip <span>H</span> Controls &amp; tricks</div>
-   <div><span>J</span> Strike <span>K</span> Guard <span>L</span> Dodge <span>Tab</span> Focus <span>H</span> Controls &amp; tricks</div>
+   <div><span>Space</span> Havalan <span>Shift</span> Hızlan <span>U</span> Takla <span>V</span> Öne takla <span>H</span> Kontroller ve numaralar</div>
+   <div><span>J</span> Vur <span>K</span> Korun <span>L</span> Kaç <span>Tab</span> Kilitlen <span>H</span> Kontroller ve numaralar</div>
   </div>
  <div id="status" role="status"></div>
 </div>
 <section id="ko" role="dialog" aria-modal="true" aria-labelledby="koTitle">
- <div><h2 id="koTitle">Armor offline</h2><p>Press <kbd>R</kbd> to restart the encounter.</p>
- <div class="actions"><button id="retry"><span>Retry patrol</span><svg aria-hidden="true"><use href="#i-restore"/></svg><svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
+ <div><h2 id="koTitle">Zırh devre dışı</h2><p>Karşılaşmayı yeniden başlatmak için <kbd>R</kbd> tuşuna bas.</p>
+ <div class="actions"><button id="retry"><span>Devriyeyi yeniden dene</span><svg aria-hidden="true"><use href="#i-restore"/></svg><svg aria-hidden="true"><use href="#i-chev"/></svg></button></div>
  </div>
 </section>
 <dialog id="guide" hidden aria-labelledby="helpTitle">
  <div class="sheet">
   <div class="manualBar">
-   <h2 id="helpTitle">Flight manual</h2>
-   <div role="tablist" aria-label="Manual sections" class="gn-toolbar gn-tabbar" id="manualTabs">
-   <button type="button" class="gn-button" role="tab" id="manualTab0" aria-controls="manualPage">Tricks</button>
-   <button type="button" class="gn-button" role="tab" id="manualTab1" aria-controls="manualPage">Flight</button>
-   <button type="button" class="gn-button" role="tab" id="manualTab2" aria-controls="manualPage">Combat</button>
-   <button type="button" class="gn-button" role="tab" id="manualTab3" aria-controls="manualPage">System</button>
+   <h2 id="helpTitle">Uçuş kılavuzu</h2>
+   <div role="tablist" aria-label="Kılavuz bölümleri" class="gn-toolbar gn-tabbar" id="manualTabs">
+   <button type="button" class="gn-button" role="tab" id="manualTab0" aria-controls="manualPage">Numaralar</button>
+   <button type="button" class="gn-button" role="tab" id="manualTab1" aria-controls="manualPage">Uçuş</button>
+   <button type="button" class="gn-button" role="tab" id="manualTab2" aria-controls="manualPage">Dövüş</button>
+   <button type="button" class="gn-button" role="tab" id="manualTab3" aria-controls="manualPage">Sistem</button>
    </div>
-   <button id="dismiss" aria-label="Close controls"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+   <button id="dismiss" aria-label="Kontrolleri kapat"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div role="tabpanel" id="manualPage">
    <div id="stuntDeck">
-    <div id="trickList" role="tablist" aria-label="Flight tricks" aria-orientation="vertical"></div>
+    <div id="trickList" role="tablist" aria-label="Uçuş numaraları" aria-orientation="vertical"></div>
     <div id="trickDetail" role="tabpanel">
      <div id="plot" aria-hidden="true"></div>
      <div class="moveCopy">
@@ -163,13 +163,13 @@
       <p id="tip"></p>
      </div>
      <div class="lessonButtons">
-      <section class="sl-component" data-kind="buttons-pin-toggle" data-active="false" aria-label="Flight tip">
-    <button id="pinMove" class="motion-button" type="button" data-action aria-label="Pin to HUD" aria-pressed="false">
-      <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><g class="pin-glyph"><path class="pin-head" d="M8.5 3.5h7l-.9 4.4 3.2 3.2v1.7H6.2v-1.7l3.2-3.2Z"/><path class="pin-needle" d="M12 12.8V21"/></g></svg></span><span class="button-label" data-label>Pin to HUD</span></span>
+      <section class="sl-component" data-kind="buttons-pin-toggle" data-active="false" aria-label="Uçuş ipucu">
+    <button id="pinMove" class="motion-button" type="button" data-action aria-label="Ekrana sabitle" aria-pressed="false">
+      <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><g class="pin-glyph"><path class="pin-head" d="M8.5 3.5h7l-.9 4.4 3.2 3.2v1.7H6.2v-1.7l3.2-3.2Z"/><path class="pin-needle" d="M12 12.8V21"/></g></svg></span><span class="button-label" data-label>Ekrana sabitle</span></span>
     </button>
-    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Item is not pinned.</p>
+    <p class="component-status" hidden data-status role="status" aria-live="polite" aria-atomic="true">Öğe sabitlenmedi.</p>
   </section>
-      <button id="practice">Practice <svg aria-hidden="true"><use href="#i-flight"/></svg></button>
+      <button id="practice">Çalış <svg aria-hidden="true"><use href="#i-flight"/></svg></button>
      </div>
     </div>
    </div>
@@ -180,44 +180,44 @@
 <dialog id="settings32" aria-labelledby="s-title"></dialog>
 <dialog id="statistics" aria-labelledby="statsTitle">
  <div class="logTop">
-  <h2 id="statsTitle">Statistics</h2>
-  <div class="logScope" role="group" aria-label="Statistics period">
-   <button id="statsSession" aria-pressed="true">This session</button>
-   <button id="statsTotal" aria-pressed="false">All time</button>
+  <h2 id="statsTitle">İstatistikler</h2>
+  <div class="logScope" role="group" aria-label="İstatistik dönemi">
+   <button id="statsSession" aria-pressed="true">Bu oturum</button>
+   <button id="statsTotal" aria-pressed="false">Tüm zamanlar</button>
   </div>
-  <button id="statsClose" aria-label="Close statistics" autofocus><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <button id="statsClose" aria-label="İstatistikleri kapat" autofocus><svg aria-hidden="true"><use href="#i-x"/></svg></button>
  </div>
  <div class="logDistances">
-  <div><h3><svg aria-hidden="true"><use href="#i-flight"/></svg>Flight distance</h3><strong data-metric="flight">0.000</strong> km</div>
-  <div><h3><svg aria-hidden="true"><use href="#i-run"/></svg>Running distance</h3><strong data-metric="run">0.000</strong> km</div>
+  <div><h3><svg aria-hidden="true"><use href="#i-flight"/></svg>Uçuş mesafesi</h3><strong data-metric="flight">0.000</strong> km</div>
+  <div><h3><svg aria-hidden="true"><use href="#i-run"/></svg>Koşu mesafesi</h3><strong data-metric="run">0.000</strong> km</div>
  </div>
  <div id="distanceSplit" class="empty" aria-hidden="true"></div>
  <div class="logDetails">
   <section><h3>Pilot</h3>
    <dl>
-    <div><dt>Top flight speed</dt><dd><b data-metric="speed">0</b> km/h</dd></div>
-    <div><dt>Peak altitude</dt><dd><b data-metric="altitude">0</b> m</dd></div>
-    <div><dt>Longest flight</dt><dd><b data-metric="longest">0.000</b> km</dd></div>
-    <div><dt>Time played</dt><dd><b data-metric="time">00:00:00</b></dd></div>
+    <div><dt>En yüksek uçuş hızı</dt><dd><b data-metric="speed">0</b> km/sa</dd></div>
+    <div><dt>En yüksek irtifa</dt><dd><b data-metric="altitude">0</b> m</dd></div>
+    <div><dt>En uzun uçuş</dt><dd><b data-metric="longest">0.000</b> km</dd></div>
+    <div><dt>Oynama süresi</dt><dd><b data-metric="time">00:00:00</b></dd></div>
    </dl>
   </section>
-  <section><h3>City damage</h3>
+  <section><h3>Şehir hasarı</h3>
    <dl>
-    <div><dt>Damaged area</dt><dd><b data-metric="area">0</b> m²</dd></div>
-    <div><dt>Structural collapses</dt><dd><b data-metric="collapses">0</b></dd></div>
-    <div><dt>Cars damaged</dt><dd><b data-metric="cars">0</b></dd></div>
-    <div><dt>Streetlights down</dt><dd><b data-metric="lights">0</b></dd></div>
+    <div><dt>Hasarlı alan</dt><dd><b data-metric="area">0</b> m²</dd></div>
+    <div><dt>Yapısal çökmeler</dt><dd><b data-metric="collapses">0</b></dd></div>
+    <div><dt>Hasarlı arabalar</dt><dd><b data-metric="cars">0</b></dd></div>
+    <div><dt>Devrilen sokak lambaları</dt><dd><b data-metric="lights">0</b></dd></div>
    </dl>
   </section>
-  <section class="logPatrol"><h3>Patrol</h3>
+  <section class="logPatrol"><h3>Devriye</h3>
    <dl>
-    <div><dt>Enemies defeated</dt><dd><b data-metric="defeats">0</b></dd></div>
-    <div><dt>Incidents resolved</dt><dd><b data-metric="incidents">0</b></dd></div>
+    <div><dt>Yenilen düşmanlar</dt><dd><b data-metric="defeats">0</b></dd></div>
+    <div><dt>Çözülen olaylar</dt><dd><b data-metric="incidents">0</b></dd></div>
    </dl>
   </section>
  </div>
  <div id="milestones"></div>
- <div class="logNote"><span>Area includes damaged bridge decks and estimated floor space lost.</span><span id="statsStorage"></span></div>
+ <div class="logNote"><span>Alana hasarlı köprü tabliyeleri ve kaybedilen tahmini kat alanı dahildir.</span><span id="statsStorage"></span></div>
 </dialog>
 <div id="error" hidden></div>
 <script id="sky" type="text/plain">SKY_TEXTURE</script>

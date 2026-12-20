@@ -49,7 +49,7 @@ function atlas(c){
   }
   c.font='bold 27px Georgia'
   c.fillStyle='#8c551f'
-  c.fillText('AEGIS',0,78)
+  c.fillText('AYRANMAN',0,78,150)
   c.fillStyle='#101824'
   c.rotate(-Math.PI/3)
   c.fillRect(-11,-139,22,171)

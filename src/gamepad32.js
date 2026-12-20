@@ -12,27 +12,27 @@ const caps=(family,label)=>family==='ps'?(label==='DualShock 4'?ps.map((x,i)=>i=
 export function padGuide32(family='xbox',label=''){
  const [a,b,x,y,l,r,lt,rt,back,start,ls,rs]=caps(family,label)
  return [
-  ['Left / right stick','Move / steer and aim'],
-  [a+' / '+b,'Lift off, climb or kick off a wall / descend and land'],
-  [r+' / '+ls,'Hold to sprint or boost / hold to drift'],
-  ['Forward + '+r,'Launch from the tower runway'],
-  [rt+' / '+lt,'Palm fire / twin beams'],
-  ['↑  →  ↓  ←','Chest beam / salvo / hold for fire jets / solar sweep'],
-  [l+' + ↑  →  ↓  ←','Shield / hold to tether / shock wave / fracture'],
-  [x+' / '+y+' / '+rs,'Strike / guard or parry / focus target'],
-  [l+' + '+x+' / '+l+' + '+y,'Dodge / lift or throw a car'],
-  [l+' + '+b,'Dive slam or drop car'],
-  [l+' + '+a,'Flip, steer sideways to corkscrew or pull back on foot to vault'],
-  [l+' + '+lt+' / '+l+' + '+rt,'Vertical loop / air dash'],
-  [l+' + '+ls+' / '+l+' + '+rs,'Reverse / toggle flight'],
-  ['Double flick ← / →','Barrel roll in flight with the left stick'],
-  [back+' + ↑ / ↓','Return to tower / visit Northstar Pier'],
-  [back+' + ← / →','Lighting / weather'],
-  [x+' / '+y+' at rides','Choose the next ride / board or exit'],
-  [start+' / '+back,'Pause or resume / flight manual'],
-  [a+' / '+b,'Select / back in menus. Use the right stick to scroll.'],
-  [l+' / '+r,'Previous / next suit or settings tab'],
-  [x+' / '+y+' at home','Hangar / replay assembly. Rotate with the right stick.']
+  ['Sol / sağ çubuk','Hareket / yön ver ve nişan al'],
+  [a+' / '+b,'Havalan, tırman ya da duvardan sek / alçal ve in'],
+  [r+' / '+ls,'Koşmak ya da hızlanmak için basılı tut / drift için basılı tut'],
+  ['İleri + '+r,'Kule pistinden fırla'],
+  [rt+' / '+lt,'Avuç atışı / ikiz ışın'],
+  ['↑  →  ↓  ←','Göğüs ışını / salvo / ateş jetleri için basılı tut / güneş taraması'],
+  [l+' + ↑  →  ↓  ←','Kalkan / halat için basılı tut / şok dalgası / yarık'],
+  [x+' / '+y+' / '+rs,'Vur / korun ya da savuştur / hedefe kilitlen'],
+  [l+' + '+x+' / '+l+' + '+y,'Kaç / araba kaldır ya da fırlat'],
+  [l+' + '+b,'Dalış darbesi ya da arabayı bırak'],
+  [l+' + '+a,'Öne takla; burgu için yana yön ver, yayayken geri sıçramak için geri çek'],
+  [l+' + '+lt+' / '+l+' + '+rt,'Dikey takla / hava atılımı'],
+  [l+' + '+ls+' / '+l+' + '+rs,'Geri dön / uçuşu aç-kapat'],
+  ['Çift vuruş ← / →','Uçuşta sol çubukla fıçı dönüşü'],
+  [back+' + ↑ / ↓','Kuleye dön / Northstar İskelesi’ni ziyaret et'],
+  [back+' + ← / →','Işık / hava durumu'],
+  [x+' / '+y+' oyuncaklarda','Sonraki oyuncağı seç / bin ya da in'],
+  [start+' / '+back,'Duraklat ya da devam et / uçuş kılavuzu'],
+  [a+' / '+b,'Menülerde seç / geri. Kaydırmak için sağ çubuğu kullan.'],
+  [l+' / '+r,'Önceki / sonraki zırh ya da ayar sekmesi'],
+  [x+' / '+y+' ana menüde','Hangar / kuşanmayı yeniden oynat. Sağ çubukla döndür.']
  ]
 }
 
@@ -47,7 +47,7 @@ export function padProfile32(p){
  const microsoft=/045e|xbox|xinput|microsoft/i.test(id)
  const family=sony?'ps':microsoft?'xbox':'generic'
  const label=sony?(/0ce6|0df2|DualSense|PS5/i.test(id)?'DualSense':/05c4|09cc|0ba0|DualShock|PS4/i.test(id)?'DualShock 4':'PlayStation'):
-   microsoft?(/360/i.test(id)?'Xbox 360':/series/i.test(id)?'Xbox Series':/xbox one/i.test(id)?'Xbox One':'Xbox'):'Gamepad'
+   microsoft?(/360/i.test(id)?'Xbox 360':/series/i.test(id)?'Xbox Series':/xbox one/i.test(id)?'Xbox One':'Xbox'):'Oyun kumandası'
  let map=null,rx=2,ry=3,layout='standard'
  if(p.mapping!=='standard'){
    if(sony&&m>=12&&n>=6){layout='sony';map=ds4;ry=5}
@@ -105,34 +105,35 @@ function stick(a,i,j,zone,out,aim){
  out.x=!aim&&Math.abs(x)<.16*Math.abs(y)?0:x*gain
  out.y=!aim&&Math.abs(y)<.16*Math.abs(x)?0:y*gain
 }
-const hudKeys=['LMB','RMB','1','2','3','4','5','6','Q','X']
+const hudKeys=['SOL','SAĞ','1','2','3','4','5','6','Q','X']
 // The manual recreates its text nodes when a tab, trick or practice state
 // changes. Relabel only those nodes, keeping the original keyboard text for
 // instant restoration. Never change which trick is selected or pinned.
 function manualPrompts(doc,keys,replace,original){
  const [a,b,x,y,l,r,lt,rt,back,start,ls,rs]=keys
  const labels={Space:a,C:b,Shift:r,Alt:ls,LMB:rt,RMB:lt,Tab:rs,H:back,
-  W:'stick ↑',S:'stick ↓',A:'stick ←',D:'stick →',U:l+'+'+lt,V:l+'+'+a,Z:l+'+'+ls,
+  W:'çubuk ↑',S:'çubuk ↓',A:'çubuk ←',D:'çubuk →',U:l+'+'+lt,V:l+'+'+a,Z:l+'+'+ls,
   F:l+'+'+rs,B:l+'+'+rt,J:x,K:y,L:l+'+'+x,E:l+'+'+b,T:l+'+'+y,Q:l+'↓',X:l+'←',
-  N:back+'+←',O:back+'+→','W A S D':'Left stick','Mouse / ↑ ↓ ← →':'Right stick',
-  'C / Left Ctrl':b,'I / Home':back+'+↑','W + Shift':'↑ + '+r,
-  '2 / RMB':'→ / '+lt,'1 / 2':'↑ / →','5':l+'↑','6':l+'→'}
+  N:back+'+←',O:back+'+→','W A S D':'Sol çubuk','Fare / ↑ ↓ ← →':'Sağ çubuk',
+  'C / Sol Ctrl':b,'I / Home':back+'+↑','W + Shift':'↑ + '+r,
+  '2 / Sağ tık':'→ / '+lt,'1 / 2':'↑ / →','5':l+'↑','6':l+'→'}
  const dir={A:'←',D:'→',W:'↑',S:'↓'}
- const describe=s=>s.replace(/\b(Shift|Space|Alt|Tab|LMB|RMB|[A-Z])\b/g,k=>labels[k]||k)
-   .replace(', the arrows or the mouse',' or use the right stick')
-   .replace('the direction keys','the left stick').replace('movement keys','the left stick')
-   .replace('both keys','both controls').replace(/double-tap stick ← or stick →/g,'flick the left stick twice to either side')
- const keycap=s=>dir[s]||labels[s]||s.replace(/\b[A-Z]+\b/g,k=>dir[k]||labels[k]||k)
+ // Turkish letters count as word characters, so \b alone would split “Açık”.
+ const describe=s=>s.replace(/(?<![\p{L}\p{N}])(Shift|Space|Alt|Tab|LMB|RMB|[A-Z])(?![\p{L}\p{N}])/gu,k=>labels[k]||k)
+   .replace(', ok tuşları veya fareyle yön ver',' ile ya da sağ çubukla yön ver')
+   .replace(/[Yy]ön tuşlarını/g,'sol çubuğu').replace('iki tuşu da','iki kontrolü de')
+   .replace(/çubuk ← ya da çubuk → tuşuna (0,32 sn içinde )?iki kez bas/g,'sol çubuğu iki kez bir yana it')
+ const keycap=s=>dir[s]||labels[s]||s.replace(/(?<![\p{L}\p{N}])[A-Z]+(?![\p{L}\p{N}])/gu,k=>dir[k]||labels[k]||k)
  const overrides={
-  'LMB / RMB':[rt+' / '+lt,rt+' fires palm pulses. Hold '+lt+' for twin beams.'],
-  '3 / 4':['↓ / ←','Hold ↓ for fire jets or tap ← for Solar sweep. Hold '+r+' to boost while firing.'],
-  'Esc / P':[start,'Pause and resume flight. Press '+b+' to close an open panel.'],
-  R:[start,'Choose Restore city in the pause menu or press '+a+' to retry a failed patrol.'],
-  M:['Audio','Use Mute all in Settings.'],
-  F3:['Graphics','Use FPS counter in Settings.'],
-  '1 – 9':[l+' / '+r,'Preview the previous or next suit.'],
-  Drag:['Right stick','Rotate the suit on the platform. Press '+rt+' to inspect it.'],
-  Y:[y,'Replay the suit assembly.']
+  'Sol tık / Sağ tık':[rt+' / '+lt,rt+' avuç atışı yapar. İkiz ışın için '+lt+' basılı tut.'],
+  '3 / 4':['↓ / ←','Ateş jetleri için ↓ basılı tut ya da güneş taraması için ← bas. Ateş ederken hızlanmak için '+r+' basılı tut.'],
+  'Esc / P':[start,'Uçuşu duraklat ve devam et. Açık bir paneli kapatmak için '+b+' bas.'],
+  R:[start,'Duraklatma menüsünde Şehri onar’ı seç ya da başarısız devriyeyi yeniden denemek için '+a+' bas.'],
+  M:['Ses','Ayarlar’da Tümünü sustur’u kullan.'],
+  F3:['Grafik','Ayarlar’da FPS sayacı’nı kullan.'],
+  '1 – 9':[l+' / '+r,'Önceki ya da sonraki zırhı önizle.'],
+  'Sürükle':['Sağ çubuk','Zırhı platformda döndür. İncelemek için '+rt+' bas.'],
+  Y:[y,'Zırh kuşanmayı yeniden oynat.']
  }
  return ()=>{
    doc.querySelectorAll('#trickList kbd,#coach kbd').forEach(el=>replace(el,keycap))
@@ -142,9 +143,9 @@ function manualPrompts(doc,keys,replace,original){
      if(!desc)return
      const key=original(el)
      const override=key==='G'?(original(desc).startsWith('Northstar')?
-       [back+'+↓','Northstar Pier. Press '+x+' to select a ride at the gate and '+y+' to board or exit. Use the right stick to look around.']:
-       [x,'Open the hangar to preview suits. Press '+b+' to return to the menu.']):
-       key==='← / →'?[key,'Browse suits in the hangar. Press '+a+' to equip.']:overrides[key]
+       [back+'+↓','Northstar İskelesi. Girişte oyuncak seçmek için '+x+', binmek ya da inmek için '+y+' bas. Etrafa bakmak için sağ çubuğu kullan.']:
+       [x,'Zırhları önizlemek için hangarı aç. Menüye dönmek için '+b+' bas.']):
+       key==='← / →'?[key,'Hangardaki zırhlar arasında gezin. Kuşanmak için '+a+' bas.']:overrides[key]
      replace(el,override?()=>override[0]:keycap)
      replace(desc,override?()=>override[1]:describe)
    })
