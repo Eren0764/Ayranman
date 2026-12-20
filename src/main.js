@@ -88,6 +88,18 @@ async function launch(){
  // Keep text typed into the room fields away from the flight controls.
  by('roomCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')room.join(e.target.value,nick())})
  by('roomName').addEventListener('keydown',e=>e.stopPropagation())
+ // Collapses and storeys hitting the street shake the camera, scaled by span
+ // and fading to nothing at 120 m plus four times the span. These hooks run
+ // for local and replayed hits alike, so every pilot in a room feels them.
+ for(const key of ['onCollapse','onFloorImpact']){
+   const effect=scene.userData[key]
+   scene.userData[key]=(p,w,...rest)=>{effect?.(p,w,...rest);quake(p,w)}
+ }
+ function quake(p,w){
+   if(mode!=='play')return
+   const reach=120+4*w,fade=1-p.distanceTo(pos)/reach
+   if(fade>0)shake=Math.max(shake,.12*clamp(w/20,.35,1)*fade*fade)
+ }
  function alarm(p,r){pier.alarm(p,r);return crowd.alarm(p,r)}
  scene.userData.alarm=alarm
  let lighting=null

@@ -1197,6 +1197,8 @@ function cast(b,o,d,limit,r,result) {
   return true;
 }
 
+// Seconds a settled concrete chunk stays on the ground before shrinking away.
+export const RUBBLE_REST=24;
 function rubble(scene,traces) {
   const gritFX=splinters(scene);
   const random=rnd(587), spin=()=>random()*2-1, dummy=new THREE.Object3D();
@@ -1257,7 +1259,9 @@ function rubble(scene,traces) {
     splashWait=.29;
     scene.userData.onChipSplash?.(p,clamp(.19+width*.071,.22,.71));
   }
-  function throwPiece(k,p,r,dir) {
+  // Concrete chunks take on the struck building's paint; glass keeps its tones.
+  const chunkTint=new THREE.Color();
+  function throwPiece(k,p,r,dir,tint=null) {
     const pool=pools[k],id=pool.live.length<pool.maxCount?pool.live.length:pool.cursor++%pool.maxCount;
     const a=pool.live[id]||(pool.live[id]={p:new V(),v:new V(),s:new V(),rot:new V()});
     const size=k===3?.09+random()**2*.65:k===0?.085+random()**3*.35:.65+random()**1.5*min(2.4,r*.39);
@@ -1272,11 +1276,12 @@ function rubble(scene,traces) {
     a.rot.set(spin(),spin(),spin()).multiplyScalar(12/(.51+size));
     for(let i=0;i<3;i++)gritFX.emit(a.p,a.v,k===3);
     const colors=k===3?glassTones:grit;
-    pool.mesh.setColorAt(id,colors[floor(random()*colors.length)]);
+    const color=colors[floor(random()*colors.length)];
+    pool.mesh.setColorAt(id,tint&&k!==3?chunkTint.copy(color).lerp(tint,.55):color);
     pool.mesh.instanceColor.needsUpdate=true;
   }
-  function scatter(p,r,dir,count=24) {
-    for(let i=0;i<count;i++)throwPiece(i%8===0&&r>2?1+floor(random()*2):i%2===0?0:3,p,r,dir);
+  function scatter(p,r,dir,count=24,tint=null) {
+    for(let i=0;i<count;i++)throwPiece(i%8===0&&r>2?1+floor(random()*2):i%2===0?0:3,p,r,dir,tint);
   }
   function spall(t,y,direction) {
     const n=clamp(ceil((t.w+t.d)/2.1),14,49);
@@ -1472,7 +1477,14 @@ function rubble(scene,traces) {
           }else if(e.p.y<plane) {
             e.p.y=plane;
             e.v.y*=-.24;e.v.x*=.48;e.v.z*=.48;
-            if(e.v.y<1.1)e.rest=true;
+            // Concrete that settles stays as rubble for RUBBLE_REST seconds. A
+            // resting piece costs no matrix writes. Past 80% of the pool, new
+            // pieces keep their short life, so old rubble shrinks away instead
+            // of being overwritten mid-pile.
+            if(e.v.y<1.1){
+              e.rest=true;
+              if(k!==3&&live.length<pool.maxCount*.8)e.life=max(e.life,e.age+RUBBLE_REST*(.7+.6*random()));
+            }
           }
         }else if(e.life-e.age>.85)continue;
         dummy.position.copy(e.p);dummy.scale.copy(e.s).multiplyScalar(clamp((e.life-e.age)/.85,0,1));
@@ -1995,6 +2007,15 @@ export function createBuildings(scene,lots) {
     return {point:origin.clone().addScaledVector(dir,distance),normal,distance,id,building:true,moving};
   }
   let damageCost=0;
+  // The building whose footprint is closest to a hit, for debris colour.
+  function nearestTower(point,radius){
+    let best=null,gap=Infinity;
+    for(const t of nearby(point,radius+2)){
+      const dx=max(0,Math.abs(point.x-t.x)-t.w/2),dz=max(0,Math.abs(point.z-t.z)-t.d/2),g=dx*dx+dz*dz;
+      if(g<gap){gap=g;best=t}
+    }
+    return best;
+  }
   function damage(point,radius,dir,pulse=null,continuous=false) {
     if(!(radius>0))return 0;
     const begin=performance.now();
@@ -2169,7 +2190,7 @@ export function createBuildings(scene,lots) {
         removed++;
       }
     }
-    if(removed||stirred)dust.scatter(point,min(16,radius),dir,pulse?18:min(28,5+Math.round(removed*.8)));
+    if(removed||stirred)dust.scatter(point,min(16,radius),dir,pulse?18:min(28,5+Math.round(removed*.8)),nearestTower(point,radius)?.color);
     damageCost+=performance.now()-begin;
     return removed||Number(stirred);
   }
