@@ -46,6 +46,8 @@ import {getSuitMultipliers,tuneKit} from './progress.js'
 import {isDestructionEnabled,abortActiveContract,activeContract,onContractEnd} from './contracts.js'
 import {createCargo,registerCargo,applyLoad} from './cargo38.js'
 import {createSignal,registerSignal} from './signal38.js'
+import {createDemo,registerDemo} from './demo38.js'
+import {createDefense,registerDefense} from './defense38.js'
 import {contractBoard} from './contracts-ui.js'
 async function launch(){
  const model=readOptions()
@@ -143,7 +145,7 @@ async function launch(){
  const launchTip='W + Shift basılı tut   /   Eğil ve fırla',jumpTip='Space ile havalan, sonra U tuşuna bas'
  const padLaunch='Sol çubuk ↑ + RB   /   Eğil ve fırla',psLaunch=padLaunch.replace('RB','R1')
  const padJump='A ile havalan, sonra LB + LT',psJump='✕ ile havalan, sonra L1 + L2'
- let touch,carrier,deckFight,invasion,encounterVisible=false
+ let touch,carrier,deckFight,invasion,defense,encounterVisible=false
  const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Fırlamak için çubuğu sonuna kadar ileri it':'Havalan’a, sonra Hareketler’e dokun'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
@@ -156,7 +158,7 @@ async function launch(){
  const gear=equipment({scene,hero,pos,vel,eye,camera,trace,heading,notify,fx,sound,
    recharge:inc=>{power=Math.min(1,power+inc)}})
  const externalFight=()=>!!(deckFight?.active||invasion?.active&&!invasion.won)
- const actions=pilotActions({externalFight,externalRay:(...args)=>deckFight?.ray(...args),
+ const actions=pilotActions({externalFight,externalRay:(...args)=>deckFight?.ray(...args)??(defense?.active?defense.ray(...args):null),
   externalTarget:(...args)=>invasion?.target(...args),scene,camera,fx,land,trace,sound,notify,alarm:scene.userData.alarm,interceptHit:gear.intercept,
   city,hero,pos,vel,heading,lateral,eye,pressed,breakAt,debris,
   rebound:()=>flying&&!diving&&aero.spring(pos,vel,direction(yaw,0),true),
@@ -187,6 +189,20 @@ async function launch(){
      const hit=port.ray(new V(s.x-(Math.sign(s.speed)||1)*9,4,s.z),down,12)
      return hit&&{part:hit.part,point:hit.point,local:hit.point.clone().applyMatrix4(hit.part.inverse)}
    },
+   lite:()=>!!model.video.lite,multipliers:()=>getSuitMultipliers(),
+   flash:(p,c,s,m)=>fx.flash(p,c,s,m),wave:(p,r)=>fx.wave(p,r),
+   towers:()=>blocks.towers,ground:(x,z)=>land.ground(x,z),restore:()=>restoreWorld(),
+   // Hover at `from`, facing `at`, with the camera tilted onto it.
+   vantage(from,at){
+     stats.flush();clearKeys();gear.clear();clearMotion()
+     launchAssist=false;tracking=opening=0
+     pos.copy(from);vel.setScalar(0);flying=true;landed=false
+     const dx=at.x-from.x,dz=at.z-from.z
+     yaw=Math.atan2(-dx,-dz);pitch=Math.max(-.6,Math.atan2(at.y-from.y,Math.hypot(dx,dz)))
+     heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
+     camDist=6;offset=.58
+     stats.anchor();view.shadow()
+   },
    begin(){
      port.reset();stats.flush();clearKeys();gear.clear();clearMotion()
      const floor=deckFloor()
@@ -203,6 +219,17 @@ async function launch(){
    onBoxScanned:e=>notify('Veri kutusu tarandı   /   '+e.label,1.4)
  }})
  registerSignal(signal)
+ const demoCleared=new Set(),demo=createDemo({scene,camera,world:contractWorld,hooks:{
+   onStart:()=>demoCleared.clear(),
+   onTargetProgress:e=>{if(e.cleared&&!demoCleared.has(e.index)){demoCleared.add(e.index);notify('Hedef yıkıldı',1.2)}},
+   onFail:()=>notify('Yan hasar sınırı aşıldı',1.6)
+ }})
+ registerDemo(demo)
+ defense=createDefense({scene,camera,world:contractWorld,hooks:{
+   onBossSpawn:()=>notify('Boss yaklaşıyor',1.6),
+   onFail:()=>notify('Kule kalkanı çöktü',1.8)
+ }})
+ registerDefense(defense)
  // The summary needs the pointer, so a finished contract pauses play.
  onContractEnd(r=>{if(r?.payout&&mode==='play')pause()})
  function retune(){kit=applyLoad(tuneKit(suits[suit],getSuitMultipliers()),cargo?.load)}
@@ -373,7 +400,8 @@ async function launch(){
    if(build&&!remote&&source!=='invasion'&&source!=='carrier')room.damage(p,r,d,continuous)
    const extra=remote?0:(source==='carrier'?0:carrier.damage(p,r,d))+
      (remote||source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
-     (!remote&&deckFight.active?deckFight.damage(p,r,d):0)
+     (!remote&&deckFight.active?deckFight.damage(p,r,d):0)+
+     (!remote&&defense?.active?defense.damage(p,r,d,contact):0)
    if(!build)return extra
    const objects=works30.damage(p,r)+city.damage(p,r,d)+port.damage(p,r,d)+pier.damage(p,r)
    const surface=(objects>0&&r<8&&p.y>.08)?0:land.damage(p,r)
@@ -481,7 +509,7 @@ async function launch(){
    if(route||patrol||invade)practiceStart=false
    else if(mode==='home'||renew&&practice)practiceStart=practice
    if(mode==='home'||patrol)hints=12
-   if(renew){room.forgetDamage();carrier.reset();deckFight.reset();works30.reset();blocks.reset();city.reset();port.reset();pier.reset();land.reset();debris.reset();crowd.reset();hitCount=0;padOpen=true;course.clear();reset(true,patrol||actions.incidents.active,invade)}
+   if(renew){restoreWorld();course.clear();reset(true,patrol||actions.incidents.active,invade)}
    if(route){actions.clear();reset(false);course.start(pos)}
    else if(patrol&&!actions.incidents.active){course.clear();streetStart();pitch=-.075;actions.start(yaw)}
    else if(mode==='home'&&!renew)startFreeFlight()
@@ -489,6 +517,10 @@ async function launch(){
    mode='play';document.body.dataset.mode=mode;stats.anchor()
    if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
    if(!actions.dead)requestLock()
+ }
+ // Restore city: every building, street, boat, deck and the sky port.
+ function restoreWorld(){
+   room.forgetDamage();carrier.reset();deckFight.reset();works30.reset();blocks.reset();city.reset();port.reset();pier.reset();land.reset();debris.reset();crowd.reset();hitCount=0;padOpen=true
  }
  function pause(){
    if(mode!=='play')return
@@ -1506,7 +1538,7 @@ async function launch(){
      scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!actions.incidents.active
      pose(dt);cameraFrame(dt)
      if(mode==='play'){
-       actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);cargo.update(dt,{pos,landed,speed:vel.length()});signal.update(dt,{pos,landed,speed:vel.length()});hud(dt);rideInfo();roomHud.draw(camera,pos)
+       actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);cargo.update(dt,{pos,landed,speed:vel.length()});demo.update(dt);defense.update(dt);signal.update(dt,{pos,landed,speed:vel.length()});hud(dt);rideInfo();roomHud.draw(camera,pos)
      }else{
        view.showcase(bay.scene)
        if(!stepping)requestAnimationFrame(frame)
@@ -1527,7 +1559,7 @@ async function launch(){
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={contractsBoard,cargo,signal,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={contractsBoard,cargo,signal,demo,defense,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }

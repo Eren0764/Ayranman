@@ -121,9 +121,17 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
   if(Number.isFinite(m.time))rows.push(['Süre',sec(m.time)])
   if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push([(c?.type==='signal'?'Kutu ':'Ayak ')+(i+1),sec(s)]))
   if(Number.isFinite(m.collateral))rows.push(['Yan hasar',pct(m.collateral)])
-  if(Number.isFinite(m.destroyed))rows.push(['Hedef yıkımı',pct(m.destroyed)])
+  if(Array.isArray(m.targets)&&m.targets.length>1)m.targets.forEach((v,i)=>rows.push(['Hedef '+(i+1),pct(v)]))
+  else if(Number.isFinite(m.destroyed))rows.push(['Hedef yıkımı',pct(m.destroyed)])
+  if(Array.isArray(m.protected)&&m.protected.length>1)m.protected.forEach((v,i)=>rows.push(['Korunan '+(i+1),pct(v)]))
   if(Number.isFinite(m.shield))rows.push(['Kalan kalkan',pct(m.shield)])
+  if(Number.isFinite(m.waves)&&Number.isFinite(m.totalWaves))rows.push(['Dalga',m.waves+'/'+m.totalWaves])
+  if(Number.isFinite(m.kills))rows.push(['Düşürülen',String(m.kills)])
   const p=r.payout
+  // After a cleared sector, offer the next one.
+  const sectors=BALANCE.contracts.filter(x=>x.type==='defense'),at=sectors.findIndex(x=>x.id===r.contractId)
+  const next=!r.failed&&at>=0&&at<sectors.length-1?sectors[at+1].id:null
+  const launch=id=>{end.close();click?.();if(canLaunch(id)){onLaunch?.(id);launchContract(id)}}
   end.replaceChildren(
    el('div',{class:'endTop'},
     el('span',{class:'rank big'+(r.failed?' failed':' r'+r.rank),text:r.failed?'BAŞARISIZ':r.rank}),
@@ -138,7 +146,8 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
    el('div',{class:'endActions'},
     el('button',{type:'button',text:'Kapat',onclick:()=>end.close()}),
     el('button',{type:'button',class:'primary',text:'Tekrar dene',disabled:!hasContractLauncher(r.contractId),
-     onclick:()=>{end.close();click?.();if(canLaunch(r.contractId)){onLaunch?.(r.contractId);launchContract(r.contractId)}}})))
+     onclick:()=>launch(r.contractId)}),
+    next&&hasContractLauncher(next)?el('button',{type:'button',class:'primary',text:'Sonraki sektör',onclick:()=>launch(next)}):null))
   if(!end.open)end.showModal()
  }
  onContractEnd(r=>{if(r&&!r.aborted&&r.payout)summary(r);onChange?.()})

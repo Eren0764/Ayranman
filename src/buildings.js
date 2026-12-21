@@ -2483,5 +2483,5 @@ export function createBuildings(scene,lots) {
     if(!face||face.id!==hit.id||face.moving||face.normal.dot(hit.normal)<.96)return false;
     return traces.scuff(face,speed);
   }
-  return {ray,damage,update,reset,dispose,scuff,stats,get backlog(){return {surfaces:surfaces.size,pending:pending.size,detail:detailing.size}},hardware:hardware.stats,get damagedArea(){return stats.area}};
+  return {towers,ray,damage,update,reset,dispose,scuff,stats,get backlog(){return {surfaces:surfaces.size,pending:pending.size,detail:detailing.size}},hardware:hardware.stats,get damagedArea(){return stats.area}};
 }
