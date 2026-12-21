@@ -393,3 +393,20 @@ body[data-mode=boot] #room37{display:none}
 .endActions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .board .primary{background:var(--gold);color:#151c27;border-color:var(--gold)}
 @media (max-width:700px){.tracks li{grid-template-columns:1fr auto}.boardFoot .reset{margin-left:0}}
+/* Cargo Run tracker and target marker */
+#cargoHud{position:fixed;top:13vh;left:var(--pad);z-index:3;display:grid;grid-template-columns:auto auto;gap:4px 14px;min-width:230px;padding:12px 14px;border:1px solid #d5e0ed30;border-left:3px solid var(--gold);border-radius:4px;background:#08131dc4;color:#dce9f6;font:600 13px Type,Arial,sans-serif;pointer-events:none}
+#cargoHud strong{grid-column:1/-1;font:800 18px/1 Display,Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f5fbff}
+#cargoHud .leg{color:var(--gold);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+#cargoHud .clock{justify-self:end;font-variant-numeric:tabular-nums;color:#f5fbff}
+#cargoHud .goal{grid-column:1/-1;color:#b6cadd}
+#cargoHud .meter{grid-column:1/-1;height:4px;border-radius:2px;background:#ffffff1c;overflow:hidden}
+#cargoHud .meter>i{display:block;height:100%;width:0;background:var(--gold);transition:width .08s linear}
+#cargoHud .split{grid-column:1/-1;font-style:normal;color:#b6cadd;opacity:0}
+#cargoHud .split.fast{color:#3dffa0}
+#cargoMark{position:fixed;left:0;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;margin:-14px 0 0 -60px;width:120px;color:var(--gold);font:700 12px Type,Arial,sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px #000c;pointer-events:none}
+#cargoMark.drop{color:#3dffa0}
+#cargoMark .arrow{width:0;height:0;border:7px solid transparent;border-left:12px solid currentColor;opacity:0}
+#cargoMark.edge .arrow{opacity:1}
+#cargoMark .far{color:#dce9f6;font-weight:600}
+body:not([data-mode=play]) :is(#cargoHud,#cargoMark),body.riding :is(#cargoHud,#cargoMark){display:none}
+:is(#cargoHud,#cargoMark)[hidden]{display:none}

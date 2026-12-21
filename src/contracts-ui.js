@@ -9,7 +9,7 @@ const TYPES={cargo:'Kargo',signal:'Sinyal',demo:'Yıkım',defense:'Savunma'}
 const LEVELS={easy:'Kolay',medium:'Orta',hard:'Zor',extreme:'Çok zor'}
 const TRACK_NAMES={boost:['Takviye','Takviye kapasitesi ve dolum'],speed:['Hız','Azami hız ve ivme'],
  weapon:['Silah','Atış ve yapısal hasar'],shield:['Kalkan','Savunma ve enerji yedeği']}
-const sec=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('tr-TR')+' sn'
+const sec=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('tr-TR',{minimumFractionDigits:1})+' sn'
 const pct=v=>v==null?'–':'%'+(Math.round(v*10)/10).toLocaleString('tr-TR')
 const cr=v=>v.toLocaleString('tr-TR')+' Cr'
 const mult=v=>v.toFixed(2).replace('.',',')+'×'
@@ -119,6 +119,7 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
   const c=CONTRACTS.get(r.contractId),m=r.metrics??{}
   const rows=[]
   if(Number.isFinite(m.time))rows.push(['Süre',sec(m.time)])
+  if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push(['Ayak '+(i+1),sec(s)]))
   if(Number.isFinite(m.collateral))rows.push(['Yan hasar',pct(m.collateral)])
   if(Number.isFinite(m.destroyed))rows.push(['Hedef yıkımı',pct(m.destroyed)])
   if(Number.isFinite(m.shield))rows.push(['Kalan kalkan',pct(m.shield)])

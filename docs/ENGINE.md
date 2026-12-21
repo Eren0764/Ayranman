@@ -10,7 +10,7 @@ The game uses native ES modules and Three.js. The version suffix in a file name 
 | [invasion33.js](../src/invasion33.js) · [defense35.js](../src/defense35.js) | Invasion progression, reinforcements and relay defenses |
 | [carrier33.js](../src/carrier33.js) · [altitude36.js](../src/altitude36.js) | Meridian, altitude and collision rules |
 | [touch33.js](../src/touch33.js) · [gamepad32.js](../src/gamepad32.js) | Touch and controller input |
-| [contracts-balance.js](../src/contracts-balance.js) · [progress.js](../src/progress.js) · [contracts.js](../src/contracts.js) · [contracts-ui.js](../src/contracts-ui.js) | Solo contracts: tuning, saved credits and upgrades, the launcher registry with the `destructionEnabled` gate, and the contract board |
+| [contracts-balance.js](../src/contracts-balance.js) · [progress.js](../src/progress.js) · [contracts.js](../src/contracts.js) · [contracts-ui.js](../src/contracts-ui.js) · [cargo38.js](../src/cargo38.js) | Solo contracts: tuning, saved credits and upgrades, the launcher registry with the `destructionEnabled` gate, the contract board, and Cargo Run |
 | [build.mjs](../scripts/build.mjs) · [embed19.mjs](../scripts/embed19.mjs) | Bundle JavaScript, embed [models](../models/README.md), fonts, textures and notices |
 
 For the reasoning behind these systems and ways to reuse them, see [Design decisions](DECISIONS.md).
