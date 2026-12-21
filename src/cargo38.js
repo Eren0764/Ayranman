@@ -70,6 +70,47 @@ function beacon(color){
  return group
 }
 
+// Resolve a stop into a live point source: get(out,dt,ring) writes the
+// current world position (and tilts a ring with a boat deck). Shared by
+// Cargo Run and Signal Hunt.
+const tmpV=new V(),quat=new T.Quaternion(),scale=new V()
+export function trackStop(world,stop){
+ if(stop.kind==='spot'){const p=new V(stop.x,stop.y,stop.z);return {label:stop.label,get:out=>out.copy(p)}}
+ if(stop.kind==='tower')return {label:stop.label,get:out=>out.copy(world.tower())}
+ if(stop.kind==='pier')return {label:stop.label,get:out=>out.copy(world.pier())}
+ if(stop.kind==='meridian'){
+  const last=new V()
+  const local=stop.local&&new V(...stop.local)
+  return {label:stop.label,get:out=>{const p=world.meridian(local);if(p)last.copy(p);return out.copy(last)}}
+ }
+ if(stop.kind==='roof'){
+  // Keep the roof under the marker; if it falls, hold the old height so
+  // the pickup can still be taken by hovering over the footprint.
+  let y=world.roof(stop.x,stop.z)??stop.y,check=0
+  return {label:stop.label,get:(out,dt=0)=>{
+   if((check-=dt)<=0){check=.5;const now=world.roof(stop.x,stop.z);y=now!=null&&now>y-4?now:Math.max(y,stop.y-4)}
+   return out.set(stop.x,y,stop.z)
+  }}
+ }
+ // Boats: pin the point on the stern deck and follow the hull's matrix.
+ const deck=world.deck(stop.ship),last=new V()
+ if(deck)last.copy(deck.point)
+ return {label:stop.label,boat:true,get:(out,dt,ring)=>{
+  const part=deck?.part
+  if(part&&!part.loose&&!part.gone){
+   anchorPoint(part.matrix,deck.local,last)
+   if(ring){part.matrix.decompose(tmpV,quat,scale);ring.quaternion.copy(quat)}
+  }else{
+   // Sunk or broken: hover over the last known spot, clear of the water.
+   const ship=world.ship(stop.ship)
+   if(ship&&!deck)last.set(ship.x,ship.y+3,ship.z)
+   last.y=Math.max(last.y,world.sea()+3)
+   ring?.quaternion.identity()
+  }
+  return out.copy(last)
+ }}
+}
+
 export function createCargo({scene,camera,world,hooks={}}){
  const pickupMark=beacon(0xffbd52),dropMark=beacon(0x3dffa0)
  pickupMark.visible=dropMark.visible=false
@@ -86,43 +127,9 @@ export function createCargo({scene,camera,world,hooks={}}){
  const $=s=>hud.querySelector(s)
 
  let run=null
- const target=new V(),tmp=new V(),quat=new T.Quaternion(),scale=new V()
+ const target=new V(),tmp=new V()
 
- // Resolve a stop into a live point source.
- function locate(stop){
-  if(stop.kind==='tower')return {label:stop.label,get:out=>out.copy(world.tower())}
-  if(stop.kind==='pier')return {label:stop.label,get:out=>out.copy(world.pier())}
-  if(stop.kind==='meridian'){
-   const last=new V()
-   return {label:stop.label,get:out=>{const p=world.meridian();if(p)last.copy(p);return out.copy(last)}}
-  }
-  if(stop.kind==='roof'){
-   // Keep the roof under the marker; if it falls, hold the old height so
-   // the pickup can still be taken by hovering over the footprint.
-   let y=world.roof(stop.x,stop.z)??stop.y,check=0
-   return {label:stop.label,get:(out,dt=0)=>{
-    if((check-=dt)<=0){check=.5;const now=world.roof(stop.x,stop.z);y=now!=null&&now>y-4?now:Math.max(y,stop.y-4)}
-    return out.set(stop.x,y,stop.z)
-   }}
-  }
-  // Boats: pin the point on the stern deck and follow the hull's matrix.
-  const deck=world.deck(stop.ship),last=new V()
-  if(deck)last.copy(deck.point)
-  return {label:stop.label,boat:true,get:(out,dt,ring)=>{
-   const part=deck?.part
-   if(part&&!part.loose&&!part.gone){
-    anchorPoint(part.matrix,deck.local,last)
-    if(ring){part.matrix.decompose(tmp,quat,scale);ring.quaternion.copy(quat)}
-   }else{
-    // Sunk or broken: hover over the last known spot, clear of the water.
-    const ship=world.ship(stop.ship)
-    if(ship&&!deck)last.set(ship.x,ship.y+3,ship.z)
-    last.y=Math.max(last.y,world.sea()+3)
-    ring?.quaternion.identity()
-   }
-   return out.copy(last)
-  }}
- }
+ const locate=stop=>trackStop(world,stop)
  function activate(){
   const leg=run.legs[run.leg],stop=run.phase==='pickup'?leg.pickup:leg.drop
   run.spot=locate(stop);run.progress=0

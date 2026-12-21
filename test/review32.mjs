@@ -115,7 +115,7 @@ try{
  await page.setViewportSize({width:1280,height:720})
  await page.keyboard.press('Comma')
  await click('#s-tab-video')
- for(const preset of ['low','medium','high','ultra']){
+ for(const preset of ['potato','low','medium','high','ultra']){
    await click('[data-preset="'+preset+'"]')
    await tick(2)
    const video=(await options()).video

@@ -119,7 +119,7 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
   const c=CONTRACTS.get(r.contractId),m=r.metrics??{}
   const rows=[]
   if(Number.isFinite(m.time))rows.push(['Süre',sec(m.time)])
-  if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push(['Ayak '+(i+1),sec(s)]))
+  if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push([(c?.type==='signal'?'Kutu ':'Ayak ')+(i+1),sec(s)]))
   if(Number.isFinite(m.collateral))rows.push(['Yan hasar',pct(m.collateral)])
   if(Number.isFinite(m.destroyed))rows.push(['Hedef yıkımı',pct(m.destroyed)])
   if(Number.isFinite(m.shield))rows.push(['Kalan kalkan',pct(m.shield)])

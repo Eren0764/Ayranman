@@ -1,13 +1,16 @@
 import {padGuide32} from './gamepad32.js'
 const key='aegis.settings.32'
-const levels=['low','medium','high','ultra']
+const levels=['potato','low','medium','high','ultra']
+// Potato (lite) also draws straight to the screen without the lens pass
+// and pulls the view distance in behind denser fog.
 const presetValues={
- low:   [60,0,0,0,0,false,false],
- medium:[75,1,0,1,1,false,true],
- high:  [90,2,2,1,2,true,true],
- ultra: [100,3,4,2,2,true,true]
+ potato:[40,0,0,0,0,false,false,true],
+ low:   [60,0,0,0,0,false,false,false],
+ medium:[75,1,0,1,1,false,true,false],
+ high:  [90,2,2,1,2,true,true,false],
+ ultra: [100,3,4,2,2,true,true,false]
 }
-const fields=['resolution','shadows','aa','reflections','clouds','occlusion','bloom']
+const fields=['resolution','shadows','aa','reflections','clouds','occlusion','bloom','lite']
 function defaults(preset){
  return {preset,...Object.fromEntries(fields.map((n,i)=>[n,presetValues[preset][i]]))}
 }
@@ -19,7 +22,7 @@ const fresh=()=>({
 const by=id=>document.getElementById(id)
 const audioRows=[['master','Ana ses','Oyundaki tüm sesler'],['ambience','Ortam','Rüzgâr, su ve oyuncaklar'],['flight','Uçuş','Türbinler, hızlanma ve numaralar'],['effects','Efektler','Saldırılar, enkaz ve darbeler'],['ui','Arayüz','Menüler ve zırh kuşanma']]
 const selectOptions={
- resolution:[[100,'100%'],[90,'90%'],[75,'75%'],[60,'60%'],[50,'50%']],
+ resolution:[[100,'100%'],[90,'90%'],[75,'75%'],[60,'60%'],[50,'50%'],[40,'40%']],
  shadows:[[3,'Ultra'],[2,'Yüksek'],[1,'Düşük'],[0,'Kapalı']],
  aa:[[4,'4× MSAA'],[2,'2× MSAA'],[0,'Kapalı']],
  reflections:[[2,'Tam'],[1,'Azaltılmış'],[0,'Yalnızca gökyüzü']],
@@ -65,12 +68,12 @@ export function makeOptions({model,sound,graphics,muted,meter,before}){
   </div>
   <section id="s-video" role="tabpanel" aria-labelledby="s-tab-video">
     <div class="s-kicker">Kalite ayarı <span id="s-size"></span></div>
-    <div class="s-presets">${levels.map((p,i)=>'<button data-preset="'+p+'"><i style="--level:'+(i+1)+'"></i>'+({low:'Düşük',medium:'Orta',high:'Yüksek',ultra:'Ultra'}[p])+'</button>').join('')}</div>
+    <div class="s-presets">${levels.map((p,i)=>'<button data-preset="'+p+'"><i style="--level:'+(i+1)+'"></i>'+({potato:'Patates',low:'Düşük',medium:'Orta',high:'Yüksek',ultra:'Ultra'}[p])+'</button>').join('')}</div>
     <div class="s-pairs">
      ${select('resolution','Çizim ölçeği')}${select('shadows','Gölgeler')}
      ${select('aa','Kenar yumuşatma')}${select('reflections','Yansımalar')}
      ${select('clouds','Bulut ayrıntısı')}${check('occlusion','Temas gölgeleri')}
-     ${check('bloom','Parlama')}${check('meter','FPS sayacı')}
+     ${check('bloom','Parlama')}${check('lite','Patates modu','Çok eski bilgisayarlar için: kısa görüş mesafesi, efekt yok')}${check('meter','FPS sayacı')}
     </div>
     ${check('adaptive','Uyarlanır çözünürlük','Kare hızı uzun süre düşerse çizim ölçeğini azalt.')}
   </section>

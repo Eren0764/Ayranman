@@ -220,7 +220,7 @@ export async function makeView(canvas,video) {
   }))
   water.rotation.x=-Math.PI/2;water.position.y=-5.02;scene.add(water)
   const last=new V(1e5,0,0)
-  let ratio=1,renderScale=1,reflections=2,shadowInterval=.079,dirty=true,lastShadow=-Infinity
+  let ratio=1,renderScale=1,reflections=2,shadowInterval=.079,dirty=true,lastShadow=-Infinity,lite=false
   function sunset(value){
     dusk.value=+value
     weather.apply()
@@ -246,6 +246,12 @@ export async function makeView(canvas,video) {
     reflections=v.reflections;stamp=-Infinity
     reflected.setSize(384*(reflections||1),216*(reflections||1))
     fx.configure(v)
+    // Potato: a 1500 m view with fog thick enough to hide the cut; the
+    // sky shrinks to stay inside the far plane.
+    const was=lite;lite=!!v.lite
+    if(was&&!lite){weather.apply();dirty=true}
+    camera.far=lite?1500:4200;camera.updateProjectionMatrix()
+    skybox.scale.setScalar(lite?.45:1)
     const next=v.resolution/100
     if(renderScale!==next||ratio!==1){
       renderScale=next;ratio=1;resize()
@@ -261,6 +267,7 @@ export async function makeView(canvas,video) {
   function render(time,where,speed=0,turn=0,velocity){
     const updateShelter=dirty
     if(weather.update(time))dirty=true
+    if(lite&&scene.fog.density<.0024)scene.fog.density=.0024
     weather.hide()
     const uniforms=water.material.uniforms
     water.position.y=scene.userData.flood?.level??-5.02

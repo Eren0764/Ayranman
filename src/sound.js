@@ -805,6 +805,16 @@ export function audio(){
     setMuted(!muted)
     return !muted
   }
-  return {init,prepare,suit,update,impact,prime,shot,click,latch,toggle,trick,collapse,combat,
+  // A short synthesized sonar blip on the UI bus, so it follows the game's
+  // mute and volume. Each blip is one oscillator that stops itself.
+  function ping(freq=880,length=.09,level=.16,delay=0){
+    if(!ctx||!ui||!(freq>0)||!(length>0))return
+    const t=ctx.currentTime+Math.max(0,delay),o=ctx.createOscillator(),g=ctx.createGain()
+    o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*1.18,t+length)
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+length)
+    o.connect(g);g.connect(ui);o.start(t);o.stop(t+length+.03)
+    o.onended=()=>{o.disconnect();g.disconnect()}
+  }
+  return {init,prepare,suit,update,impact,prime,shot,click,latch,toggle,trick,collapse,combat,ping,
     getMix:()=>({...mix}),setMix,setMuted,get muted(){return muted}}
 }

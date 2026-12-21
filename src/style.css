@@ -410,3 +410,30 @@ body[data-mode=boot] #room37{display:none}
 #cargoMark .far{color:#dce9f6;font-weight:600}
 body:not([data-mode=play]) :is(#cargoHud,#cargoMark),body.riding :is(#cargoHud,#cargoMark){display:none}
 :is(#cargoHud,#cargoMark)[hidden]{display:none}
+/* Signal Hunt radar HUD */
+#signalHud{position:fixed;top:11vh;left:50%;z-index:4;transform:translateX(-50%);display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 14px;width:min(440px,90vw);padding:10px 14px;border:1px solid #d5e0ed30;border-top:3px solid var(--cyan);border-radius:4px;background:#08131dc4;color:#dce9f6;font:600 13px Type,Arial,sans-serif;pointer-events:none}
+#signalHud[hidden]{display:none}
+#signalHud strong{font:800 17px/1 Display,Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#f5fbff}
+#signalHud .count{color:var(--cyan);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+#signalHud .clock{font-variant-numeric:tabular-nums;color:#f5fbff}
+#signalHud .compass{grid-column:1/-1;position:relative;height:22px;border-radius:3px;overflow:hidden;background:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 10%),#ffffff08}
+#signalHud .compass .tick{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#f5fbff}
+#signalHud .wedge{position:absolute;top:2px;bottom:2px;transform:translateX(-50%);border-radius:3px;background:radial-gradient(closest-side,var(--cyan),#89e8ff00);transition:left .12s linear,width .3s}
+#signalHud .wedge.behind{opacity:.45}
+#signalHud .elev{font-size:11px;letter-spacing:.08em;color:#f5fbff;white-space:nowrap}
+#signalHud .signal{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+#signalHud .bar{flex:1;height:6px;border-radius:3px;background:#ffffff1c;overflow:hidden}
+#signalHud .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f8cff,var(--cyan),var(--gold),var(--hot))}
+#signalHud .state{min-width:58px;text-align:right;letter-spacing:.1em}
+#signalHud[data-band=COLD] .state{color:#8fb7ff}#signalHud[data-band=WARM] .state{color:var(--cyan)}
+#signalHud[data-band=HOT] .state{color:var(--gold)}#signalHud[data-band=LOCK] .state{color:#3dffa0}
+#signalHud .meter{grid-column:1/-1;height:4px;border-radius:2px;background:#ffffff1c;overflow:hidden}
+#signalHud .meter[hidden]{display:none}
+#signalHud .meter>i{display:block;height:100%;width:0;background:#3dffa0}
+#signalHud .split{grid-column:1/-1;font-style:normal;color:#3dffa0;opacity:0}
+#signalHud .radarTools{grid-column:1/-1;display:none;gap:8px;justify-content:flex-end}
+body[data-mode=pause] #signalHud{pointer-events:auto;left:auto;right:var(--pad);top:14vh;transform:none}
+body[data-mode=pause] #signalHud .radarTools{display:flex}
+#signalHud .radarTools button{white-space:nowrap;padding:4px 10px;border:1px solid #d5e0ed40;border-radius:3px;background:#b9daef0e;color:#dce9f6;font:600 12px Type,Arial,sans-serif}
+#signalHud .radarTools button:hover{background:#3c5269;color:#fff}
+body:not([data-mode=play]):not([data-mode=pause]) #signalHud,body.riding #signalHud{display:none}

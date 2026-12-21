@@ -114,9 +114,10 @@ export function optics(renderer){
    gl_FragColor.rgb+=.0105*(fract(412.219*sin(dot(gl_FragCoord.xy,vec2(71.3,124.1))))-.5);
  }`})
  let w=0,h=0
- let clouds=2
+ let clouds=2,direct=false
  function configure(v){
   const u=lens.uniforms
+  direct=!!v.lite
   u.bloomOn.value=v.bloom;u.contactOn.value=v.occlusion
   clouds=v.clouds;u.cloudsOn.value=clouds>0
   const samples=Math.min(renderer.capabilities.maxSamples,v.aa)
@@ -135,6 +136,8 @@ export function optics(renderer){
    main.setSize(w,h);glow.setSize(Math.ceil(w/4),Math.ceil(h/4));ping.setSize(glow.width,glow.height)
    texel.set(1/w,1/h)
   }
+  // Potato: one pass straight to the screen, tone mapped by the materials.
+  if(direct){renderer.setRenderTarget(null);renderer.render(scene,camera);return {...renderer.info.render}}
   lens.uniforms.speedLines.value=scene.userData.speedLines||0
   renderer.setRenderTarget(main);renderer.render(scene,camera)
   const info={...renderer.info.render}
