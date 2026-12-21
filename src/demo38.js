@@ -10,6 +10,7 @@ import * as T from 'three'
 import {BALANCE,CONTRACTS} from './contracts-balance.js'
 import {registerContractLauncher,setDestructionEnabled} from './contracts.js'
 import {evaluateRank} from './progress.js'
+import {reconcile} from './room-share.js'
 
 const V=T.Vector3
 
@@ -93,8 +94,14 @@ export function createDemo({scene,camera,world,hooks={}}){
   hud.innerHTML='<strong></strong><b class="clock"></b><span class="rank"></span>'+
    run.targets.map((_,i)=>bar('target t'+i,run.targets.length>1?'Hedef '+(i+1):'Hedef')).join('')+
    bar('collateral','Yan hasar')+
-   '<div class="demoTools"><button type="button" class="quit">Görevi bırak</button></div>'
+   (run.relay?'<span class="crew"></span>':'')+
+   '<div class="demoTools">'+(run.relay?'<button type="button" class="mute" aria-pressed="false">Uyarı sesi açık</button>':'')+
+   '<button type="button" class="quit">Görevi bırak</button></div>'
   $('strong').textContent=c.title
+  if(run.relay){
+   $('.quit').hidden=!run.relay.host
+   $('.mute').onclick=()=>{run.muted=!run.muted;$('.mute').textContent=run.muted?'Uyarı sesi kapalı':'Uyarı sesi açık';$('.mute').setAttribute('aria-pressed',String(run.muted))}
+  }
   for(const row of hud.querySelectorAll('.target')){
    const tick=document.createElement('b');tick.className='need';tick.style.left=c.targetPct+'%'
    row.querySelector('.track').append(tick)
@@ -109,12 +116,14 @@ export function createDemo({scene,camera,world,hooks={}}){
    const el=document.createElement('span');el.className='tag '+(s.target?'target':'keep');s.tag=el;return el}))
  }
 
- function start(id,{finish}){
+ // relay: the room's adapter (demo-net.js). The host measures as in solo;
+ // guests show the host's numbers. viewer: a late joiner, whose city already
+ // holds the room's hits, so nothing is restored and nothing moves.
+ function start(id,{finish,relay=null,viewer=false}){
   const c=CONTRACTS.get(id),site=DEMO_SITES[id]
   if(!c||!site)return false
   if(run)stop()
-  setDestructionEnabled(true)
-  world.restore()
+  if(!viewer){setDestructionEnabled(true);world.restore()}
   const lots=new Map(world.towers().map(t=>[t.id,t]))
   const make=(lotId,target)=>{
    const t=lots.get(lotId)
@@ -124,13 +133,14 @@ export function createDemo({scene,camera,world,hooks={}}){
    scene.add(s.ring,s.beacon)
    return s
   }
-  run={id,c,finish,time:0,poll:0,settle:-1,done:null,tick:0,collateral:0,
+  run={id,c,finish,time:0,poll:0,settle:-1,done:null,tick:0,collateral:0,relay,viewer:viewer||!!relay?.spectator,
+   follow:!!relay&&!relay.host,rank:null,muted:false,
    targets:site.targets.map(l=>make(l,true)),protected:site.protected.map(l=>make(l,false))}
   build(c)
   hud.hidden=tags.hidden=false
   const all=[...run.targets,...run.protected]
   const center=all.reduce((a,s)=>a.add(tmp.set(s.t.x,s.t.top*.45,s.t.z)),new V()).divideScalar(all.length)
-  world.vantage(new V(...site.view),center)
+  if(!viewer)world.vantage(new V(...site.view),center)
   hooks.onStart?.({id,targets:site.targets,protected:site.protected})
   draw()
   return true
@@ -145,7 +155,7 @@ export function createDemo({scene,camera,world,hooks={}}){
    const pct=destroyedPct(s.t,s.total)
    if(pct>s.pct+1e-6){
     s.flash=.7
-    if(run.tick<=0){world.ping?.(340,.07,.13);world.ping?.(250,.09,.1,.07);run.tick=.3}
+    if(run.tick<=0&&!run.muted){world.ping?.(340,.07,.13);world.ping?.(250,.09,.1,.07);run.tick=.3}
     hooks.onProtectedDamage?.({id:run.id,index:i,lot:s.t.id,pct,delta:pct-s.pct})
    }
    s.pct=Math.max(s.pct,pct)
@@ -162,6 +172,8 @@ export function createDemo({scene,camera,world,hooks={}}){
   const r=run
   r.time+=dt;r.poll-=dt;r.tick=Math.max(0,r.tick-dt)
   for(const s of [...r.targets,...r.protected])s.flash=Math.max(0,s.flash-dt)
+  // A guest never measures, clears or fails: it draws the host's numbers.
+  if(r.follow){draw();return}
   if(r.poll<=0){r.poll=POLL;measure()}
   if(exceeded(r.collateral,r.c)){
    const m={...metrics(),failed:true}
@@ -184,7 +196,8 @@ export function createDemo({scene,camera,world,hooks={}}){
  function draw(){
   const r=run,c=r.c
   $('.clock').textContent=fmt(r.done??r.time)
-  const rank=projectedRank(r.id,r.done??r.time,r.collateral)
+  const rank=r.follow&&r.rank?r.rank:projectedRank(r.id,r.done??r.time,r.collateral)
+  if(r.relay)$('.crew').textContent='Ekip: '+r.relay.crew
   $('.rank').textContent=rank==='FAILED'?'—':rank;$('.rank').dataset.rank=rank
   r.targets.forEach((s,i)=>{
    const row=$('.t'+i)
@@ -232,11 +245,31 @@ export function createDemo({scene,camera,world,hooks={}}){
   run=null
   hud.hidden=tags.hidden=true;hud.replaceChildren();tags.replaceChildren()
  }
- function cancel(){if(!run)return;const id=run.id;stop();hooks.onCancel?.({id})}
+ function cancel(){
+  if(!run)return
+  if(run.relay&&!run.viewer)run.relay.leave()
+  const id=run.id;stop();hooks.onCancel?.({id})
+ }
+ // Room guests: the host's snapshot is the truth for every bar and the rank.
+ function apply(s){
+  if(!run?.follow)return
+  s.targetPcts.forEach((v,i)=>{if(run.targets[i])run.targets[i].pct=v})
+  s.protectedPcts.forEach((v,i)=>{if(run.protected[i])run.protected[i].pct=v})
+  run.collateral=s.collateralPct;run.rank=s.projectedRank
+  run.time=reconcile(run.time,s.elapsedTime)
+ }
+ // The host saw a protected lot take damage: flash it, tick once.
+ function alert(i){
+  const s=run?.protected[i]
+  if(!s)return
+  s.flash=.7
+  if(!run.muted&&!run.viewer){world.ping?.(340,.07,.13);world.ping?.(250,.09,.1,.07)}
+ }
 
- return {start,update,cancel,
-  get active(){return !!run},
-  get state(){return run&&{id:run.id,time:run.time,done:run.done,collateral:run.collateral,
+ return {start,update,cancel,apply,alert,
+  get active(){return !!run},get relayed(){return !!run?.relay},
+  get state(){return run&&{id:run.id,time:run.time,done:run.done,collateral:run.collateral,rank:run.rank,viewer:run.viewer,follow:run.follow,
+   flashing:run.protected.map(s=>s.flash>0),muted:run.muted,
    targets:run.targets.map(s=>({lot:s.t.id,pct:s.pct,total:s.total})),
    protected:run.protected.map(s=>({lot:s.t.id,pct:s.pct,total:s.total}))}},
   get meshes(){return run?[...run.targets,...run.protected].flatMap(s=>[s.ring,s.beacon]):[]}}
@@ -244,9 +277,10 @@ export function createDemo({scene,camera,world,hooks={}}){
 
 // Register the three launchers. Ending or aborting the contract runs the
 // cleanup, which removes every ring, beacon, tag and the HUD.
-export function registerDemo(demo){
+// relayFor(id) returns the room's adapter, or null for a solo run.
+export function registerDemo(demo,{relayFor=()=>null}={}){
  return Object.keys(DEMO_SITES).map(id=>registerContractLauncher(id,({finish})=>{
-  if(!demo.start(id,{finish}))throw new Error('Demolition site missing '+id)
+  if(!demo.start(id,{finish,relay:relayFor(id)}))throw new Error('Demolition site missing '+id)
   return ()=>demo.cancel()
  }))
 }

@@ -6,7 +6,7 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const browser = process.argv.includes('--browser')
 const tests = (browser
   ? 'release34 sites34 altitude36 credits'
-  : 'stats harbor fleet17 defense35 tower20 invasion34 spires34 destruction-queue reflection-field rubble17 fracture29 collapse18 fleet33 contacts34 wreck34 carrier34 bridge-fall map23 architecture21 ruins settling interior panes facade32 gamepad32 vehicles21 attack34 gear32 fx32 deck33 carrier33 fracture motion32 airspace36 panels36 net37 rubble37 contracts38 cargo38 signal38 demo38 defense38').split(' ')
+  : 'stats harbor fleet17 defense35 tower20 invasion34 spires34 destruction-queue reflection-field rubble17 fracture29 collapse18 fleet33 contacts34 wreck34 carrier34 bridge-fall map23 architecture21 ruins settling interior panes facade32 gamepad32 vehicles21 attack34 gear32 fx32 deck33 carrier33 fracture motion32 airspace36 panels36 net37 rubble37 contracts38 cargo38 signal38 demo38 defense38 contract-net38 cargo-net38 signal-net38 demo-net38').split(' ')
 
 mkdirSync('artifacts', { recursive: true })
 process.env.AEGIS_TEST_OUT ??= 'artifacts'

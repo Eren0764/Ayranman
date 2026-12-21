@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {BALANCE,CONTRACTS} from './contracts-balance.js'
 import {registerContractLauncher} from './contracts.js'
+import {reconcile} from './room-share.js'
 
 const V=T.Vector3
 
@@ -38,6 +39,8 @@ export function applyLoad(kit,load){
  if(!load)return kit
  return {...kit,cruise:kit.cruise*load.speed,boost:kit.boost*load.speed,charge:kit.charge*load.drain}
 }
+// Seconds a room claim waits for the host before the meter empties.
+export const PENDING=2
 // Seconds to fill the capture meter, and how fast it drains out of range.
 export const CAPTURE={pickup:{landed:.8,hover:2},drop:{landed:.4,hover:1.25},decay:.6,
  landRadius:5.5,landHeight:3,hoverRadius:7,hoverSpeed:14}
@@ -119,9 +122,11 @@ export function createCargo({scene,camera,world,hooks={}}){
  const pod=new T.Mesh(new T.CapsuleGeometry(.2,.46,5,12),
   new T.MeshStandardMaterial({color:0x1c2836,emissive:0xffbd52,emissiveIntensity:1.1,metalness:.6,roughness:.35}))
  pod.position.set(0,1.42,.3);pod.name='Cargo pod'
+ // A teammate's pod in a room: same mesh, a little larger so it reads at range.
+ const remotePod=pod.clone();remotePod.scale.setScalar(1.6);remotePod.name='Teammate cargo pod'
  const hud=document.createElement('section'),mark=document.createElement('div')
  hud.id='cargoHud';mark.id='cargoMark';hud.hidden=mark.hidden=true
- hud.innerHTML='<strong></strong><span class="leg"></span><b class="clock"></b><span class="goal"></span><i class="meter"><i></i></i><em class="split"></em>'
+ hud.innerHTML='<strong></strong><span class="leg"></span><b class="clock"></b><span class="goal"></span><i class="meter"><i></i></i><em class="split"></em><span class="next"></span>'
  mark.innerHTML='<i class="arrow"></i><span class="label"></span><span class="far"></span>'
  document.body.append(hud,mark)
  const $=s=>hud.querySelector(s)
@@ -132,7 +137,9 @@ export function createCargo({scene,camera,world,hooks={}}){
  const locate=stop=>trackStop(world,stop)
  function activate(){
   const leg=run.legs[run.leg],stop=run.phase==='pickup'?leg.pickup:leg.drop
-  run.spot=locate(stop);run.progress=0
+  // In a room, cargo a carrier dropped waits where it fell.
+  const fell=run.relay&&run.phase==='pickup'&&run.fallback
+  run.spot=fell?locate({kind:'spot',x:fell[0],y:fell[1],z:fell[2],label:'Düşen kargo'}):locate(stop);run.progress=0;run.pending=0
   pickupMark.visible=run.phase==='pickup';dropMark.visible=run.phase==='drop'
  }
  function setCarry(on){
@@ -140,13 +147,15 @@ export function createCargo({scene,camera,world,hooks={}}){
   if(on)world.hero().add(pod);else pod.removeFromParent()
   world.retune()
  }
- function start(id,{finish}){
+ // relay: the room's adapter (cargo-net.js); captures then only ask the host.
+ // viewer: a late joiner watching, with no meter and no teleport.
+ function start(id,{finish,relay=null,viewer=false}){
   stop()
   const legs=CARGO_ROUTES[id]
   if(!legs)return false
-  world.begin()
+  if(!viewer)world.begin()
   run={id,contract:CONTRACTS.get(id),legs,leg:0,phase:'pickup',time:0,legStart:0,splits:[],progress:0,
-   carrying:false,finish,flash:0}
+   carrying:false,finish,flash:0,relay,viewer:viewer||!!relay?.spectator,carrier:null,fallback:null,carriers:[],pending:0}
   activate()
   hud.hidden=mark.hidden=false
   $('strong').textContent=run.contract.title
@@ -156,14 +165,46 @@ export function createCargo({scene,camera,world,hooks={}}){
  function stop(){
   if(!run)return
   const was=run
-  pod.removeFromParent()
+  pod.removeFromParent();remotePod.removeFromParent()
   run=null
   pickupMark.visible=dropMark.visible=false
   hud.hidden=mark.hidden=true
   world.retune()
   return was
  }
- function cancel(){const was=stop();if(was)hooks.onCancel?.({id:was.id,leg:was.leg,time:was.time})}
+ function cancel(){
+  if(run?.relay&&!run.viewer)run.relay.leave(run.carrying?world.hero().getWorldPosition(tmp).toArray():null)
+  const was=stop();if(was)hooks.onCancel?.({id:was.id,leg:was.leg,time:was.time})
+ }
+ // Room runs: the host's snapshot is the truth for leg, phase and carrier.
+ function apply(s){
+  if(!run?.relay)return
+  const phase=s.phase==='dropoff'?'drop':'pickup',fell=s.pickupFallbackPos
+  const moved=s.legIndex!==run.leg||phase!==run.phase||String(fell)!==String(run.fallback)
+  const cleared=s.splits.length>run.splits.length
+  run.leg=Math.min(s.legIndex,run.legs.length-1);run.phase=phase;run.fallback=fell;run.carrier=s.carrierPeerId
+  run.carriers=[...s.legCarriers]
+  if(cleared){
+   const n=s.splits.length,split=s.splits[n-1]
+   run.flash=2.4
+   $('.split').textContent=`Ayak ${n} · ${run.relay.nameOf(s.legCarriers[n-1])} · ${fmt(split)}`
+   $('.split').classList.toggle('fast',split<=run.contract.time.S/run.legs.length)
+  }
+  run.splits=[...s.splits];run.legStart=run.splits.reduce((a,b)=>a+b,0)
+  run.time=reconcile(run.time,s.elapsedTime)
+  if(moved)activate()
+  const mine=run.carrier!=null&&run.carrier===run.relay.self
+  if(mine!==run.carrying)setCarry(mine)
+ }
+ // The host's last leg: end like a solo run, with the room's metrics.
+ function complete(metrics){
+  const done=stop()
+  if(!done)return
+  hooks.onFinish?.({id:done.id,...metrics})
+  done.finish(metrics)
+ }
+ // Someone else got there first: empty the meter.
+ function deny(){if(run){run.pending=0;run.progress=0}}
 
  function update(dt,pilot){
   if(!run)return
@@ -175,6 +216,7 @@ export function createCargo({scene,camera,world,hooks={}}){
   active.userData.ring.scale.setScalar(1+.08*pulse)
   active.userData.light.material.opacity=.16+.1*pulse
   active.userData.capsule.rotation.y+=dt*1.4
+  if(run.relay){relayed(dt,pilot);return}
   const state=inRange(pilot,target)
   run.progress=stepCapture(run.progress,state,dt,run.phase)
   if(run.progress>=1){
@@ -202,11 +244,33 @@ export function createCargo({scene,camera,world,hooks={}}){
   draw(pilot)
   run.flash=Math.max(0,run.flash-dt)
  }
+ // A room run fills the meter only for who may act, then asks once and
+ // waits for the host; an unanswered claim lapses after PENDING seconds.
+ function relayed(dt,pilot){
+  const may=!run.viewer&&(run.phase==='pickup'||run.carrying)
+  if(run.pending>0){if((run.pending-=dt)<=0){run.pending=0;run.progress=0}}
+  else{
+   run.progress=stepCapture(run.progress,may?inRange(pilot,target):null,dt,run.phase)
+   if(may&&run.progress>=1){run.pending=PENDING;run.relay.claim(run.phase==='pickup'?'pickup':'dropoff',run.leg)}
+  }
+  // The host's own last delivery ends the run inside claim().
+  if(!run)return
+  // A teammate carrying wears the pod on its own Titan.
+  const root=run.carrier&&run.carrier!==run.relay.self?run.relay.rootOf(run.carrier):null
+  if(root){if(remotePod.parent!==root)root.add(remotePod);remotePod.position.copy(pod.position)}
+  else remotePod.removeFromParent()
+  draw(pilot)
+  run.flash=Math.max(0,run.flash-dt)
+ }
  function fmt(t){return (Math.round(t*10)/10).toLocaleString('tr-TR',{minimumFractionDigits:1})+' sn'}
  function draw(pilot){
   const leg=run.legs[run.leg],stop=run.phase==='pickup'?leg.pickup:leg.drop
   $('.leg').textContent=`Kargo ${run.leg+1}/${run.legs.length}`
-  $('.goal').textContent=run.phase==='pickup'?'Al: '+stop.label:'Taşı → '+stop.label
+  const fell=run.phase==='pickup'&&run.fallback
+  $('.goal').textContent=!run.relay?(run.phase==='pickup'?'Al: '+stop.label:'Taşı → '+stop.label)
+   :run.phase==='pickup'?'Al: '+(fell?'Düşen kargo':stop.label)
+   :run.carrying?'SEN → '+stop.label:run.relay.nameOf(run.carrier)+' taşıyor → '+stop.label
+  $('.next').textContent=run.relay&&run.leg+1<run.legs.length?'Sonraki alım: '+run.legs[run.leg+1].pickup.label:''
   $('.clock').textContent=fmt(run.time)
   $('.meter>i').style.width=(run.progress*100).toFixed(1)+'%'
   $('.split').style.opacity=Math.min(1,run.flash)
@@ -220,21 +284,24 @@ export function createCargo({scene,camera,world,hooks={}}){
   mark.classList.toggle('edge',!inside)
   mark.classList.toggle('drop',run.phase==='drop')
   mark.querySelector('.arrow').style.transform=`rotate(${Math.atan2(-y,x)}rad)`
-  mark.querySelector('.label').textContent=(run.phase==='pickup'?'AL':'BIRAK')+(run.progress>0?' · %'+Math.round(run.progress*100):'')
+  mark.querySelector('.label').textContent=(run.phase==='pickup'?'AL':run.relay&&!run.carrying?'HEDEF':'BIRAK')+(run.progress>0?' · %'+Math.round(run.progress*100):'')
   mark.querySelector('.far').textContent=Math.round(pilot.pos.distanceTo(target))+' m'
  }
- return {start,cancel,update,
+ return {start,cancel,update,apply,complete,deny,
+  get relayed(){return !!run?.relay},
   get active(){return !!run},get carrying(){return !!run?.carrying},
   get load(){return run?.carrying?CARGO_LOAD[run.id]:null},
-  get state(){return run&&{id:run.id,leg:run.leg,phase:run.phase,time:run.time,progress:run.progress,splits:[...run.splits],target:target.clone()}},
-  marks:{pickup:pickupMark,drop:dropMark,pod}}
+  get state(){return run&&{id:run.id,leg:run.leg,phase:run.phase,time:run.time,progress:run.progress,splits:[...run.splits],target:target.clone(),
+   carrier:run.carrier,pending:run.pending,viewer:run.viewer}},
+  marks:{pickup:pickupMark,drop:dropMark,pod,remotePod}}
 }
 
 // Register the three launchers. The board calls them; ending or aborting
 // the contract runs the cleanup, which removes every marker and the pod.
-export function registerCargo(cargo){
+// relayFor(id) returns the room's adapter, or null for a solo run.
+export function registerCargo(cargo,{relayFor=()=>null}={}){
  return Object.keys(CARGO_ROUTES).map(id=>registerContractLauncher(id,({finish})=>{
-  if(!cargo.start(id,{finish}))throw new Error('Cargo route missing '+id)
+  if(!cargo.start(id,{finish,relay:relayFor(id)}))throw new Error('Cargo route missing '+id)
   return ()=>cargo.cancel()
  }))
 }

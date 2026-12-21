@@ -2,6 +2,9 @@ import {pushBox} from './contacts27.js'
 import * as T from 'three'
 
 const V=T.Vector3, SEA=-5.02, END=1050
+// Where a live boat is t seconds after reset(): it sails 8 m/s and wraps at
+// ±END, so peers sharing a mission clock agree on every deck.
+export function boatX(base,direction,t,end=END){const span=2*end;return ((base+8*direction*t+end)%span+span)%span-end}
 const {sin,cos,abs,min,max,exp,PI,hypot}=Math
 const {smoothstep,clamp}=T.MathUtils
 
@@ -564,7 +567,16 @@ export function harbor(scene){
         for(const box of part.hit)pushBox(p,v,part.matrix,part.inverse,box)
     }
   }
-  return {update,reset,ray,damage,separate,carry,get stats(){
+  // Ease live boats onto the shared clock; jump only when far off.
+  function align(t,dt){
+    for(const ship of fleet){
+      if(!ship.hp)continue
+      let d=boatX(ship.base,ship.direction,t)-ship.x
+      if(d>END)d-=2*END;else if(d<-END)d+=2*END
+      ship.x+=abs(d)>30?d:d*(1-exp(-dt*2))
+    }
+  }
+  return {update,reset,ray,damage,separate,carry,align,get stats(){
     return {fleet:fleet.map(({id,x,y,z,hp,direction,express,parts})=>({id,x,y,z,hp,speed:hp?direction*8:0,express,
       visible:parts.filter(a=>!a.gone).length})),broken,spray:spray.active,wakes:wash.mesh.count}
   }}

@@ -12,6 +12,8 @@ export const FX_BURST=40,FX_WINDOW=1000,FX_RANGE=3000,BEAM_HOLD=.35,FX_KINDS=['p
 export const DAMAGE_BURST=30,DAMAGE_WINDOW=1000,DAMAGE_LOG=4000,DAMAGE_CHUNK=200,DAMAGE_RADIUS=80
 export const RACE_MIN=5,RACE_MAX=8,RACE_LIMIT=3600
 const HOST_ONLY=['dmg','dmgs','race','board']
+// Contract messages are checked and routed by contract-net.js, not here.
+const isContract=d=>typeof d?.t==='string'&&d.t.startsWith('contract:')
 const {exp,atan2,sin,cos,floor,abs,hypot}=Math
 
 export const roomCode=(rand=Math.random)=>String(floor(rand()*1e4)).padStart(4,'0')
@@ -103,9 +105,9 @@ export const turnToward=(a,b,t)=>a+atan2(sin(b-a),cos(b-a))*t
 // A room step that has not finished in this time is reported as failed.
 export const CONNECT_TIMEOUT=15000
 const NO_SERVER='Oda sunucusuna ulaşılamıyor · internet bağlantısını kontrol et'
-export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
+export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHero,onStatus=()=>{},onChat=()=>{},onPeers=()=>{},onFire=()=>{},onDamage=()=>{},onRace=()=>{},onBoard=()=>{},onContract=()=>{},acceptDamage=()=>true,onMember=()=>{},onRole=()=>{},suitCount=256,Peer,now=()=>Date.now()}={}){
   let peer=null,host=false,me='',clock=0,tries=0,code='',name='',quiet=false
-  const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map()
+  const conns=new Map(),remotes=new Map(),names=new Map(),said=new Map(),fired=new Map(),acted=new Map()
   let aim=null,beaming=false,race='',results=new Map()
   const broke=new Map(),history=[]
   const status=s=>onStatus(s)
@@ -167,7 +169,8 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     broadcast({t:'board',race,rows})
     onBoard(rows)
   }
-  function leave(){
+  function leave(why='leave'){
+    const was=peer&&me?(host?'host':'client'):'solo'
     for(const c of conns.values())c.close()
     conns.clear()
     peer?.destroy();peer=null;host=false;me='';race='';results=new Map();history.length=0
@@ -175,6 +178,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     for(const id of new Set([...remotes.keys(),...names.keys()]))drop(id)
     quiet=false
     onPeers()
+    if(was!=='solo')onRole('solo','',why)
   }
   const count=()=>status(`Oda ${code} · ${conns.size+1} pilot`)
   // A guest may post CHAT_BURST lines per CHAT_WINDOW and FX_BURST weapon
@@ -193,8 +197,10 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       for(const [id,n] of names)if(id!==conn.peer)conn.send({t:'hi',id,name:n})
       // Late joiners rebuild the damaged city from the host's log.
       for(let i=0;i<history.length;i+=DAMAGE_CHUNK)conn.send({t:'dmgs',list:history.slice(i,i+DAMAGE_CHUNK)})
+      onMember(conn.peer,true)
     })
     conn.on('data',d=>{
+      if(isContract(d)){if(allowed(conn.peer,acted,FX_BURST,FX_WINDOW))onContract(d,conn.peer);return}
       // The host trusts the channel, not the claimed id.
       const m=Array.isArray(d)?unpack(d,suitCount):unpackMessage(d)
       if(!m)return
@@ -210,14 +216,15 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       }
       if(m.t==='dmg'){
         if(!allowed(m.id,broke,DAMAGE_BURST,DAMAGE_WINDOW))return
-        const e=unpackDamage(m);remember(e);onDamage(e);broadcast(e,conn.peer);return
+        const e=unpackDamage(m);if(!acceptDamage(e,conn.peer))return
+        remember(e);onDamage(e);broadcast(e,conn.peer);return
       }
       if(m.t==='lap'){if(m.race===race)record(m.id,m.time);return}
       if(m.t)return // only the host announces departures, damage logs, races and boards
       apply(m)
       broadcast(pack(m.id,m,m.yaw,m.fly,m.suit),conn.peer)
     })
-    const gone=()=>{if(conns.delete(conn.peer)){drop(conn.peer);broadcast({t:'bye',id:conn.peer});if(peer)count()}}
+    const gone=()=>{if(conns.delete(conn.peer)){drop(conn.peer);acted.delete(conn.peer);onMember(conn.peer,false);broadcast({t:'bye',id:conn.peer});if(peer)count()}}
     conn.on('close',gone);conn.on('error',gone)
   }
   function fail(e){
@@ -225,7 +232,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
     status(t==='peer-unavailable'?`Oda ${code} bulunamadı`
       :t==='browser-incompatible'?'Bu tarayıcı oda açamıyor · Chrome, Edge ya da Firefox dene'
       :'Bağlantı kurulamadı · '+(t||e?.message||'hata'))
-    leave()
+    leave('error')
   }
 
   async function create(nick){
@@ -235,7 +242,7 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       code=roomCode()
       status(`Oda ${code} açılıyor…`)
       const p=peer=new P(PREFIX+code,{debug:0})
-      p.on('open',id=>{if(p!==peer)return;me=id;host=true;count()})
+      p.on('open',id=>{if(p!==peer)return;me=id;host=true;count();onRole('host',id)})
       wait(()=>{if(p===peer&&!me){status(NO_SERVER);leave()}},CONNECT_TIMEOUT)
       p.on('connection',c=>{if(p===peer)accept(c)})
       p.on('error',e=>{
@@ -264,13 +271,14 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       if(p!==peer)return
       me=id
       const conn=p.connect(PREFIX+c,{serialization:'json'})
-      conn.on('open',()=>{conns.set(conn.peer,conn);conn.send({t:'hi',name});status(`Oda ${c} için bağlandın`);onPeers()})
+      conn.on('open',()=>{conns.set(conn.peer,conn);conn.send({t:'hi',name});status(`Oda ${c} için bağlandın`);onPeers();onRole('client',me)})
       conn.on('data',d=>{
         if(Array.isArray(d)){const m=unpack(d,suitCount);if(m)apply(m);return}
+        if(isContract(d)){onContract(d,'host');return}
         // Pilot messages name their sender; host messages (damage, races, boards) need not.
         const m=unpackMessage(d);if(m&&(validId(m.id)||HOST_ONLY.includes(m.t)))message(m)
       })
-      conn.on('close',()=>{if(p===peer){status(`Oda ${c} kapandı`);leave()}})
+      conn.on('close',()=>{if(p===peer){status(`Oda ${c} kapandı`);leave('host_left')}})
     })
     p.on('error',e=>{if(p===peer)fail(e)})
   }
@@ -306,6 +314,12 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
   }
   // Host only: forget the log after restoring the city locally.
   function forgetDamage(){history.length=0}
+  // A contract message to one guest, or to the whole room (a guest's only peer is the host).
+  function sendContract(m,to){
+    if(!peer||!me)return
+    if(to)conns.get(to)?.open&&conns.get(to).send(m)
+    else broadcast(m)
+  }
   // Host only: start a race over the given gates for everyone in the room.
   function startRace(gates){
     if(!host||!me)return false
@@ -345,6 +359,6 @@ export function createRoom(scene,{wait=(f,ms)=>setTimeout(f,ms).unref?.(),makeHe
       if(visible)r.hero.update(dt,{time,suit:m.suit,fly:+m.fly})
     }
   }
-  return {create,join,leave,update,say,peers,pulse,beam,damage,forgetDamage,startRace,finish,remotes,history,
-    get code(){return code},get host(){return host},get connected(){return conns.size>0},get name(){return name}}
+  return {create,join,leave,update,say,peers,pulse,beam,damage,forgetDamage,sendContract,startRace,finish,remotes,history,
+    get id(){return me},get code(){return code},get host(){return host},get connected(){return conns.size>0},get name(){return name}}
 }

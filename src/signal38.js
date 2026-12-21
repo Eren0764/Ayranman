@@ -7,7 +7,8 @@
 import * as T from 'three'
 import {CONTRACTS} from './contracts-balance.js'
 import {registerContractLauncher} from './contracts.js'
-import {trackStop} from './cargo38.js'
+import {trackStop,PENDING} from './cargo38.js'
+import {reconcile} from './room-share.js'
 
 const V=T.Vector3
 const roof=(lot,x,z,y,label)=>({kind:'roof',lot,x,z,y,label})
@@ -102,7 +103,7 @@ export function createSignal({scene,camera,world,hooks={}}){
  hud.innerHTML='<strong></strong><span class="count"></span><b class="clock"></b>'+
   '<div class="compass"><i class="wedge"></i><i class="tick"></i></div>'+
   '<div class="signal"><i class="bar"><i></i></i><span class="elev"></span><span class="state"></span></div>'+
-  '<i class="meter"><i></i></i><em class="split"></em>'+
+  '<i class="meter"><i></i></i><em class="split"></em><span class="team"></span>'+
   '<div class="radarTools"><button type="button" class="mute" aria-pressed="false">Ses açık</button><button type="button" class="quit">Görevi bırak</button></div>'
  document.body.append(hud)
  const $=s=>hud.querySelector(s)
@@ -113,16 +114,21 @@ export function createSignal({scene,camera,world,hooks={}}){
  let run=null
  const look=new V(),tmp=new V()
 
- function start(id,{finish}){
+ // relay: the room's adapter (signal-net.js); a full meter then asks the host.
+ // viewer: a late joiner watching, with no radar, pings or meter.
+ function start(id,{finish,relay=null,viewer=false}){
   stop()
   const sites=SIGNAL_SITES[id]
   if(!sites)return false
-  world.begin()
+  if(!viewer)world.begin()
   const boxes=sites.map(site=>{const mesh=dataBox();scene.add(mesh);return {site,mesh,spot:trackStop(world,site),pos:new V(),done:false}})
   run={id,contract:CONTRACTS.get(id),radius:SIGNAL_RADIUS[id],boxes,time:0,splits:[],progress:0,target:-1,
-   locked:false,ping:0,flash:0,finish,strength:0}
+   locked:false,ping:0,flash:0,finish,strength:0,relay,viewer:viewer||!!relay?.spectator,pending:0,scans:[]}
   for(const b of boxes)b.spot.get(b.pos,0)
   hud.hidden=false
+  if(run.viewer)hud.dataset.view='1';else delete hud.dataset.view
+  $('.quit').hidden=!!relay&&!relay.host
+  $('.team').textContent=relay?'Avcılar: '+relay.hunters:''
   $('strong').textContent=run.contract.title
   hooks.onStart?.({id,boxes:boxes.length})
   return true
@@ -134,7 +140,38 @@ export function createSignal({scene,camera,world,hooks={}}){
   run=null;hud.hidden=true
   return was
  }
- function cancel(){const was=stop();if(was)hooks.onCancel?.({id:was.id,scanned:was.splits.length,time:was.time})}
+ function cancel(){
+  if(run?.relay&&!run.viewer)run.relay.leave()
+  const was=stop();if(was)hooks.onCancel?.({id:was.id,scanned:was.splits.length,time:was.time})
+ }
+ // Room runs: the host's snapshot says which boxes are done and by whom.
+ function apply(s){
+  if(!run?.relay)return
+  run.boxes.forEach((b,k)=>{
+   if(b.done||(s.scannedMask&(1<<k))===0)return
+   b.done=true
+   if(!run.viewer){world.spark?.(b.pos);world.ping?.(990,.09,.2);world.ping?.(1480,.14,.2,.1)}
+   // A teammate took the box this pilot was on: empty the meter, retarget.
+   if(run.target===k){run.target=-1;run.progress=0;run.pending=0;run.locked=false}
+  })
+  if(s.splits.length>run.scans.length){
+   const x=s.splits.at(-1),who=x.peerId===run.relay.self?'Sen':x.peerName||'Pilot'
+   run.flash=2.2
+   $('.split').textContent=`Kutu ${s.splits.length}/${run.boxes.length} · ${who} · ${fmt(x.time)}`
+  }
+  run.scans=s.splits
+  run.time=reconcile(run.time,s.elapsedTime)
+  $('.team').textContent='Avcılar: '+run.relay.hunters
+ }
+ // The host's last box: end like a solo run, with the room's metrics.
+ function complete(metrics){
+  const was=stop()
+  if(!was)return
+  hooks.onFinish?.({id:was.id,...metrics})
+  was.finish(metrics)
+ }
+ // The host says this box is taken: drop the meter if it was ours.
+ function deny(i){if(run&&run.target===i){run.progress=0;run.pending=0}}
 
  function update(dt,pilot){
   if(!run)return
@@ -145,6 +182,7 @@ export function createSignal({scene,camera,world,hooks={}}){
   }
   const done=run.boxes.map(b=>b.done)
   const i=nearest(pilot.pos,run.boxes.map(b=>b.pos),done)
+  if(i<0)return // a room run waiting for the host's finish
   if(i!==run.target){run.target=i;run.progress=0;run.locked=false}
   const box=run.boxes[i],d=pilot.pos.distanceTo(box.pos)
   const strength=run.strength=signalStrength(d,run.radius)
@@ -164,8 +202,16 @@ export function createSignal({scene,camera,world,hooks={}}){
     r.scale.setScalar(1+phase*5)
    })
   })
-  run.progress=stepScan(run.progress,inside,dt)
-  if(run.progress>=1){
+  if(run.relay){
+   // Fill, ask once, wait; an unanswered claim lapses after PENDING.
+   if(run.viewer)run.progress=0
+   else if(run.pending>0){if((run.pending-=dt)<=0){run.pending=0;run.progress=0}}
+   else{
+    run.progress=stepScan(run.progress,inside,dt)
+    if(run.progress>=1){run.pending=PENDING;run.relay.claim(i);if(!run)return}
+   }
+  }else run.progress=stepScan(run.progress,inside,dt)
+  if(!run.relay&&run.progress>=1){
    box.done=true
    const split=run.time-(run.splits.reduce((a,b)=>a+b,0))
    run.splits.push(split)
@@ -186,7 +232,7 @@ export function createSignal({scene,camera,world,hooks={}}){
   run.ping-=dt
   if(run.ping<=0){
    run.ping=pingInterval(strength)
-   if(pingsOn&&strength>0)world.ping?.(520+620*strength,.07,.07+.08*strength)
+   if(pingsOn&&strength>0&&!run.viewer)world.ping?.(520+620*strength,.07,.07+.08*strength)
   }
   draw(pilot,box,state,strength)
   run.flash=Math.max(0,run.flash-dt)
@@ -215,18 +261,20 @@ export function createSignal({scene,camera,world,hooks={}}){
   $('.meter>i').style.width=(run.progress*100).toFixed(1)+'%'
   $('.split').style.opacity=Math.min(1,run.flash)
  }
- return {start,cancel,update,
-  get active(){return !!run},
+ return {start,cancel,update,apply,complete,deny,
+  get active(){return !!run},get relayed(){return !!run?.relay},
   get state(){return run&&{id:run.id,target:run.target,progress:run.progress,strength:run.strength,splits:[...run.splits],
+   time:run.time,pending:run.pending,viewer:run.viewer,scans:run.scans.map(x=>({...x})),
    boxes:run.boxes.map(b=>({pos:b.pos.clone(),done:b.done,label:b.site.label}))}},
   get meshes(){return run?run.boxes.map(b=>b.mesh):[]},
   get pings(){return pingsOn},
   toggleMute(){$('.mute').onclick();return pingsOn}}
 }
 
-export function registerSignal(signal){
+// relayFor(id) returns the room's adapter, or null for a solo run.
+export function registerSignal(signal,{relayFor=()=>null}={}){
  return Object.keys(SIGNAL_SITES).map(id=>registerContractLauncher(id,({finish})=>{
-  if(!signal.start(id,{finish}))throw new Error('Signal sites missing '+id)
+  if(!signal.start(id,{finish,relay:relayFor(id)}))throw new Error('Signal sites missing '+id)
   return ()=>signal.cancel()
  }))
 }

@@ -42,7 +42,7 @@ function best(c,rec){
  return 'En iyi: '+parts.join(' · ')+' · '+rec.clears+' kez'
 }
 
-export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
+export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch,netRole=()=>'solo'}={}){
  const board=document.getElementById('contractBoard'),end=document.getElementById('contractEnd')
  let tab='contracts',filter='all',resetArmed=false,last=null
  closeOutside(board);closeOutside(end)
@@ -61,13 +61,15 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
    tab==='contracts'?contracts(s):upgrades(s))
  }
  function contracts(s){
-  const list=BALANCE.contracts.filter(c=>filter==='all'||c.type===filter)
+  const list=BALANCE.contracts.filter(c=>filter==='all'||c.type===filter),role=netRole()
   return el('div',{class:'boardBody'},
+   role==='solo'?null:el('p',{class:'boardNet','data-role':role,role:'status',
+    text:role==='host'?'Oda kurucusu — görevleri sen başlatırsın':'Oda kurucusunun görev başlatması bekleniyor'}),
    el('div',{class:'boardPills',role:'group','aria-label':'Kategori'},
     ...[['all','Tümü'],...Object.entries(TYPES)].map(([id,label])=>
      el('button',{type:'button','aria-pressed':String(filter===id),text:label,onclick:()=>{click?.();filter=id;render()}}))),
    el('ul',{class:'boardCards'},...list.map(c=>{
-    const rec=s.records[c.id],ready=hasContractLauncher(c.id)
+    const rec=s.records[c.id],ready=hasContractLauncher(c.id),allowed=ready&&canLaunch(c.id)
     return el('li',{class:'contract'+(ready?'':' soon'),'data-type':c.type},
      el('div',{class:'cardTop'},
       el('span',{class:'tag',text:TYPES[c.type]}),
@@ -79,9 +81,9 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
      el('footer',{},
       el('span',{class:'pay',text:cr(c.base)}),
       el('small',{text:best(c,rec)}),
-      el('button',{type:'button',disabled:!ready,text:ready?'Başlat':'Yakında',
-       title:ready?'':'Bir sonraki güncellemede hazır',
-       onclick:()=>{if(!ready||!canLaunch(c.id))return;click?.();board.close();onLaunch?.(c.id);launchContract(c.id)}})))
+      el('button',{type:'button',disabled:!allowed,text:!ready?'Yakında':role==='client'?'Kurucu başlatır':allowed?'Başlat':'Yalnız tek kişilik',
+       title:!ready?'Bir sonraki güncellemede hazır':role==='host'&&!allowed?'Çok oyunculu eşitleme yakında':'',
+       onclick:()=>{if(!allowed||!canLaunch(c.id))return;click?.();board.close();onLaunch?.(c.id);launchContract(c.id)}})))
    })))
  }
  function upgrades(s){
@@ -119,7 +121,7 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
   const c=CONTRACTS.get(r.contractId),m=r.metrics??{}
   const rows=[]
   if(Number.isFinite(m.time))rows.push(['Süre',sec(m.time)])
-  if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push([(c?.type==='signal'?'Kutu ':'Ayak ')+(i+1),sec(s)]))
+  if(Array.isArray(m.splits))m.splits.forEach((s,i)=>rows.push([(c?.type==='signal'?'Kutu ':'Ayak ')+(i+1),sec(s)+((m.legNames??m.scanNames)?.[i]?' · '+(m.legNames??m.scanNames)[i]:'')]))
   if(Number.isFinite(m.collateral))rows.push(['Yan hasar',pct(m.collateral)])
   if(Array.isArray(m.targets)&&m.targets.length>1)m.targets.forEach((v,i)=>rows.push(['Hedef '+(i+1),pct(v)]))
   else if(Number.isFinite(m.destroyed))rows.push(['Hedef yıkımı',pct(m.destroyed)])
@@ -145,18 +147,26 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch}={}){
     el('div',{},el('dt',{text:'Yeni bakiye'}),el('dd',{text:cr(r.credits)}))),
    el('div',{class:'endActions'},
     el('button',{type:'button',text:'Kapat',onclick:()=>end.close()}),
-    el('button',{type:'button',class:'primary',text:'Tekrar dene',disabled:!hasContractLauncher(r.contractId),
+    el('button',{type:'button',class:'primary',text:netRole()==='client'?'Kurucu başlatır':'Tekrar dene',disabled:!hasContractLauncher(r.contractId)||!canLaunch(r.contractId),
      onclick:()=>launch(r.contractId)}),
-    next&&hasContractLauncher(next)?el('button',{type:'button',class:'primary',text:'Sonraki sektör',onclick:()=>launch(next)}):null))
+    next&&hasContractLauncher(next)&&canLaunch(next)?el('button',{type:'button',class:'primary',text:'Sonraki sektör',onclick:()=>launch(next)}):null))
   if(!end.open)end.showModal()
  }
  onContractEnd(r=>{if(r&&!r.aborted&&r.payout)summary(r);onChange?.()})
 
  return {
   get open(){return board.open||end.open},
+  refresh(){if(board.open)render()},
   show(){if(board.open)return;click?.();render();board.showModal();board.scrollTop=0},
   close(){if(board.open)board.close()},
   summary,
   get last(){return last}
  }
+}
+
+// A small pill for a pilot who joined a room mid-contract. text null hides it.
+export function waitPill(){
+ const e=el('output',{id:'contractWait',role:'status',hidden:true})
+ document.body.append(e)
+ return text=>{e.textContent=text??'';e.hidden=!text}
 }

@@ -314,6 +314,7 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #room37 #roomName{grid-column:1/-1;letter-spacing:.06em;font-size:1em;text-align:left;padding:0 10px;text-transform:none}
 #room37 #roomRace{grid-column:1/-1;color:#160f09;background:linear-gradient(112deg,#ffdb8d,#ffb43e 68%,#ff962d);border-color:#ffdb85}
 #room37 #roomRace:is(:hover,:focus-visible){background:#ffde94}
+#room37 #roomLeave{grid-column:1/-1}
 #roomPeers{grid-column:1/-1;margin:0;padding:0;list-style:none;display:grid;gap:4px;max-height:21vh;overflow:auto}
 #roomPeers li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0 3px 10px;border-left:2px solid var(--cyan);background:#08131d9e;text-transform:none;overflow:hidden}
 #roomPeers span{overflow:hidden;text-overflow:ellipsis}
@@ -498,3 +499,13 @@ body[data-mode=pause] #defenseHud .defenseTools{display:flex}
 #defenseBoss .fill{background:linear-gradient(90deg,#ff3b30,#ff8a3d)}
 :is(#defenseHud,#defenseBoss)[hidden]{display:none}
 body:not([data-mode=play]):not([data-mode=pause]) :is(#defenseHud,#defenseBoss),body[data-mode=pause] #defenseBoss,body.riding :is(#defenseHud,#defenseBoss){display:none}
+/* Contracts in a room */
+#contractBoard .boardNet{margin:0 0 10px;padding:7px 11px;border-left:3px solid var(--cyan);border-radius:3px;background:#89e8ff14;color:#dce9f6;font:600 12.5px Type,Arial,sans-serif;letter-spacing:.04em}
+#contractBoard .boardNet[data-role=client]{border-left-color:var(--gold);background:#ffc05814}
+#contractWait{position:fixed;top:2.4vh;left:50%;z-index:4;transform:translateX(-50%);padding:6px 14px;border:1px solid #ffc05866;border-radius:999px;background:#08131dcc;color:var(--gold);font:600 12px Type,Arial,sans-serif;letter-spacing:.06em;pointer-events:none}
+#contractWait[hidden],body:not([data-mode=play]):not([data-mode=pause]) #contractWait{display:none}
+#cargoHud .next{grid-column:1/-1;font-size:11px;letter-spacing:.06em;color:#b6cadd}
+#cargoHud .next:empty{display:none}
+#signalHud .team{grid-column:1/-1;font-size:11px;letter-spacing:.06em;color:#b6cadd}
+#signalHud .team:empty{display:none}
+#signalHud[data-view] :is(.compass,.signal,.meter,.radarTools){display:none}
