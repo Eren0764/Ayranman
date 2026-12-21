@@ -36,6 +36,7 @@
   <div class="tools">
    <button id="settingsOpen" title="Ayarlar [,]" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
    <button id="pauseSettings" class="paused" title="Ayarlar [,]" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+   <button id="contracts" title="Kontratlar [0]" aria-label="Kontratlar" aria-haspopup="dialog" aria-controls="contractBoard"><svg aria-hidden="true"><use href="#i-badge"/></svg><span>Kontratlar</span></button>
    <button id="stats" title="İstatistikler" aria-label="İstatistikler" aria-haspopup="dialog" aria-controls="statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>İstatistikler</span></button>
    <button id="lightMode" title="Şehir ışığı [N] · Otomatik, kalkış güvertesinde gün batımını seçer" aria-label="Şehir ışığı · Otomatik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 20h12M6 14a6 6 0 0 1 12 0M12 2v3M4 5l2 2M1 12l2 .4M20 5l-2 2m5 5-2 .4"/></svg><span>Otomatik</span></button>
    <button type="button" id="weatherMode" title="Hava durumu [O] · Otomatik" aria-label="Hava durumu · Otomatik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16h11a4 4 0 0 0 .1-8 6.1 6.1 0 0 0-11.45 1A3.55 3.55 0 0 0 7 16Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg><span>Hava</span></button>
@@ -178,6 +179,8 @@
  </div>
 </dialog>
 <dialog id="settings32" aria-labelledby="s-title"></dialog>
+<dialog id="contractBoard" class="board" aria-labelledby="boardTitle"></dialog>
+<dialog id="contractEnd" class="board" aria-labelledby="endTitle"></dialog>
 <dialog id="statistics" aria-labelledby="statsTitle">
  <div class="logTop">
   <h2 id="statsTitle">İstatistikler</h2>

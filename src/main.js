@@ -42,6 +42,9 @@ import {createRoom,raceRoute,DAMAGE_LOG} from './net37.js'
 import {roomUI} from './room37-ui.js'
 import {remoteFx} from './fx37.js'
 import {tr} from './tr.js'
+import {getSuitMultipliers,tuneKit} from './progress.js'
+import {isDestructionEnabled,abortActiveContract} from './contracts.js'
+import {contractBoard} from './contracts-ui.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -163,6 +166,8 @@ async function launch(){
     if(document.pointerLockElement===canvas)document.exitPointerLock()
   }})
  const stats=createStats({pos,vel,city,actions,blocks,enabled:!stepping,click:()=>sound.click()})
+ // Contracts and upgrades. Upgrades retune the current suit at once.
+ const contractsBoard=contractBoard({click:()=>sound.click(),onChange:()=>{kit=tuneKit(suits[suit],getSuitMultipliers())}})
  const acro=flightMoves(sound)
  let boostLift=0,flightAngle=0,roofTone=0
  function overview(on){
@@ -233,7 +238,7 @@ async function launch(){
    if(mode!=='home')return
    lockSuit()
    if(!init){sound.init();sound.click();poseFlash=1}
-   suit=(n+suits.length)%suits.length;kit=suits[suit]
+   suit=(n+suits.length)%suits.length;kit=tuneKit(suits[suit],getSuitMultipliers())
    hero.setSuit(suit);bay.select(suit);fx.tint(suit?kit.color:null,kit);sound.suit(suit)
    if(by('boostStat')){
      by('boostStat').textContent=Math.round(kit.boost*3.6)
@@ -290,11 +295,13 @@ async function launch(){
  })
  carrier=carrier33(scene,{notify,ground:land.ground,lots:city.lots,roof:(o,d,l)=>blocks.ray(o,d,l),
    collapse:(p,r,d,lot)=>{
+     if(!isDestructionEnabled())return 0
      const n=blocks.damage(p,r,d,{id:lot.id},true)
      if(n){hitCount+=n;view.shadow();debris.hit(p,up,1.3)}
      return n
    },
    surface:(p,r,d)=>{
+     if(!isDestructionEnabled())return 0
      const n=land.damage(p,r)+city.damage(p,r,d)
      if(n){hitCount+=n;view.shadow()}
      return n
@@ -311,17 +318,21 @@ async function launch(){
    impact:p=>{if(p.distanceToSquared(pos)<430**2)sound.impact(true)},
    wall:(o,d,l,r)=>trace(o,d,l,r,true,true,true),
    hurt:(n,d)=>actions.hurt(n,d),crater:(p,r,d)=>breakAt(p,r,d,true,'invasion'),
-   touchdown:(p,d)=>{city.roadCut(p,5.6);city.damage(p,5.4,d);alarm(p,36)},
+   touchdown:(p,d)=>{if(isDestructionEnabled()){city.roadCut(p,5.6);city.damage(p,5.4,d)}alarm(p,36)},
    boom:(p,n,s)=>debris.hit(p,n,s),cue:name=>sound.combat(name)})
  function breakAt(p,r,d,continuous=false,source='',contact=null){
    alarm(p,27+r)
    // A hit replayed from another pilot breaks only the shared city, not the
    // carrier, invasion or deck fight, which each player runs locally.
    const remote=source==='remote'
-   if(!remote&&source!=='invasion'&&source!=='carrier')room.damage(p,r,d,continuous)
+   // A contract that turns destruction off still lets hits reach enemies, but
+   // the city stays whole and nothing is sent to the room.
+   const build=remote||isDestructionEnabled()
+   if(build&&!remote&&source!=='invasion'&&source!=='carrier')room.damage(p,r,d,continuous)
    const extra=remote?0:(source==='carrier'?0:carrier.damage(p,r,d))+
      (remote||source==='invasion'||!invasion.active?0:invasion.damage(p,r,d,contact))+
      (!remote&&deckFight.active?deckFight.damage(p,r,d):0)
+   if(!build)return extra
    const objects=works30.damage(p,r)+city.damage(p,r,d)+port.damage(p,r,d)+pier.damage(p,r)
    const surface=(objects>0&&r<8&&p.y>.08)?0:land.damage(p,r)
    const n=blocks.damage(p,r,d,null,continuous)+objects+surface
@@ -450,6 +461,7 @@ async function launch(){
    sound.update(false,0,0,false)
  }
  function menu(){
+   abortActiveContract()
    if(pier.riding)leaveRide()
    clearKeys();course.clear();actions.clear();reset(false)
    mode='home';document.body.dataset.mode=mode
@@ -628,6 +640,8 @@ async function launch(){
    sound.click()
  }
  by('weatherMode').onclick=changeWeather
+ by('contracts').onclick=()=>{if(['home','pause'].includes(mode))contractsBoard.show()}
+ by('contracts').onclick=()=>{if(['home','pause'].includes(mode))contractsBoard.show()}
  by('sound').onclick=mute
  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==='play'&&!actions.dead)pause()})
  addEventListener('blur',()=>{clearKeys();pause()})
@@ -643,7 +657,10 @@ async function launch(){
      if(!e.repeat){meter.hidden=!meter.hidden;options.saveMeter(!meter.hidden);meter.textContent='FPS';frames=msTotal=0}
      return
    }
-   if(stats.open)return
+   if(stats.open||contractsBoard.open)return
+   if(k==='Digit0'&&['home','pause'].includes(mode)&&!by('guide').open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+     e.preventDefault();contractsBoard.show();return
+   }
    if(['AltLeft','AltRight','Space','ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Tab'].includes(k)&&mode==='play')e.preventDefault()
    if(e.repeat)return
    if(by('guide').open){
@@ -857,7 +874,7 @@ async function launch(){
    aero.trim(dt,!forward&&!climb&&!side&&!burning&&!lmb&&!rmb&&!actions.busy,skid,vel,lateral,heading,flying&&!diving)
    if(!wasBoost&&burning&&!aero.dash&&opening<.6)aero.ignition(pos,heading,vel,suit?kit.color:null)
    wasBoost=burning
-   power=clamp(power+(burning?-kit.charge:.245)*dt,0,1)
+   power=clamp(power+(burning?-kit.charge:.245*(kit.refill??1))*dt,0,1)
    if(suit===1&&flying&&!burning&&vel.length()>32)power=Math.min(1,power+.44*dt)
    if(power===0)lockedOut=true
    if(power>.28)lockedOut=false
@@ -1249,7 +1266,7 @@ async function launch(){
      if(!r.hit.building){breakAt(target,13*kit.damage,r.dir);rupture=null;return}
    }
    if(r.age>=.31+r.stage*.095){
-     const removed=blocks.damage(r.hit.point,6+r.stage*11,r.dir,r.hit,true)
+     const removed=isDestructionEnabled()?blocks.damage(r.hit.point,6+r.stage*11,r.dir,r.hit,true):0
      if(removed){view.shadow();hitCount+=removed;shake=Math.max(shake,.066)}
      if(++r.stage>=8)rupture=null
    }
@@ -1461,7 +1478,7 @@ async function launch(){
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={contractsBoard,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }
