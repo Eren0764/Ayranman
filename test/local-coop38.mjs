@@ -207,3 +207,18 @@ assert.equal(canStartLocal({role:'solo',roomCode:'4321'}),false)
  assert.ok(breaks>=0)
 }
 console.log('local-coop38 ok')
+// A pilot at the edge of the shared view gets its own pane at once, even
+// inside mergeDist and during the settle time; the others stay together.
+{
+ const s=createSplit(3)
+ const near=[at(0),at(10),at(20)]
+ assert.deepEqual(s.update(near,1),[[0,1,2]])
+ assert.deepEqual(s.update(near,.01,[2]),[[0,1],[2]],'edge split, no wait')
+ assert.deepEqual(s.update(near,.01),[[0,1],[2]],'settle holds it')
+ assert.deepEqual(s.update(near,LOCAL.settle),[[0,1,2]],'back inside mergeDist after settle')
+ const two=createSplit(2)
+ two.update([at(0),at(LOCAL.splitDist+5)],1)
+ assert.deepEqual(two.update([at(0),at(LOCAL.splitDist+5)],.01,[0]),[[0],[1]],'already split: nothing to do')
+ assert.ok(LOCAL.edgeNdc>0&&LOCAL.edgeNdc<1)
+ console.log('local-coop38 edge ok')
+}

@@ -24,7 +24,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
  // Contract hooks (local-coop-contracts.js): live aim targets, the
  // interact tap, and who is about to shoot.
  aimPoints=null,onInteract=()=>{},shooting=()=>{}}){
- let mode=null,router=null,split=null,pilots=[],pending=false,views=1,scale=1,banner='',regrouping=false,padTap=false,panes=[]
+ let mode=null,router=null,split=null,pilots=[],pending=false,views=1,scale=1,banner='',regrouping=false,padTap=false,panes=[],shared=new Set()
  const aim={fire:false,beam:false,dx:0,dy:0}
  const center=new V(),tmp=new V(),tmp2=new V(),palm=new V()
  const groupCams=new Map(),strands=[]
@@ -75,7 +75,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
    p.pos.copy(formation(i,pilots.length,pos,yaw));p.vel.setScalar(0);p.yaw=yaw;p.pitch=pitch;p.lock=null
    p.cam.position.copy(p.pos).addScaledVector(dirOf(yaw,0),-15).y+=4.5
   })
-  for(const cam of groupCams.values())cam.position.copy(pos).addScaledVector(dirOf(yaw,0),-20).y+=6
+  // Shared views re-frame from scratch at the new spot.
+  shared=new Set()
  }
  function stop(){
   if(!mode)return null
@@ -214,17 +215,34 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   if(pending)spawn()
   if(regrouping)gather()
   for(const p of pilots)fly(p,dt,time)
-  split.update(pilots,dt)
+  split.update(pilots,dt,nearEdge())
   center.set(0,0,0);for(const p of pilots)center.add(p.pos);center.divideScalar(pilots.length)
   for(const p of pilots){
    const d=dirOf(p.yaw,p.pitch*.6,tmp),k=1-Math.exp(-6*dt)
    p.cam.position.lerp(tmp2.copy(p.pos).addScaledVector(d,-15).addScaledVector(up,4.5),k)
    p.cam.lookAt(tmp2.copy(p.pos).addScaledVector(dirOf(p.yaw,p.pitch,tmp),30).addScaledVector(up,1.5))
   }
-  for(const g of split.groups)if(g.length>1)groupCam(g,dt)
+  // A view that just formed starts framed, so it never opens with a pilot at its edge.
+  const keys=new Set()
+  for(const g of split.groups)if(g.length>1){groupCam(g,dt,!shared.has(g.join()));keys.add(g.join())}
+  shared=keys
+ }
+ // Pilots about to leave the shared view they are in: they split at once.
+ function nearEdge(){
+  const out=[],lim=LOCAL.edgeNdc
+  for(const g of split.groups){
+   const cam=g.length>1&&groupCams.get(g.join())
+   if(!cam)continue
+   cam.updateMatrixWorld()
+   for(const i of g){
+    const s=tmp.copy(pilots[i].pos).addScaledVector(up,1).project(cam)
+    if(s.z>1||Math.abs(s.x)>lim||Math.abs(s.y)>lim)out.push(i)
+   }
+  }
+  return out
  }
  // One camera for pilots flying together, pulled back to frame them all.
- function groupCam(g,dt){
+ function groupCam(g,dt,fresh=false){
   const key=g.join(),c=new V(),members=g.map(i=>pilots[i])
   for(const p of members)c.add(p.pos)
   c.divideScalar(g.length)
@@ -238,7 +256,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
    groupCams.set(key,cam)
   }
   const want=c.clone().addScaledVector(dirOf(yaw,-.28),-(16+spread*.9)).addScaledVector(up,5+spread*.3)
-  cam.position.lerp(want,1-Math.exp(-4*dt))
+  cam.position.lerp(want,fresh?1:1-Math.exp(-4*dt))
   cam.lookAt(c)
  }
  const camOf=g=>g.length>1?groupCams.get(g.join())??pilots[g[0]].cam:pilots[g[0]].cam

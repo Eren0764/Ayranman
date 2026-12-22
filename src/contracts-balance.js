@@ -47,6 +47,9 @@ export const BALANCE={
  // and the settle time keep the screen from flickering at the edge.
  LOCAL_COOP:{
   mergeDist:70,splitDist:115,aimDivergeDeg:110,settle:.35,
+  // A pilot this close to the shared view's edge (NDC, 0 centre, 1 edge)
+  // gets its own pane at once, without waiting for splitDist or settle.
+  edgeNdc:.8,
   // Render scale while two or three panes draw (never saved).
   splitScale:.8,
   // Keyboard pilots only: a gentle pull toward a target in a small cone.

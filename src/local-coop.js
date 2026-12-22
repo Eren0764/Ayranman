@@ -101,9 +101,11 @@ export function createSplit(count,cfg=LOCAL){
  const pairs=[]
  for(let a=0;a<count;a++)for(let b=a+1;b<count;b++)pairs.push({a,b,merged:true,wait:0})
  let groups=[[...Array(count).keys()]]
- function update(players,dt=0){
+ // edge: pilots near the edge of the shared view they are in right now.
+ function update(players,dt=0,edge=[]){
   for(const p of pairs){
    p.wait=Math.max(0,p.wait-dt)
+   if(p.merged&&(edge.includes(p.a)||edge.includes(p.b))){p.merged=false;p.wait=cfg.settle;continue}
    if(p.wait>0)continue
    const A=players[p.a],B=players[p.b]
    const dist=Math.hypot(A.pos.x-B.pos.x,A.pos.y-B.pos.y,A.pos.z-B.pos.z)
