@@ -54,6 +54,8 @@ import {createCargoNet} from './cargo-net.js'
 import {createSignalNet} from './signal-net.js'
 import {createDemoNet} from './demo-net.js'
 import {createDefenseNet} from './defense-net.js'
+import {createLocalCoop,createCoopLauncher} from './local-split-screen.js'
+import {canStartLocal} from './local-coop.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -103,9 +105,9 @@ async function launch(){
    teleportTo(p)
  }})
  const nick=()=>by('roomName').value
- by('roomCreate').addEventListener('click',()=>room.create(nick()))
+ by('roomCreate').addEventListener('click',()=>{if(coop?.active){notify('Yerel co-op sürerken oda kurulamaz',2);return}room.create(nick())})
  by('roomLeave').addEventListener('click',()=>{room.leave();by('roomStatus').textContent='Çevrimdışı';by('roomRace').hidden=true})
- by('roomJoin').addEventListener('click',()=>room.join(by('roomCode').value,nick()))
+ by('roomJoin').addEventListener('click',()=>{if(coop?.active){notify('Yerel co-op sürerken odaya katılınamaz',2);return}room.join(by('roomCode').value,nick())})
  // Keep text typed into the room fields away from the flight controls.
  by('roomCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')room.join(e.target.value,nick())})
  by('roomName').addEventListener('keydown',e=>e.stopPropagation())
@@ -158,7 +160,7 @@ async function launch(){
  const launchTip='W + Shift basılı tut   /   Eğil ve fırla',jumpTip='Space ile havalan, sonra U tuşuna bas'
  const padLaunch='Sol çubuk ↑ + RB   /   Eğil ve fırla',psLaunch=padLaunch.replace('RB','R1')
  const padJump='A ile havalan, sonra LB + LT',psJump='✕ ile havalan, sonra L1 + L2'
- let touch,carrier,deckFight,invasion,defense,demoNet,defenseNet,encounterVisible=false
+ let touch,carrier,deckFight,invasion,defense,demoNet,defenseNet,coop=null,encounterVisible=false
  const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Fırlamak için çubuğu sonuna kadar ileri it':'Havalan’a, sonra Hareketler’e dokun'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
@@ -508,9 +510,10 @@ async function launch(){
    heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
    camDist=4.26;offset=.82;view.shadow()
  }
- function clearKeys(){touch?.clear();deckLoad=0;gear.release(true);preload=0;keys.clear();lmb=rmb=winding=queuedShot=false}
+ function clearKeys(){coop?.clear();touch?.clear();deckLoad=0;gear.release(true);preload=0;keys.clear();lmb=rmb=winding=queuedShot=false}
  function requestLock(){
-   if(stepping||touch?.enabled||document.body.dataset.input==='gamepad')return
+   // Local co-op: the one OS mouse must not steal from keyboard pilots.
+   if(stepping||touch?.enabled||document.body.dataset.input==='gamepad'||coop?.active)return
    if(document.pointerLockElement!==canvas){
      try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
    }
@@ -559,6 +562,7 @@ async function launch(){
    sound.update(false,0,0,false)
  }
  function menu(){
+   if(coop?.active)leaveCoop()
    abortActiveContract()
    if(pier.riding)leaveRide()
    clearKeys();course.clear();actions.clear();reset(false)
@@ -761,7 +765,8 @@ async function launch(){
      return
    }
    if(stats.open||contractsBoard.open)return
-   if(k==='Digit0'&&['home','pause'].includes(mode)&&!by('guide').open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   if(coop?.active&&coop.key(e,mode==='play'))return
+   if(k==='Digit0'&&!coop?.active&&['home','pause'].includes(mode)&&!by('guide').open&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
      e.preventDefault();contractsBoard.show();return
    }
    if(['AltLeft','AltRight','Space','ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Tab'].includes(k)&&mode==='play')e.preventDefault()
@@ -866,10 +871,10 @@ async function launch(){
      shake=.25;glare=.8;shockCD=3.6
    }
  })
- addEventListener('keyup',e=>{if(pad.down(e.code)||touch?.down(e.code))return;keys.delete(e.code);if(e.code==='Digit6')gear.release()})
+ addEventListener('keyup',e=>{coop?.keyUp(e);if(pad.down(e.code)||touch?.down(e.code))return;keys.delete(e.code);if(e.code==='Digit6')gear.release()})
  addEventListener('mousemove',e=>lookMove(e.movementX,e.movementY))
  function lookMove(mx,my){
-   if(mode!=='play'||actions.dead)return
+   if(mode!=='play'||actions.dead||coop?.active)return
    if(pier.riding){pier.look(clamp(mx,-160,160),clamp(my,-160,160));return}
    const k=rmb?.00132:.00206
    const dx=clamp(mx,-160,160)
@@ -877,6 +882,7 @@ async function launch(){
    pitch=clamp(pitch-my*k,-1.43,1.43)
  }
  function shootButton(button,down){
+   if(coop?.active)return
    if(down&&(mode!=='play'||actions.dead||pier.riding))return
    if(button===0){lmb=down;if(down&&actions.canFire)queuedShot=true}
    if(button===2)rmb=down
@@ -1466,10 +1472,33 @@ async function launch(){
    meter:on=>{meter.hidden=!on;msTotal=frames=0},
    before:()=>{if(mode==='play')pause();clearKeys()}})
  const pad=gamepad32({mode:()=>mode,riding:()=>!!pier.riding,dead:()=>actions.dead,
-   overview:()=>bay.isOverview,pause,rotate:angle=>{displayYaw+=angle},aim:lookMove,shoot:shootButton,
+   overview:()=>bay.isOverview,pause,rotate:angle=>{displayYaw+=angle},
+   // In local co-op the same outputs go to the gamepad pilot, unchanged.
+   aim:(x,y)=>coop?.active?coop.padAim(x,y):lookMove(x,y),shoot:(b,d)=>coop?.active?coop.padShoot(b,d):shootButton(b,d),
    options:()=>model.controls,changed:(label,family)=>options.connection(label,family)})
  touch=touch33({canvas,mode:()=>mode,aim:lookMove,shoot:shootButton,pause,
    riding:()=>!!pier.riding,dead:()=>actions.dead,options:()=>model.controls})
+ coop=createLocalCoop({scene,camera,renderer:view.renderer,makeHero:createHero,hero,trace,breakAt,debris,fx,ground:(x,z)=>land.ground(x,z),
+   towers:()=>blocks.towers,pad,suitCount:suits.length,colorOf:s=>suits[s]?.color??null,view,
+   setScale:s=>view.scale(scale*s),self:()=>({pos,yaw,suit})})
+ const coopLauncher=createCoopLauncher({inRoom:()=>!canStartLocal({role:contractNet.getContractNetRole(),roomCode:room.code}),click:()=>sound.click(),onPick:startCoop})
+ function startCoop(m){
+   if(mode!=='home'||!canStartLocal({role:contractNet.getContractNetRole(),roomCode:room.code}))return
+   coop.start(m);syncCoopButton();play()
+ }
+ function leaveCoop(){
+   const back=coop.stop()
+   if(back){
+     pos.copy(back.pos);yaw=back.yaw;pitch=back.pitch;flying=true;landed=false;vel.setScalar(0)
+     heading.copy(direction(yaw,pitch));lateral.set(Math.cos(yaw),0,-Math.sin(yaw))
+   }
+   view.scale(scale);syncCoopButton()
+ }
+ function syncCoopButton(){
+   by('localCoop').firstElementChild.textContent=coop.active?'Yerel co-op’u bitir':'Yerel Co-op'
+   by('localCoop').querySelector('small').textContent=coop.active?'Tek oyunculu uçuşa dön':'Aynı ekranda 2–3 oyuncu'
+ }
+ by('localCoop').onclick=()=>{if(coop.active)leaveCoop();else if(mode==='home')coopLauncher.show()}
  graphics(model.video)
  setSuit(0,true);menu()
  pose(.8);cameraFrame(.01);view.showcase(bay.scene)
@@ -1502,7 +1531,7 @@ async function launch(){
        const floor=Math.min(1,(model.video.lite?28:50)/model.video.resolution)
        if(lastfps<49&&scale>floor)scale=Math.max(floor,scale-(lastfps<31?.2:.1))
        else if(recovery>=3&&scale<1){scale=Math.min(1,scale+.05);recovery=0}
-       view.scale(scale)
+       view.scale(scale*(coop?.scale??1))
        frameCount=since=0
      }
    }
@@ -1530,7 +1559,11 @@ async function launch(){
        if(!stepping)requestAnimationFrame(frame)
        return
      }
-     if(mode==='play'){
+     if(mode==='play'&&coop?.active){
+       // The solo pilot rests; the world follows the local pilots' centre.
+       coop.update(dt,time);pos.copy(coop.center);vel.setScalar(0)
+       notice-=dt;if(notice<=0)setText(by('status'),'')
+     }else if(mode==='play'){
        const stepState={kit,flying,beam:rmb,yaw,pitch}
        gear.tick(dt);projectiles.update(dt)
        actions.update(dt,stepState);yaw=stepState.yaw;pitch=stepState.pitch
@@ -1559,9 +1592,9 @@ async function launch(){
      port.update(dt,pos,vel,flying,!flying&&landed)
      port.separate(pos,vel)
      scene.userData.classicFlight=mode==='play'&&!invasion.active&&!course.active&&!actions.incidents.active
-     pose(dt);cameraFrame(dt)
+     if(!coop?.active){pose(dt);cameraFrame(dt)}
      if(mode==='play'){
-       actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);cargo.update(dt,{pos,landed,speed:vel.length()});demo.update(dt);defense.update(dt);signal.update(dt,{pos,landed,speed:vel.length()});hud(dt);rideInfo();roomHud.draw(camera,pos)
+       if(!coop?.active){actions.render(dt,yaw);if(!actions.dead)activateRift(dt);shoot();gear.draw();course.update(dt,eye(),camera,notify,sound.click);cargo.update(dt,{pos,landed,speed:vel.length()});demo.update(dt);defense.update(dt);signal.update(dt,{pos,landed,speed:vel.length()});hud(dt);rideInfo();roomHud.draw(camera,pos)}
      }else{
        view.showcase(bay.scene)
        if(!stepping)requestAnimationFrame(frame)
@@ -1577,12 +1610,13 @@ async function launch(){
      stats.update(dt,flying,landed,port.carry)
      debris.update(dt,camera)
      sound.update(flying,vel.length(),boost,mode==='play',{spill:works30.flood.open?Math.max(0,1-Math.hypot(pos.x-858,pos.z+1116)/260):0,laser:rmb&&suit!==26&&actions.canFire,pulse:lmb&&!rmb&&actions.canFire,flame:actions.state.action==='flame',stride:hero.stridePhase,drift:aero.drift,dive:+diving,roll:aero.roll,turn,grounded:landed,suit,altitude:pos.y,action:actions.state.action,vertical:vel.y,charge:Math.max(deckLoad,Math.min(1,preload/.105)),cover:roofTone,glide:wingCarry,runway:launchAssist&&pressed('ShiftLeft','ShiftRight')&&pressed('KeyW')})
-     view.render(time,pos,Math.min(1,vel.length()/110),turn,vel)
+     if(coop?.active)coop.render(time,pos,vel)
+     else view.render(time,pos,Math.min(1,vel.length()/110),turn,vel)
    }
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={contractsBoard,contractNet,room,cargo,cargoNet,signalNet,demoNet,defenseNet,signal,demo,defense,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={coop,contractsBoard,contractNet,room,cargo,cargoNet,signalNet,demoNet,defenseNet,signal,demo,defense,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }

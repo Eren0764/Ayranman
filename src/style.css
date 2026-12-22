@@ -509,3 +509,31 @@ body:not([data-mode=play]):not([data-mode=pause]) :is(#defenseHud,#defenseBoss),
 #signalHud .team{grid-column:1/-1;font-size:11px;letter-spacing:.06em;color:#b6cadd}
 #signalHud .team:empty{display:none}
 #signalHud[data-view] :is(.compass,.signal,.meter,.radarTools){display:none}
+/* Local co-op: panes, dividers, badges, reticles and tags inside each pane. */
+#coopHud{position:fixed;inset:0;z-index:3;pointer-events:none;font:700 12px Type,Arial,sans-serif;letter-spacing:.08em}
+#coopHud[hidden],body:not([data-mode=play]) #coopHud{display:none}
+#coopHud .coopPane{position:absolute;box-sizing:border-box;transition:opacity .35s}
+#coopHud .coopPane[data-split=true]{box-shadow:inset 0 0 0 1px #d5e0ed55}
+#coopHud .coopPane b{position:absolute;top:10px;left:12px;padding:3px 9px;border-radius:3px;background:#08131dc4;color:#f5fbff}
+#coopHud .coopPane i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #f5fbffcc;border-radius:50%}
+#coopHud .coopPane[data-solo=false] i{display:none}
+#coopHud .coopTag{position:absolute;left:0;top:0;margin:-10px 0 0 -16px;padding:2px 7px;border-radius:3px;background:#08131dcc;color:#89e8ff}
+#coopHud .coopTag[data-p="2"]{color:var(--gold)}
+#coopHud .coopTag[data-p="3"]{color:#ff8fb3}
+#coopHud .coopNote{position:absolute;left:50%;top:2.4vh;margin:0;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#08131dcc;color:var(--gold)}
+#coopHud .coopNote[hidden]{display:none}
+body.coop #hud>:not(#status){display:none}
+body.coop :is(#patrol,#invasion,#course,#pier,#meridian,#contracts,#room37,#cargoQuit){display:none}
+body[data-mode=pause]:not(.coop) #localCoop{display:none}
+#coopLauncher{max-width:560px;padding:20px 22px;border:1px solid #d5e0ed40;border-radius:6px;background:#08131df2;color:#dce9f6;font:600 13px Type,Arial,sans-serif}
+#coopLauncher::backdrop{background:#0009}
+#coopLauncher h2{margin:0 0 10px;font:800 20px Display,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#coopLauncher button[data-mode]{display:grid;width:100%;margin:6px 0;padding:10px 12px;border:1px solid #d5e0ed40;border-radius:4px;background:#ffffff0d;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#coopLauncher button[data-mode]:disabled{opacity:.45;cursor:not-allowed}
+#coopLauncher button small{color:#b6cadd;font-weight:500}
+#coopLauncher .pad[data-on=true]{color:#3dffa0}
+#coopLauncher .room{color:var(--gold)}
+#coopLauncher .room[hidden]{display:none}
+#coopLauncher .numlock{color:var(--gold);font-size:12px}
+#coopLauncher .keys{color:#b6cadd;font-size:11.5px;line-height:1.55}
+#coopLauncher .close{margin-top:6px;padding:7px 14px;border:1px solid #d5e0ed40;border-radius:4px;background:none;color:inherit;font:inherit;cursor:pointer}

@@ -42,6 +42,16 @@ export const BALANCE={
   firstClear:1,
   milestones:{B:.3,A:.6,S:1}
  },
+ // Local co-op (one screen, 2–3 pilots). Distances in metres. Pilots merge
+ // into one shared view at mergeDist and split again past splitDist; the gap
+ // and the settle time keep the screen from flickering at the edge.
+ LOCAL_COOP:{
+  mergeDist:70,splitDist:115,aimDivergeDeg:110,settle:.35,
+  // Render scale while two or three panes draw (never saved).
+  splitScale:.8,
+  // Keyboard pilots only: a gentle pull toward a target in a small cone.
+  AIM_ASSIST:{coneDeg:9,pull:.45,range:420}
+ },
  upgrades:{
   costs:[200,450,850,1350,1950],
   tracks:{
