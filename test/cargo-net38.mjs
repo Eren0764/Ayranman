@@ -18,7 +18,7 @@ globalThis.innerWidth=1280;globalThis.innerHeight=720
 const V=T.Vector3
 
 // Readiness: Cargo Run (and Signal Hunt since MP Step 3); never Demolition or Air Defense.
-for(const c of BALANCE.contracts)assert.equal(isContractMpReady(c.id,'host'),c.type!=='defense',c.id)
+for(const c of BALANCE.contracts)assert.equal(isContractMpReady(c.id,'host'),true,c.id)
 assert.ok(BALANCE.contracts.every(c=>isContractMpReady(c.id,'solo')))
 
 // Pure rules.

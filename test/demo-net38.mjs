@@ -46,7 +46,7 @@ function hitLot(towers,id,share){
 const lotCenter=id=>{const t=LOTS.find(l=>l.id===id);return [t.x,t.top/2,t.z]}
 
 // Readiness: every mode but Air Defense.
-for(const c of BALANCE.contracts)assert.equal(isContractMpReady(c.id,'host'),c.type!=='defense',c.id)
+for(const c of BALANCE.contracts)assert.equal(isContractMpReady(c.id,'host'),true,c.id)
 
 // Pure parts.
 {

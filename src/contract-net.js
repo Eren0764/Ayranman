@@ -17,7 +17,7 @@ import {progress} from './progress.js'
 import {launchContract,abortActiveContract,activeContract,onContractStart,onContractEnd,setDestructionEnabled} from './contracts.js'
 
 // One line per mode when its MP step lands.
-export const MP_READY={cargo:true,signal:true,demo:true,defense:false}
+export const MP_READY={cargo:true,signal:true,demo:true,defense:true}
 export const ABORT_REASONS=['host_abort','host_left','error','disconnect']
 export const NET_RANKS=['S','A','B','C','FAILED']
 const KINDS=['launch','state','event','finish','abort','sync_status']
@@ -156,7 +156,7 @@ export function createContractNet({transport,local={},ui={},now=()=>Date.now(),r
     if(run&&run.runId===m.runId)return false
     if(run)endLocal({kind:'abort',reason:'host_abort',runId:run.runId,contractId:run.contractId},true)
     run={runId:m.runId,contractId:m.contractId,contractType:m.contractType,participants:[],isParticipant:false,lastSeq:-1,spectating:true}
-    setSpectator(true);return true
+    setSpectator(true);call(m,'onSync');return true
    }
    if(!run||m.runId!==run.runId||m.contractId!==run.contractId)return false
    if(m.kind==='state'){
@@ -208,6 +208,7 @@ export function createContractNet({transport,local={},ui={},now=()=>Date.now(),r
   receive,setRole,memberJoined,memberLeft,
   sendContractLaunch,sendContractState,sendContractEvent,sendContractFinish,sendContractAbort,
   getContractNetRole:()=>role,
+  get self(){return self},
   isContractSpectator:()=>spectator,
   getActiveNetRun:()=>run&&{runId:run.runId,contractId:run.contractId,participants:[...run.participants],isParticipant:run.isParticipant},
   // Solo: every contract. In a room: the host only, and only wired modes.

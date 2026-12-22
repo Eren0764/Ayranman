@@ -10,6 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {BALANCE,CONTRACTS} from './contracts-balance.js'
 import {registerContractLauncher,setDestructionEnabled} from './contracts.js'
 import {evaluateRank} from './progress.js'
+import {reconcile} from './room-share.js'
 
 const V=T.Vector3,{sin,cos,PI,min,max,hypot,atan2}=Math
 
@@ -107,6 +108,21 @@ export function chainTargets(units,at,radius){
 }
 export const shieldRank=(id,pct)=>evaluateRank(id,{shield:pct})
 
+// ---- room play (defense-net.js) ----
+// Kinds travel as their index here.
+export const KINDS=['scout','carrier','pod','prism','frigate','orb']
+// Enemy and boss HP grow by this share per extra crew member at launch, so
+// a full room still has to work through each boss phase. One pilot: 1x.
+export const PARTY_HP=.35
+export const partyScale=n=>1+PARTY_HP*max(0,(Number.isInteger(n)?n:1)-1)
+// Ceiling for one guest hit: the 17 m shockwave at the top weapon level.
+export const MAX_HIT=damageFrom(17*max(...BALANCE.upgrades.tracks.weapon))
+// Unit flags on the wire.
+export const F_SHIELD=1,F_WAIT=2,F_DIVE=4,F_GUARD=8
+const r1=v=>Math.round(v*10)/10
+// Glide toward a target; jump when it is far off (a fresh spawn, a long gap).
+export const ease=(cur,target,k,snap=60)=>cur.distanceTo(target)>snap?cur.copy(target):cur.lerp(target,min(1,k))
+
 // ---- art: one InstancedMesh per kind with baked vertex colours ----
 function paint(geo,hex){
  const g=geo.index?geo.toNonIndexed():geo,c=new T.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3)
@@ -200,7 +216,7 @@ export function createDefense({scene,camera,world,hooks={}}){
  hud.innerHTML='<strong></strong><span class="wave"></span><span class="left"></span><span class="rank"></span>'+
   '<div class="shield"><span class="name">Kule kalkanı</span><span class="value"></span><i class="track"><i class="fill"></i>'+
   '<b style="left:30%"></b><b style="left:55%"></b><b style="left:80%"></b></i></div>'+
-  '<em class="safe">GÜVENLİ HAVA SAHASI — Şehir korunuyor</em><em class="toast"></em>'+
+  '<span class="crew"></span><em class="safe">GÜVENLİ HAVA SAHASI — Şehir korunuyor</em><em class="toast"></em>'+
   '<div class="defenseTools"><button type="button" class="mute"></button><button type="button" class="quit">Görevi bırak</button></div>'
  bossBar.innerHTML='<strong></strong><span class="phase"></span><i class="track"><i class="fill"></i></i>'
  document.body.append(hud,bossBar)
@@ -212,18 +228,23 @@ export function createDefense({scene,camera,world,hooks={}}){
 
  let run=null
 
- function start(id,{finish}){
+ // relay: the room's adapter (defense-net.js). The host simulates as in solo;
+ // guests only mirror the host's snapshots and send hit claims. viewer: a
+ // late joiner, left where it is.
+ function start(id,{finish,relay=null,viewer=false}){
   const c=CONTRACTS.get(id)
   if(!c?.waves)return false
   if(run)stop()
   setDestructionEnabled(false)
   // Clears collapses still falling from free roam, so nothing breaks mid-run.
   world.restore?.()
-  world.begin?.()
+  if(!viewer)world.begin?.()
   const mult=world.multipliers?.()??{}
   const max=shieldMax(mult.shield)
   run={id,c,finish,first:c.waves[0],last:c.waves[1],wave:c.waves[0]-1,phase:'breather',timer:1.2,
-   shield:max,max,units:[],queue:[],gate:0,kills:0,boss:null,time:0,toast:0,toastText:'',hitFlash:0,lowPing:0,linkTimer:0}
+   shield:max,max,units:[],queue:[],gate:0,kills:0,boss:null,time:0,toast:0,toastText:'',hitFlash:0,lowPing:0,linkTimer:0,
+   relay,follow:!!relay&&!relay.host,viewer:viewer||!!relay?.spectator,hpScale:relay?.host?partyScale(relay.crew):1,uid:0,left:0,rank:null}
+  $('.quit').hidden=run.follow
   scene.add(dome,lines,beam,...Object.values(meshes))
   $('strong').textContent=c.title
   $('.mute').textContent=sounds?'Ses açık':'Ses kapalı'
@@ -237,7 +258,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   return new V(TOWER.x+sin(a)*SPAWN.distance,alt,TOWER.z+cos(a)*SPAWN.distance)
  }
  function add(kind,pos,extra={}){
-  const e=ENEMIES[kind],u={kind,pos:pos.clone(),vel:new V(),hp:e.hp,max:e.hp,flash:0,shielded:false,age:0,seed:Math.random()*10,...extra}
+  const e=ENEMIES[kind],hp=kind==='orb'?e.hp:e.hp*run.hpScale,u={id:++run.uid,kind,pos:pos.clone(),vel:new V(),hp,max:hp,flash:0,shielded:false,age:0,seed:Math.random()*10,...extra}
   run.units.push(u);return u
  }
  function spawnSquad(s){
@@ -258,7 +279,10 @@ export function createDefense({scene,camera,world,hooks={}}){
   const u=add('orb',from);u.vel.subVectors(center,from).setLength(speed)
  }
  const liveEnemies=()=>run.units.reduce((n,u)=>n+(u.hp>0&&u.kind!=='orb'?1:0),0)
- const remaining=()=>liveEnemies()+run.queue.reduce((s,q)=>s+q.count,0)+(run.boss?1:0)
+ const remaining=()=>run.follow?run.left:liveEnemies()+run.queue.reduce((s,q)=>s+q.count,0)+(run.boss?1:0)
+ // Host in a room: tell every guest about a discrete moment.
+ const tell=(e,p)=>{if(run?.relay?.host)run.relay.event(e,p)}
+ const at3=v=>({x:r1(v.x),y:r1(v.y),z:r1(v.z)})
 
  function beginWave(){
   run.wave++
@@ -267,6 +291,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   cue(220,.35,.16);cue(330,.35,.13,.12);cue(440,.4,.12,.24)
   toast('DALGA '+n)
   hooks.onWaveStart?.({id:run.id,wave:n,size:waveSize(n),boss:w.boss??null})
+  tell('wave_start',{wave:n,sectorWave:n-run.first+1,boss:w.boss??null})
   if(w.boss)spawnBoss(w.boss)
  }
  function toast(text){run.toastText=text;run.toast=2.4}
@@ -277,12 +302,15 @@ export function createDefense({scene,camera,world,hooks={}}){
   const a=SPAWN.heading,r=id==='iron'?260:id==='monolith'?420:id==='maw'?360:330
   group.position.set(TOWER.x+sin(a)*r,id==='monolith'?300:id==='maw'?260:230,TOWER.z+cos(a)*r)
   scene.add(group)
-  run.boss={id,b,group,parts,mats:bm,hp:bossHp(id),max:bossHp(id),phase:1,t:0,fire:3,swap:b.swap??0,active:0,
+  const s=run.hpScale
+  for(const p of parts){p.hp*=s;p.max*=s}
+  run.boss={id,b,group,parts,mats:bm,hp:bossHp(id)*s,max:bossHp(id)*s,phase:1,t:0,fire:3,swap:b.swap??0,active:0,
    charge:-1,cycle:6,stun:0,stunHit:0,squad:b.squadEvery??0,bonus:0,prisms:[]}
   if(id==='weaver')run.boss.parts[1].shield=true
   for(let i=0;i<3;i++)cue(180,.18,.2,i*.28)
   toast(b.name.toUpperCase())
   hooks.onBossSpawn?.({id:run.id,boss:id,hp:run.boss.max})
+  tell('boss_spawn',{bossType:id,hp:run.boss.max})
   bossBar.hidden=false
  }
  function bossPhase(n){
@@ -290,6 +318,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   if(B.phase===n)return
   B.phase=n;cue(1320,.16,.14);cue(1760,.2,.12,.1)
   hooks.onBossPhase?.({id:run.id,boss:B.id,phase:n})
+  tell('boss_phase',{phase:n})
   if(B.id==='monolith'&&n===2){
    for(const s of [-1,1]){const p=add('prism',B.group.position.clone().add(new V(s*60,-20,30)));p.hold=p.pos.clone();p.guardBoss=true;B.prisms.push(p)}
   }
@@ -301,7 +330,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   let k=1
   if(part.locked||part.shield){cue(1900,.03,.05);return 0}
   if(B.id==='maw'){
-   if(B.charge>=0){B.stunHit+=amount;if(B.stunHit>=B.b.stun){B.charge=-1;B.stun=B.b.stunTime;B.stunHit=0;beam.visible=false;cue(1320,.14,.15);cue(1980,.2,.12,.1);toast('IŞIN KESİLDİ');hooks.onBossPhase?.({id:run.id,boss:'maw',phase:'stun'})}}
+   if(B.charge>=0){B.stunHit+=amount;if(B.stunHit>=B.b.stun){B.charge=-1;B.stun=B.b.stunTime;B.stunHit=0;beam.visible=false;cue(1320,.14,.15);cue(1980,.2,.12,.1);toast('IŞIN KESİLDİ');hooks.onBossPhase?.({id:run.id,boss:'maw',phase:'stun'});tell('boss_stunned',{t:B.stun})}}
    k=B.stun>0?2:B.charge>=0?1:.5
   }
   if(B.id==='monolith'&&part.name==='core'&&B.prisms.some(p=>p.hp>0))k=.3
@@ -312,6 +341,7 @@ export function createDefense({scene,camera,world,hooks={}}){
    world.flash?.(part.pos,0x89e8ff,4,.2)
    if(part.name!=='core'&&part.name!=='maw')part.obj.visible=false
    cue(880,.1,.14)
+   tell('boss_weakspot_broken',{partId:B.parts.indexOf(part)})
    const left=B.parts.filter(p=>p.alive&&p.name!=='core')
    if(B.id==='iron'&&part.name==='ring'&&!left.length){B.parts[0].locked=false;B.parts[0].obj.material.color.setHex(0xffd34d);bossPhase(2)}
    if(B.id==='monolith'&&part.name==='relay'&&!left.length){B.parts[0].locked=false;B.parts[0].obj.material.color.setHex(0xffd34d);bossPhase(2)}
@@ -325,6 +355,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   const B=run.boss
   if(!B)return
   world.flash?.(B.group.position,0xffd34d,14,.4);if(!lite())world.wave?.(B.group.position,40)
+  tell('boss_down',at3(B.group.position))
   hooks.onEnemyKill?.({id:run.id,kind:'boss',boss:B.id})
   for(const p of B.prisms)p.guardBoss=false
   dropBoss();run.kills++
@@ -363,16 +394,9 @@ export function createDefense({scene,camera,world,hooks={}}){
     if(B.charge>=B.b.charge){B.charge=-1;B.cycle=B.b.cycle;hurtTower(B.b.beam,'beam');beamFlash=.5}
    }else{
     maw.color.setHex(B.stun>0?0x7fe9ff:0xff3b6b)
-    if(B.stun<=0){B.cycle-=dt;if(B.cycle<=0){B.charge=0;B.stunHit=0;cue(140,.5,.16);toast('IŞIN ŞARJ EDİLİYOR')}}
+    if(B.stun<=0){B.cycle-=dt;if(B.cycle<=0){B.charge=0;B.stunHit=0;cue(140,.5,.16);toast('IŞIN ŞARJ EDİLİYOR');tell('boss_beam_telegraph',{t:B.b.charge})}}
    }
-   beam.visible=B.charge>=0||beamFlash>0
-   if(beam.visible){
-    const from=B.parts[0].pos,len=from.distanceTo(center)
-    beam.position.copy(from).add(center).multiplyScalar(.5)
-    beam.quaternion.setFromUnitVectors(new V(0,1,0),tmp.subVectors(center,from).normalize())
-    const w=beamFlash>0?6:.5
-    beam.scale.set(w,len,w);beamMat.opacity=beamFlash>0?.8:.35
-   }
+   beamDraw(B)
   }else{
    g.position.y=300+6*sin(B.t*.3);g.lookAt(center)
    B.fire-=dt
@@ -386,12 +410,22 @@ export function createDefense({scene,camera,world,hooks={}}){
   for(const p of B.parts)p.obj.getWorldPosition(p.pos)
  }
  let beamFlash=0
+ function beamDraw(B){
+  beam.visible=B.charge>=0||beamFlash>0
+  if(!beam.visible)return
+  const from=B.parts[0].pos,len=from.distanceTo(center)
+  beam.position.copy(from).add(center).multiplyScalar(.5)
+  beam.quaternion.setFromUnitVectors(new V(0,1,0),tmp.subVectors(center,from).normalize())
+  const w=beamFlash>0?6:.5
+  beam.scale.set(w,len,w);beamMat.opacity=beamFlash>0?.8:.35
+ }
 
  // ---- tower ----
  function hurtTower(amount,from){
   if(!run||amount<=0)return
   run.shield=max(0,run.shield-amount);run.hitFlash=.5
   hooks.onTowerDamage?.({id:run.id,amount,from,shield:pct()})
+  tell('tower_hit',{dmg:amount,shieldPct:r1(pct())})
   world.flash?.(center,0xff6b3d,3,.12)
  }
  const pct=()=>run.max>0?run.shield/run.max*100:0
@@ -402,6 +436,8 @@ export function createDefense({scene,camera,world,hooks={}}){
   if(silent)return
   run.kills++
   hooks.onEnemyKill?.({id:run.id,kind:u.kind})
+  tell(u.kind==='orb'?'orb_intercept':'enemy_kill',{id:u.id,...at3(u.pos),typeCode:KINDS.indexOf(u.kind),killerId:u.by??run.relay?.self??null})
+  if(u.kind==='prism')tell('prism_broken',{id:u.id,...at3(u.pos)})
   world.flash?.(u.pos,u.kind==='pod'?0xff9638:0x89e8ff,u.kind==='scout'||u.kind==='orb'?1.4:3,.12)
   if(u.kind==='pod')chain(u)
  }
@@ -410,15 +446,21 @@ export function createDefense({scene,camera,world,hooks={}}){
   const e=ENEMIES.pod
   cue(980,.06,.16);cue(620,.12,.12,.04)
   if(!lite())world.wave?.(pod.pos,e.chain)
-  for(const u of chainTargets(run.units,pod.pos,e.chain))if(u!==pod)hurt(u,e.chainDamage)
+  const near=chainTargets(run.units,pod.pos,e.chain).filter(u=>u!==pod)
+  for(const u of near)hurt(u,e.chainDamage)
+  tell('chain_blast',{...at3(pod.pos),radius:e.chain,killedIds:near.filter(u=>u.hp<=0).map(u=>u.id)})
  }
- function hurt(u,amount,point=null){
+ // The carrier's glowing front core.
+ function coreHit(u,point){
+  tmp2.set(0,0,ENEMIES.carrier.front).applyQuaternion(u.quat??quat.identity()).add(u.pos)
+  return point.distanceTo(tmp2)<=ENEMIES.carrier.core*1.35*HITBOX
+ }
+ // crit: a guest's claim that it hit the core; by: that guest.
+ function hurt(u,amount,point=null,crit=false,by=null){
   if(u.hp<=0)return 0
   let dmg=mitigate(u,amount)
-  if(u.kind==='carrier'&&point){
-   tmp2.set(0,0,ENEMIES.carrier.front).applyQuaternion(u.quat??quat.identity()).add(u.pos)
-   if(point.distanceTo(tmp2)<=ENEMIES.carrier.core*1.35*HITBOX)dmg*=ENEMIES.carrier.crit
-  }
+  if(u.kind==='carrier'&&(point?coreHit(u,point):crit))dmg*=ENEMIES.carrier.crit
+  u.by=by
   u.hp-=dmg;u.flash=.15
   if(u.hp<=0)kill(u)
   return dmg
@@ -428,6 +470,8 @@ export function createDefense({scene,camera,world,hooks={}}){
   if(!run)return
   const r=run
   r.time+=dt;r.toast=max(0,r.toast-dt);r.hitFlash=max(0,r.hitFlash-dt);beamFlash=max(0,beamFlash-dt)
+  // A guest only moves what the host last sent.
+  if(r.follow){glide(dt);draw();return}
   if(r.phase==='breather'){
    r.timer-=dt
    if(r.timer<=0){
@@ -491,7 +535,7 @@ export function createDefense({scene,camera,world,hooks={}}){
   r.units=r.units.filter(u=>u.hp>0)
   if(r.shield<=0)return lose()
   const p=pct()
-  if(p<30){r.lowPing-=dt;if(r.lowPing<=0){r.lowPing=2;cue(440,.08,.1)}}
+  if(p<30&&!r.viewer){r.lowPing-=dt;if(r.lowPing<=0){r.lowPing=2;cue(440,.08,.1)}}
   draw()
  }
  function result(failed){
@@ -530,6 +574,7 @@ export function createDefense({scene,camera,world,hooks={}}){
  function damage(point,radius,dir,contact=null){
   if(!run||!(radius>0))return 0
   const amount=damageFrom(radius)
+  if(run.follow)return claimHits(point,radius,amount,contact)
   const ref=contact?.defense
   if(ref){
    if(ref.kind)return hurt(ref,amount,point)>0?1:0
@@ -583,7 +628,8 @@ export function createDefense({scene,camera,world,hooks={}}){
   $('.value').textContent='%'+Math.ceil(p)
   $('.fill').style.width=p.toFixed(1)+'%'
   $('.shield').dataset.level=p>55?'safe':p>30?'warn':'danger'
-  const rank=shieldRank(r.id,p)
+  const rank=r.follow&&r.rank?r.rank:shieldRank(r.id,p)
+  $('.crew').textContent=r.relay?'Savunucular: '+r.relay.crew:''
   $('.rank').textContent=rank==='FAILED'?'—':rank;$('.rank').dataset.rank=rank
   $('.toast').textContent=r.toastText;$('.toast').style.opacity=min(1,r.toast)
   if(r.boss){
@@ -606,11 +652,151 @@ export function createDefense({scene,camera,world,hooks={}}){
   hud.hidden=bossBar.hidden=true
  }
  function cancel(){if(!run)return;const id=run.id;stop();hooks.onCancel?.({id})}
+
+ // ---- room: host side ----
+ // Compact snapshot: units and orbs as number tuples, boss parts as a mask.
+ function snapshot(){
+  const r=run
+  if(!r||r.follow)return null
+  const enemies=[],orbs=[]
+  for(const u of r.units){
+   if(u.hp<=0)continue
+   const x=r1(u.pos.x),y=r1(u.pos.y),z=r1(u.pos.z)
+   if(u.kind==='orb')orbs.push([u.id,x,y,z,r1(u.vel.x),r1(u.vel.y),r1(u.vel.z)])
+   else enemies.push([u.id,KINDS.indexOf(u.kind),x,y,z,Math.ceil(u.hp/u.max*100),
+    (u.shielded?F_SHIELD:0)|(u.state==='wait'?F_WAIT:0)|(u.state==='dive'?F_DIVE:0)|(u.guardBoss?F_GUARD:0)])
+  }
+  const B=r.boss
+  return {phase:r.phase==='wave'?'combat':'breather',globalWave:r.wave,sectorWave:r.wave-r.first+1,remainingInWave:remaining(),
+   breatherT:r.phase==='breather'?r1(max(0,r.timer)):0,towerShield:r1(r.shield),maxTowerShield:r.max,
+   projectedRank:shieldRank(r.id,pct()),kills:r.kills,time:r1(r.time),enemies,orbs,
+   boss:B&&{bossType:B.id,...at3(B.group.position),rotY:Math.round(B.group.rotation.y*100)/100,hp:Math.round(B.hp),maxHp:Math.round(B.max),
+    phase:B.phase,state:B.active,weakMask:B.parts.reduce((m,p,i)=>p.alive?m|1<<i:m,0),stunT:r1(B.stun),targetTelegraph:B.charge<0?-1:r1(B.charge)}}
+ }
+ // A guest's hit, already checked for sender and duplicates by defense-net.
+ // The damage is clamped here; prism guard, carrier core and boss rules apply
+ // exactly as for the host's own shots.
+ function claim(kind,p,by){
+  const r=run
+  if(!r||r.follow||r.phase!=='wave'||!p)return false
+  const dmg=min(MAX_HIT,max(0,Number(p.dmg)||0))
+  if(!dmg)return false
+  if(kind==='hit_boss'){const part=r.boss?.parts[p.partId];return !!part&&bossHit(part,dmg)>0}
+  const u=r.units.find(u=>u.id===p.id&&u.hp>0&&(kind==='hit_orb')===(u.kind==='orb'))
+  return !!u&&hurt(u,dmg,null,!!p.crit,by)>0
+ }
+
+ // ---- room: guest side ----
+ function apply(s){
+  const r=run
+  if(!r?.follow)return
+  r.wave=s.globalWave;r.phase=s.phase==='combat'?'wave':'breather';r.shield=s.towerShield;r.max=s.maxTowerShield
+  r.kills=s.kills;r.left=s.remainingInWave;r.rank=s.projectedRank;r.time=reconcile(r.time,s.time)
+  const had=new Map(r.units.map(u=>[u.id,u])),next=[]
+  const put=(id,kind,x,y,z)=>{
+   let u=had.get(id)
+   if(!u||u.kind!==kind)u={id,kind,pos:new V(x,y,z),goal:new V(x,y,z),vel:new V(),hp:1,max:100,flash:0,shielded:false,age:0,seed:id*1.7%10}
+   else if(tmp.set(x,y,z).sub(u.goal).lengthSq()>1e-4)u.vel.copy(tmp)
+   u.goal.set(x,y,z);next.push(u);return u
+  }
+  for(const [id,c,x,y,z,hp,f] of s.enemies){
+   const u=put(id,KINDS[c],x,y,z)
+   u.hp=max(1,hp);u.shielded=!!(f&F_SHIELD);u.guardBoss=!!(f&F_GUARD)
+   const st=f&F_DIVE?'dive':f&F_WAIT?'wait':null
+   if(st==='wait'&&u.state!=='wait')u.wait=1.4
+   u.state=st
+  }
+  for(const [id,x,y,z,vx,vy,vz] of s.orbs)put(id,'orb',x,y,z).vel.set(vx,vy,vz)
+  r.units=next
+  const b=s.boss
+  if(!b){dropBoss();return}
+  if(r.boss?.id!==b.bossType){dropBoss();spawnBoss(b.bossType);r.boss.group.position.set(b.x,b.y,b.z)}
+  const B=r.boss
+  ;(B.goal??=new V()).set(b.x,b.y,b.z)
+  if(B.charge>=0&&b.targetTelegraph<0&&b.stunT<=0)beamFlash=.5
+  Object.assign(B,{rotY:b.rotY,hp:b.hp,max:b.maxHp,phase:b.phase,active:b.state,charge:b.targetTelegraph,stun:b.stunT})
+  B.parts.forEach((p,i)=>{p.alive=!!(b.weakMask>>i&1)})
+  B.prisms=r.units.filter(u=>u.guardBoss)
+ }
+ function glide(dt){
+  const r=run,k=dt*8
+  const prisms=r.units.filter(u=>u.kind==='prism'&&u.hp>0)
+  for(const u of r.units){
+   u.age+=dt;u.flash=max(0,u.flash-dt)
+   if(u.kind==='orb')u.goal.addScaledVector(u.vel,dt)
+   if(u.state==='wait')u.wait-=dt
+   ease(u.pos,u.goal,k)
+   u.link=u.shielded?prisms.find(p=>p.pos.distanceTo(u.pos)<=ENEMIES.prism.link)??null:null
+  }
+  const B=r.boss
+  if(!B)return
+  B.t+=dt;B.stun=max(0,B.stun-dt);if(B.charge>=0)B.charge+=dt
+  ease(B.group.position,B.goal??B.group.position,k)
+  if(B.id==='iron')B.group.rotation.y=B.rotY??0;else B.group.lookAt(center)
+  B.group.updateMatrixWorld(true)
+  for(const p of B.parts)p.obj.getWorldPosition(p.pos)
+  const left=B.parts.filter(p=>p.alive&&p.name!=='core').length
+  for(const p of B.parts)if(p.name!=='core'&&p.name!=='maw')p.obj.visible=p.alive
+  const core=B.parts[0]
+  if(B.id==='iron'||B.id==='monolith'){
+   B.base??=core.obj.material.color.getHex()
+   core.locked=left>0;core.obj.material.color.setHex(B.phase===3?0xff2a2a:left?B.base:0xffd34d)
+  }else if(B.id==='weaver')B.parts.forEach((p,i)=>{p.shield=i!==B.active&&B.parts[1-i].alive;p.bubble.visible=p.shield&&p.alive
+   p.obj.material.color.setHex(p.shield?0x6a5aa0:0xff6bff)})
+  else if(B.id==='maw'){
+   core.obj.material.color.setHex(B.charge>=0?(Math.floor(B.t*(4+10*B.charge/B.b.charge))%2?0xff3b6b:0xffd0dc):B.stun>0?0x7fe9ff:0xff3b6b)
+   beamDraw(B)
+  }
+ }
+ // Local feedback now; the host decides. Spectators never claim.
+ function claimHits(point,radius,amount,contact){
+  const r=run
+  if(r.viewer||!r.relay?.claim)return 0
+  const one=(ref,dmg)=>{
+   if(ref.kind){
+    if(ref.hp<=0)return 0
+    ref.flash=.15
+    r.relay.claim(ref.kind==='orb'?'hit_orb':'hit_enemy',{id:ref.id,dmg,crit:ref.kind==='carrier'&&coreHit(ref,point)})
+    return 1
+   }
+   const i=r.boss?r.boss.parts.indexOf(ref):-1
+   if(i<0||!ref.alive)return 0
+   r.relay.claim('hit_boss',{partId:i,dmg,crit:false})
+   return 1
+  }
+  let n=0
+  const ref=contact?.defense
+  if(ref)n=one(ref,amount)
+  else{
+   for(const u of r.units)if(u.hp>0&&u.pos.distanceTo(point)<=radius+hitRadius(u.kind))n+=one(u,amount*.7)
+   if(r.boss)for(const p of r.boss.parts)if(p.alive&&p.pos.distanceTo(point)<=radius+p.r)n+=one(p,amount*.7)
+  }
+  if(n)cue(1500,.03,.05)
+  return n
+ }
+ // The host's discrete moments, as a guest hears them.
+ function hear(e,p){
+  const r=run
+  if(!r?.follow||!p)return
+  const where=Number.isFinite(p.x)?new V(p.x,p.y,p.z):null
+  const gone=id=>{const u=r.units.find(u=>u.id===id);if(u)u.hp=0}
+  if(e==='wave_start'){cue(220,.35,.16);cue(330,.35,.13,.12);cue(440,.4,.12,.24);toast('DALGA '+p.wave)}
+  else if(e==='wave_clear'){toast('DALGA '+p.wave+' TEMİZ');cue(660,.12,.12);cue(990,.18,.1,.1)}
+  else if(e==='enemy_kill'||e==='orb_intercept'){gone(p.id);if(where)world.flash?.(where,KINDS[p.typeCode]==='pod'?0xff9638:0x89e8ff,p.typeCode===0||p.typeCode===5?1.4:3,.12)}
+  else if(e==='prism_broken')gone(p.id)
+  else if(e==='chain_blast'){cue(980,.06,.16);cue(620,.12,.12,.04);if(where&&!lite())world.wave?.(where,p.radius);for(const id of p.killedIds??[])gone(id)}
+  else if(e==='boss_phase'){cue(1320,.16,.14);cue(1760,.2,.12,.1)}
+  else if(e==='boss_weakspot_broken'){cue(880,.1,.14);const q=r.boss?.parts[p.partId];if(q){q.alive=false;world.flash?.(q.pos,0x89e8ff,4,.2)}}
+  else if(e==='boss_beam_telegraph'){cue(140,.5,.16);toast('IŞIN ŞARJ EDİLİYOR')}
+  else if(e==='boss_stunned'){cue(1320,.14,.15);cue(1980,.2,.12,.1);toast('IŞIN KESİLDİ');if(r.boss){r.boss.charge=-1;r.boss.stun=p.t??5}}
+  else if(e==='boss_down'&&where){world.flash?.(where,0xffd34d,14,.4);if(!lite())world.wave?.(where,40);dropBoss()}
+  else if(e==='tower_hit'){r.hitFlash=.5;world.flash?.(center,0xff6b3d,3,.12)}
+ }
  function toggleMute(){sounds=!sounds;$('.mute').textContent=sounds?'Ses açık':'Ses kapalı';return sounds}
 
- return {start,update,cancel,ray,damage,toggleMute,
-  get active(){return !!run},
-  get state(){return run&&{id:run.id,wave:run.wave,phase:run.phase,shield:pct(),max:run.max,kills:run.kills,
+ return {start,update,cancel,ray,damage,toggleMute,snapshot,claim,apply,hear,
+  get active(){return !!run},get relayed(){return !!run?.relay},get follow(){return !!run?.follow},
+  get state(){return run&&{id:run.id,wave:run.wave,phase:run.phase,shield:pct(),max:run.max,kills:run.kills,viewer:run.viewer,follow:run.follow,hpScale:run.hpScale,left:remaining(),
    queue:run.queue.reduce((s,q)=>s+q.count,0),live:liveEnemies(),units:run.units,
    boss:run.boss&&{id:run.boss.id,hp:run.boss.hp,max:run.boss.max,phase:run.boss.phase,charge:run.boss.charge,stun:run.boss.stun,
     parts:run.boss.parts.map(p=>({name:p.name,hp:p.hp,alive:p.alive,locked:!!p.locked,shield:!!p.shield,pos:p.pos.clone()}))}}},
@@ -623,9 +809,10 @@ export function createDefense({scene,camera,world,hooks={}}){
 
 // Only the four sectors in BALANCE. Ending or aborting runs the cleanup,
 // and launchContract puts destruction back on whichever way the run ends.
-export function registerDefense(defense){
+// relayFor(id) returns the room's adapter, or null for a solo run.
+export function registerDefense(defense,{relayFor=()=>null}={}){
  return BALANCE.contracts.filter(c=>c.type==='defense').map(c=>registerContractLauncher(c.id,({finish})=>{
-  if(!defense.start(c.id,{finish}))throw new Error('Defense sector missing '+c.id)
+  if(!defense.start(c.id,{finish,relay:relayFor(c.id)}))throw new Error('Defense sector missing '+c.id)
   return ()=>defense.cancel()
  }))
 }

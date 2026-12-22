@@ -50,7 +50,7 @@ const ids=BALANCE.contracts.map(c=>c.id)
 
 // The gate: in a room nothing launches until a mode is marked ready.
 {
- MP_READY.cargo=false;MP_READY.signal=false;MP_READY.demo=false
+ MP_READY.cargo=false;MP_READY.signal=false;MP_READY.demo=false;MP_READY.defense=false
  const r=room(),host=r.add('host'),guest=r.add('g1')
  host.net.setRole('host','host');guest.net.setRole('client','g1')
  assert.equal(host.net.getContractNetRole(),'host');assert.equal(guest.net.getContractNetRole(),'client')
@@ -59,7 +59,7 @@ const ids=BALANCE.contracts.map(c=>c.id)
  MP_READY.cargo=true
  assert.deepEqual(ids.filter(id=>host.net.canLaunch(id)),['cargo_harbor','cargo_express','cargo_storm'])
  assert.ok(ids.every(id=>!guest.net.canLaunch(id)),'guests never launch')
- MP_READY.cargo=false;MP_READY.signal=true;MP_READY.demo=true
+ MP_READY.cargo=false;MP_READY.signal=true;MP_READY.demo=true;MP_READY.defense=true
 }
 
 // Validation: unknown ids, wrong types and junk never throw and never apply.
@@ -249,5 +249,5 @@ const off=registerContractNetHandler('cargo',{
 }
 off()
 MP_READY.cargo=true
-assert.deepEqual(MP_READY,{cargo:true,signal:true,demo:true,defense:false},'every mode but Air Defense is room-ready')
+assert.deepEqual(MP_READY,{cargo:true,signal:true,demo:true,defense:true},'every mode is room-ready')
 console.log('contract-net38 ok')
