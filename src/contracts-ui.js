@@ -42,7 +42,7 @@ function best(c,rec){
  return 'En iyi: '+parts.join(' · ')+' · '+rec.clears+' kez'
 }
 
-export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch,netRole=()=>'solo'}={}){
+export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch,netRole=()=>'solo',crew=()=>null}={}){
  const board=document.getElementById('contractBoard'),end=document.getElementById('contractEnd')
  let tab='contracts',filter='all',resetArmed=false,last=null
  closeOutside(board);closeOutside(end)
@@ -129,6 +129,8 @@ export function contractBoard({click,onChange,canLaunch=()=>true,onLaunch,netRol
   if(Number.isFinite(m.shield))rows.push(['Kalan kalkan',pct(m.shield)])
   if(Number.isFinite(m.waves)&&Number.isFinite(m.totalWaves))rows.push(['Dalga',m.waves+'/'+m.totalWaves])
   if(Number.isFinite(m.kills))rows.push(['Düşürülen',String(m.kills)])
+  const team=crew?.()
+  if(team)rows.push(['Ekip',team])
   const p=r.payout
   // After a cleared sector, offer the next one.
   const sectors=BALANCE.contracts.filter(x=>x.type==='defense'),at=sectors.findIndex(x=>x.id===r.contractId)

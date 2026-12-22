@@ -523,7 +523,7 @@ body:not([data-mode=play]):not([data-mode=pause]) :is(#defenseHud,#defenseBoss),
 #coopHud .coopNote{position:absolute;left:50%;top:2.4vh;margin:0;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#08131dcc;color:var(--gold)}
 #coopHud .coopNote[hidden]{display:none}
 body.coop #hud>:not(#status){display:none}
-body.coop :is(#patrol,#invasion,#course,#pier,#meridian,#contracts,#room37,#cargoQuit){display:none}
+body.coop :is(#patrol,#invasion,#course,#pier,#meridian,#room37){display:none}
 body[data-mode=pause]:not(.coop) #localCoop{display:none}
 #coopLauncher{max-width:560px;padding:20px 22px;border:1px solid #d5e0ed40;border-radius:6px;background:#08131df2;color:#dce9f6;font:600 13px Type,Arial,sans-serif}
 #coopLauncher::backdrop{background:#0009}
@@ -537,3 +537,28 @@ body[data-mode=pause]:not(.coop) #localCoop{display:none}
 #coopLauncher .numlock{color:var(--gold);font-size:12px}
 #coopLauncher .keys{color:#b6cadd;font-size:11.5px;line-height:1.55}
 #coopLauncher .close{margin-top:6px;padding:7px 14px;border:1px solid #d5e0ed40;border-radius:4px;background:none;color:inherit;font:inherit;cursor:pointer}
+/* Local co-op contracts: the contract HUD becomes one slim strip on top,
+   clear of the pane dividers; each pilot's own cues sit in its pane. */
+body.coop :is(#cargoHud,#signalHud,#demoHud,#defenseHud){top:6px;left:50%;right:auto;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 12px;min-width:0;max-width:min(96vw,1100px);padding:5px 12px;font-size:12px}
+body.coop :is(#cargoHud,#signalHud,#demoHud,#defenseHud) strong{font-size:14px}
+body.coop #defenseBoss{top:auto;bottom:10px}
+body.coop #cargoMark{display:none}
+body.coopSplit #demoTags{display:none}
+body.coopMission #coopHud .coopPane b{top:auto;bottom:auto;right:12px;left:auto;margin-top:64px}
+#coopMission{position:fixed;inset:0;z-index:3;pointer-events:none;font:700 11.5px Type,Arial,sans-serif;letter-spacing:.06em;color:#f5fbff}
+#coopMission[hidden],body:not([data-mode=play]) #coopMission{display:none}
+#coopMission .coopCard{position:absolute;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:4px;background:#08131dcc;white-space:nowrap}
+#coopMission .coopCard[hidden]{display:none}
+#coopMission .coopCard b{color:#89e8ff}
+#coopMission .coopCard[data-p="2"] b{color:var(--gold)}
+#coopMission .coopCard[data-p="3"] b{color:#ff8fb3}
+#coopMission .coopCard .bar,#coopMission .coopCard .scan{position:relative;width:64px;height:5px;border-radius:3px;background:#ffffff22;overflow:hidden}
+#coopMission .coopCard .bar>i,#coopMission .coopCard .scan>i{position:absolute;inset:0 auto 0 0;width:0;background:#3dffa0}
+#coopMission .coopCard .scan[hidden]{display:none}
+#coopMission .coopCard .arrow{width:0;height:0;border:6px solid transparent;border-left:10px solid var(--gold);margin-right:-4px}
+#coopMission .coopCard .compass{position:relative;width:72px;height:10px;border-radius:2px;background:#ffffff14}
+#coopMission .coopCard .wedge{position:absolute;top:0;bottom:0;transform:translateX(-50%);background:#89e8ffaa}
+#coopMission .coopCard[data-band=HOT] .wedge,#coopMission .coopCard[data-band=LOCK] .wedge{background:#ff8f5a}
+#coopMission .coopCard:not([data-mode=cargo]) :is(.arrow,.far){display:none}
+#coopMission .coopCard:not([data-mode=signal]) :is(.compass,.elev,.scan){display:none}
+#coopMission .coopCard[data-mode=defense] .bar{display:none}

@@ -20,8 +20,11 @@ const ACCENTS=[5,9,2,14,7]
 const NAMES=['P1','P2','P3']
 
 export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,breakAt,debris,fx,ground,towers=()=>[],pad,suitCount=1,
- colorOf=()=>null,view,setScale=()=>{},self,notify=()=>{}}){
- let mode=null,router=null,split=null,pilots=[],pending=false,views=1,scale=1,banner=''
+ colorOf=()=>null,view,setScale=()=>{},self,notify=()=>{},
+ // Contract hooks (local-coop-contracts.js): live aim targets, the
+ // interact tap, and who is about to shoot.
+ aimPoints=null,onInteract=()=>{},shooting=()=>{}}){
+ let mode=null,router=null,split=null,pilots=[],pending=false,views=1,scale=1,banner='',regrouping=false,padTap=false,panes=[]
  const aim={fire:false,beam:false,dx:0,dy:0}
  const center=new V(),tmp=new V(),tmp2=new V(),palm=new V()
  const groupCams=new Map(),strands=[]
@@ -42,10 +45,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   pending=false
   const {pos,yaw,suit}=self()
   const accents=ACCENTS.filter(s=>s<suitCount&&s!==suit)
-  const side=new V(Math.cos(yaw),0,-Math.sin(yaw))
   pilots=MODES[mode].map((source,i)=>{
-   const at=pos.clone().addScaledVector(side,(i-(MODES[mode].length-1)/2)*9).add(new V(0,i===0?3:3+i,0))
-   at.y=Math.max(at.y,ground(at.x,at.z)+2.2)
+   const at=formation(i,MODES[mode].length,pos,yaw)
    const s=i===0?suit:accents[(i-1)%accents.length]??0
    const rig=makeHero(scene)
    rig.root.position.copy(at);rig.root.rotation.y=yaw
@@ -59,6 +60,23 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   hero.root.visible=false
   hud.hidden=false;hud.append(note)
  }
+ // Side by side across the heading, each a little higher than the last.
+ function formation(i,n,pos,yaw){
+  const at=pos.clone().addScaledVector(new V(Math.cos(yaw),0,-Math.sin(yaw)),(i-(n-1)/2)*9).add(new V(0,i===0?3:3+i,0))
+  at.y=Math.max(at.y,ground(at.x,at.z)+2.2)
+  return at
+ }
+ // A contract moved the solo pilot to its start: bring everyone there.
+ function regroup(){regrouping=true}
+ function gather(){
+  regrouping=false
+  const {pos,yaw,pitch=-.05}=self()
+  pilots.forEach((p,i)=>{
+   p.pos.copy(formation(i,pilots.length,pos,yaw));p.vel.setScalar(0);p.yaw=yaw;p.pitch=pitch;p.lock=null
+   p.cam.position.copy(p.pos).addScaledVector(dirOf(yaw,0),-15).y+=4.5
+  })
+  for(const cam of groupCams.values())cam.position.copy(pos).addScaledVector(dirOf(yaw,0),-20).y+=6
+ }
  function stop(){
   if(!mode)return null
   const p1=pilots[0],back=p1&&{pos:p1.pos.clone(),yaw:p1.yaw,pitch:p1.pitch}
@@ -69,7 +87,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
    p.tag.remove()
   }
   for(const s of strands)s?.forEach(x=>x.hide())
-  pilots=[];groupCams.clear();mode=router=split=null;pending=false
+  pilots=[];panes=[];groupCams.clear();mode=router=split=null;pending=regrouping=padTap=false;document.body.classList.remove('coopSplit')
   aim.fire=aim.beam=false;views=1
   if(scale!==1){scale=1;setScale(1)}
   renderer.setScissorTest(false)
@@ -90,6 +108,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   if(e.code==='Escape'||e.code==='KeyP')return false
   if(!playing)return false
   if(e.isTrusted&&router.key(e.code,true,e.repeat)){e.preventDefault();return true}
+  // The gamepad reader's own KeyN tap (its travel combo) is the pad pilot's interact.
+  if(!e.isTrusted&&e.code==='KeyN'&&hasPad())padTap=true
   // Anything else while playing belongs to no solo action.
   if(/^(Arrow|Numpad|Space|Tab)/.test(e.code))e.preventDefault()
   return true
@@ -106,6 +126,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
 
  // ---- flight and weapons ----
  function targetsNear(p,eye){
+  const live=aimPoints?.(eye,p)
+  if(live)return live
   if((p.pointsAge-=1)>0)return p.points
   p.pointsAge=15
   p.points=[]
@@ -125,6 +147,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   // look
   if(pad){
    if(aim.dx||aim.dy)p.lock=null
+   if(padTap){padTap=false;onInteract(p.i)}
    p.yaw-=aim.dx*PAD_LOOK;p.pitch-=aim.dy*PAD_LOOK;aim.dx=aim.dy=0
   }else{
    if(inp.lookX||inp.lookY)p.lock=null
@@ -135,7 +158,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
     if(p.lock)p.lock=null
     else{const eye=tmp.copy(p.pos).addScaledVector(up,1.03);p.lock=pickTarget(eye,dirOf(p.yaw,p.pitch),targetsNear(p,eye))??'level'}
    }
-   router.take(p.slot,'interact')
+   if(router.take(p.slot,'interact'))onInteract(p.i)
   }
   if(p.lock==='level'){p.pitch+=(-.05-p.pitch)*Math.min(1,dt*4);if(Math.abs(p.pitch+.05)<.01)p.lock=null}
   else if(p.lock){
@@ -149,7 +172,7 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   const fwd=dirOf(p.yaw,0,tmp),side=tmp2.set(Math.cos(p.yaw),0,-Math.sin(p.yaw))
   const want=new V().addScaledVector(fwd,inp.forward).addScaledVector(side,inp.side)
   if(want.lengthSq()>1)want.normalize()
-  want.multiplyScalar(SPEED*(p.boost?BOOST:1)).addScaledVector(up,inp.lift*LIFT)
+  want.multiplyScalar(SPEED*(p.boost?BOOST:1)*(p.speedScale??1)).addScaledVector(up,inp.lift*LIFT)
   p.vel.lerp(want,1-Math.exp(-3.5*dt))
   const step=p.vel.length()*dt
   if(step>1e-4){
@@ -173,20 +196,23 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
    p.fireCD=FIRE_CD
    const hit=trace(eye,dir,RANGE,0,true),end=hit?.point??eye.clone().addScaledVector(dir,RANGE)
    fx.shot(palmOf(p,p.hand++).clone(),end,false,colorOf(p.suit))
-   if(hit&&breakAt(hit.point,PULSE_R,dir.clone()))debris.hit(hit.point,hit.normal??up,1.1)
+   shooting(p.i)
+   // Enemy hits (hit.defense) never throw city debris.
+   if(hit&&breakAt(hit.point,PULSE_R,dir.clone(),false,'',hit)&&!hit.defense)debris.hit(hit.point,hit.normal??up,1.1)
   }
   const s=strands[p.i]
   if(inp.beam){
    const hit=trace(eye,dir,RANGE,0,true),end=hit?.point??eye.clone().addScaledVector(dir,RANGE)
    s.forEach((x,k)=>x.draw(palmOf(p,k).clone(),end,colorOf(p.suit),p.beamAge,k))
    p.beamAge+=dt;p.beamClock-=dt
-   if(hit&&p.beamClock<=0){p.beamClock=BEAM_TICK;if(breakAt(hit.point,BEAM_R,dir.clone(),true))debris.hit(hit.point,hit.normal??up,.88)}
+   if(hit&&p.beamClock<=0){p.beamClock=BEAM_TICK;shooting(p.i);if(breakAt(hit.point,BEAM_R,dir.clone(),true,'',hit)&&!hit.defense)debris.hit(hit.point,hit.normal??up,.88)}
   }else{p.beamAge=0;p.beamClock=0;s.forEach(x=>x.hide())}
  }
  let padRef=()=>pad
  function update(dt,time){
   if(!mode)return
   if(pending)spawn()
+  if(regrouping)gather()
   for(const p of pilots)fly(p,dt,time)
   split.update(pilots,dt)
   center.set(0,0,0);for(const p of pilots)center.add(p.pos);center.divideScalar(pilots.length)
@@ -224,6 +250,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   if(next!==scale){scale=next;setScale(scale)}
   views=n
   const W=innerWidth,H=innerHeight,rects=layoutRects(n,W,H)
+  panes=rects.map((rect,k)=>({rect,cam:camOf(groups[k]),members:groups[k]}))
+  document.body.classList.toggle('coopSplit',n>1)
   if(n===1){
    // One view: the normal pipeline, effects and all.
    const cam=camOf(groups[0])
@@ -272,7 +300,8 @@ export function createLocalCoop({scene,camera,renderer,makeHero,hero,trace,break
   note.textContent=banner;note.hidden=!banner
  }
 
- return {start,stop,update,render,key,keyUp,clear,padAim,padShoot,
+ return {start,stop,update,render,key,keyUp,clear,padAim,padShoot,regroup,
+  get panes(){return panes},
   get active(){return !!mode},get mode(){return mode},get views(){return views},get scale(){return scale},get center(){return center},
   get pilots(){return pilots},get groups(){return split?.groups??[]},
   // test hook: drive the pad pilot from a fake reader

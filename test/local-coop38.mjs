@@ -128,7 +128,7 @@ assert.equal(canStartLocal({role:'solo',roomCode:'4321'}),false)
   append(...c){e.children.push(...c)},prepend(...c){e.children.unshift(...c)},remove(){},replaceChildren(){e.children=[]},
   querySelector:()=>el(),querySelectorAll:()=>[],setAttribute(){},addEventListener(){}};return e}
  const bodyClasses=new Set()
- globalThis.document={createElement:el,body:{append(){},classList:{add:c=>bodyClasses.add(c),remove:c=>bodyClasses.delete(c)}},addEventListener(){},hidden:false}
+ globalThis.document={createElement:el,body:{append(){},classList:{add:c=>bodyClasses.add(c),remove:c=>bodyClasses.delete(c),toggle:(c,on)=>on?bodyClasses.add(c):bodyClasses.delete(c)}},addEventListener(){},hidden:false}
  globalThis.addEventListener=()=>{}
  globalThis.innerWidth=1280;globalThis.innerHeight=720;globalThis.devicePixelRatio=1
  const saved=[];globalThis.localStorage={setItem:(...a)=>saved.push(a),getItem:()=>null}

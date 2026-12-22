@@ -43,7 +43,7 @@ import {roomUI} from './room37-ui.js'
 import {remoteFx} from './fx37.js'
 import {tr} from './tr.js'
 import {getSuitMultipliers,tuneKit} from './progress.js'
-import {isDestructionEnabled,abortActiveContract,activeContract,onContractEnd} from './contracts.js'
+import {isDestructionEnabled,abortActiveContract,activeContract,onContractEnd,onContractStart} from './contracts.js'
 import {createCargo,registerCargo,applyLoad} from './cargo38.js'
 import {createSignal,registerSignal} from './signal38.js'
 import {createDemo,registerDemo} from './demo38.js'
@@ -56,6 +56,7 @@ import {createDemoNet} from './demo-net.js'
 import {createDefenseNet} from './defense-net.js'
 import {createLocalCoop,createCoopLauncher} from './local-split-screen.js'
 import {canStartLocal} from './local-coop.js'
+import {createLocalContracts} from './local-coop-contracts.js'
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])
@@ -160,7 +161,7 @@ async function launch(){
  const launchTip='W + Shift basılı tut   /   Eğil ve fırla',jumpTip='Space ile havalan, sonra U tuşuna bas'
  const padLaunch='Sol çubuk ↑ + RB   /   Eğil ve fırla',psLaunch=padLaunch.replace('RB','R1')
  const padJump='A ile havalan, sonra LB + LT',psJump='✕ ile havalan, sonra L1 + L2'
- let touch,carrier,deckFight,invasion,defense,demoNet,defenseNet,coop=null,encounterVisible=false
+ let touch,carrier,deckFight,invasion,defense,demoNet,defenseNet,coop=null,localContracts=null,encounterVisible=false
  const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Fırlamak için çubuğu sonuna kadar ileri it':'Havalan’a, sonra Hareketler’e dokun'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
@@ -187,7 +188,7 @@ async function launch(){
  const stats=createStats({pos,vel,city,actions,blocks,enabled:!stepping,click:()=>sound.click()})
  // Contracts and upgrades. Upgrades retune the current suit at once.
  const contractsBoard=contractBoard({click:()=>sound.click(),onChange:retune,onLaunch:launchFromBoard,
-   canLaunch:id=>contractNet.canLaunch(id),netRole:()=>contractNet.getContractNetRole()})
+   canLaunch:id=>contractNet.canLaunch(id),netRole:()=>contractNet.getContractNetRole(),crew:()=>localContracts?.crew()??null})
  // Solo contract modes reach the world only through these adapters.
  const contractWorld={
    hero:()=>hero.root,retune,sea:()=>-5.02,
@@ -231,13 +232,14 @@ async function launch(){
    onDropoff:e=>notify('Teslim edildi   /   '+e.to,1.6)
  }})
  // In a room the same Cargo Run becomes a relay the host referees.
- registerCargo(cargo,{relayFor:id=>cargoNet.relayFor(id)})
+ // In local co-op the same modules take the local crew's adapter instead.
+ registerCargo(cargo,{relayFor:id=>localContracts?.relayFor('cargo',id)??cargoNet.relayFor(id)})
  const cargoNet=createCargoNet({cargo,net:contractNet,room,ui:{toast:t=>notify(t,2)},prepare:launchFromBoard,
    world:{roof:contractWorld.roof,sea:contractWorld.sea,boats:(t,dt)=>port.align(t,dt)}})
  const signal=createSignal({scene,camera,world:contractWorld,hooks:{
    onBoxScanned:e=>notify('Veri kutusu tarandı   /   '+e.label,1.4)
  }})
- registerSignal(signal,{relayFor:id=>signalNet.relayFor(id)})
+ registerSignal(signal,{relayFor:id=>localContracts?.relayFor('signal',id)??signalNet.relayFor(id)})
  const signalNet=createSignalNet({signal,net:contractNet,room,ui:{toast:t=>notify(t,2)},prepare:launchFromBoard,
    world:{boats:(t,dt)=>port.align(t,dt)}})
  const demoCleared=new Set(),demo=createDemo({scene,camera,world:contractWorld,hooks:{
@@ -245,13 +247,13 @@ async function launch(){
    onTargetProgress:e=>{if(e.cleared&&!demoCleared.has(e.index)){demoCleared.add(e.index);notify('Hedef yıkıldı',1.2)}},
    onFail:()=>notify('Yan hasar sınırı aşıldı',1.6)
  }})
- registerDemo(demo,{relayFor:id=>demoNet.relayFor(id)})
+ registerDemo(demo,{relayFor:id=>localContracts?.relayFor('demo',id)??demoNet.relayFor(id)})
  demoNet=createDemoNet({demo,net:contractNet,towers:()=>blocks.towers,ui:{toast:t=>notify(t,2)},prepare:launchFromBoard})
  defense=createDefense({scene,camera,world:contractWorld,hooks:{
    onBossSpawn:()=>notify('Boss yaklaşıyor',1.6),
    onFail:()=>notify('Kule kalkanı çöktü',1.8)
  }})
- registerDefense(defense,{relayFor:id=>defenseNet.relayFor(id)})
+ registerDefense(defense,{relayFor:id=>localContracts?.relayFor('defense',id)??defenseNet.relayFor(id)})
  defenseNet=createDefenseNet({defense,net:contractNet,prepare:launchFromBoard})
  // The summary needs the pointer, so a finished contract pauses play.
  onContractEnd(r=>{if(r?.payout&&mode==='play')pause()})
@@ -553,6 +555,7 @@ async function launch(){
    if(document.pointerLockElement===canvas)document.exitPointerLock()
    by('meridian').disabled=carrier.falling||carrier.wrecked||actions.dead||!!activeContract()
    by('cargoQuit').hidden=!activeContract()||contractNet.getContractNetRole()==='client'
+   by('coopDrop').hidden=!localContracts?.padCarrying
    by('meridian').querySelector('small').textContent=carrier.falling||carrier.wrecked?'Gök limanı düştü':'Gök limanını ziyaret et'
    by('restart').querySelector('span').textContent=invasion.active?'İstilayı yeniden başlat':'Şehri onar'
    by('start').firstElementChild.textContent='Devam et'
@@ -1478,15 +1481,25 @@ async function launch(){
    options:()=>model.controls,changed:(label,family)=>options.connection(label,family)})
  touch=touch33({canvas,mode:()=>mode,aim:lookMove,shoot:shootButton,pause,
    riding:()=>!!pier.riding,dead:()=>actions.dead,options:()=>model.controls})
- coop=createLocalCoop({scene,camera,renderer:view.renderer,makeHero:createHero,hero,trace,breakAt,debris,fx,ground:(x,z)=>land.ground(x,z),
+ // Local shots see Air Defense enemies before the city behind them.
+ coop=createLocalCoop({scene,camera,renderer:view.renderer,makeHero:createHero,hero,breakAt,
+   trace:(o,d,max,r,t)=>{const city=trace(o,d,max,r,t),foe=defense?.active?defense.ray(o,d,city?.distance??max,r):null;return foe??city},debris,fx,ground:(x,z)=>land.ground(x,z),
    towers:()=>blocks.towers,pad,suitCount:suits.length,colorOf:s=>suits[s]?.color??null,view,
-   setScale:s=>view.scale(scale*s),self:()=>({pos,yaw,suit})})
+   setScale:s=>view.scale(scale*s),self:()=>({pos,yaw,pitch,suit}),
+   aimPoints:eye=>localContracts?.aimPoints(eye)??null,onInteract:i=>localContracts?.interact(i),shooting:i=>localContracts?.shooting(i)})
+ localContracts=createLocalContracts({coop,cargo,signal,demo,defense,towers:()=>blocks.towers,toast:t=>notify(t,2),
+   world:{roof:contractWorld.roof,sea:contractWorld.sea,ping:contractWorld.ping,spark:contractWorld.spark}})
+ // A contract moved the solo pilot to its start; the local crew follows.
+ onContractStart(()=>{if(coop.active)coop.regroup()})
+ by('coopDrop').onclick=()=>{if(localContracts.dropPad())by('coopDrop').hidden=true}
  const coopLauncher=createCoopLauncher({inRoom:()=>!canStartLocal({role:contractNet.getContractNetRole(),roomCode:room.code}),click:()=>sound.click(),onPick:startCoop})
  function startCoop(m){
    if(mode!=='home'||!canStartLocal({role:contractNet.getContractNetRole(),roomCode:room.code}))return
    coop.start(m);syncCoopButton();play()
  }
  function leaveCoop(){
+   // Ends any contract first: markers, enemies and timers go, the city unlocks.
+   abortActiveContract();localContracts.reset()
    const back=coop.stop()
    if(back){
      pos.copy(back.pos);yaw=back.yaw;pitch=back.pitch;flying=true;landed=false;vel.setScalar(0)
@@ -1561,7 +1574,7 @@ async function launch(){
      }
      if(mode==='play'&&coop?.active){
        // The solo pilot rests; the world follows the local pilots' centre.
-       coop.update(dt,time);pos.copy(coop.center);vel.setScalar(0)
+       coop.update(dt,time);localContracts.update(dt);pos.copy(coop.center);vel.setScalar(0)
        notice-=dt;if(notice<=0)setText(by('status'),'')
      }else if(mode==='play'){
        const stepState={kit,flying,beam:rmb,yaw,pitch}
@@ -1610,13 +1623,13 @@ async function launch(){
      stats.update(dt,flying,landed,port.carry)
      debris.update(dt,camera)
      sound.update(flying,vel.length(),boost,mode==='play',{spill:works30.flood.open?Math.max(0,1-Math.hypot(pos.x-858,pos.z+1116)/260):0,laser:rmb&&suit!==26&&actions.canFire,pulse:lmb&&!rmb&&actions.canFire,flame:actions.state.action==='flame',stride:hero.stridePhase,drift:aero.drift,dive:+diving,roll:aero.roll,turn,grounded:landed,suit,altitude:pos.y,action:actions.state.action,vertical:vel.y,charge:Math.max(deckLoad,Math.min(1,preload/.105)),cover:roofTone,glide:wingCarry,runway:launchAssist&&pressed('ShiftLeft','ShiftRight')&&pressed('KeyW')})
-     if(coop?.active)coop.render(time,pos,vel)
+     if(coop?.active){coop.render(time,pos,vel);localContracts.draw()}
      else view.render(time,pos,Math.min(1,vel.length()/110),turn,vel)
    }
    if(!stepping)requestAnimationFrame(frame)
  }
  addEventListener('resize',()=>{if(mode==='pause')view.render(time,pos)})
- if(DEBUG)window.pilot={coop,contractsBoard,contractNet,room,cargo,cargoNet,signalNet,demoNet,defenseNet,signal,demo,defense,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
+ if(DEBUG)window.pilot={coop,localContracts,contractsBoard,contractNet,room,cargo,cargoNet,signalNet,demoNet,defenseNet,signal,demo,defense,preflight,touch,carrier,deckFight,invasion,visitMeridian,sound,options,pad,fx,projectiles,works30,pier,stats,acro,bay,port,actions,setSuit,city,crowd,aero,menu,land,blocks,debris,hero,view,course,keys,pos,vel,reset,trace,breakAt,play,pause,pose,motion,cameraFrame,shoot,room,step(sec){frame(prev+sec*1000)},
   look(a,b){yaw=a;pitch=b}, setFly(v){flying=v},state:()=>({mode,suit,dusk:view.dusk,wingCarry,launchAssist,kneel,flare,brace,glideAge,glidePose,glidePrep,glideSide,combat:actions.stats(),equipment:gear.stats(),hitCount,drift:aero.drift,roll:aero.roll,flip:aero.flip,spring:aero.rebound,arrest:aero.settle,brakeAge:aero.phase,carve:aero.carve,slip:aero.slip,surge:aero.front.gain,maneuver:acro.name||aero.label,position:pos.toArray(),speed:vel.length(),flying,landed,power,boost,shockCD,time,yaw,pitch,scale,lastfps,render:{...scene.userData.frameInfo},mem:{...view.renderer.info.memory}})}
  if(!stepping)requestAnimationFrame(frame)
 }
